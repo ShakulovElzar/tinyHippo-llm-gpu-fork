@@ -1699,3 +1699,155 @@ Both runs finish (no errors). `score_chain.py`, home-group z [95% CI], permutati
   a P-free readout, not with this z.
 - Cost: wall 3853 / 3827 s, CPU 10.6 ks (2.7× the 24-block 1% run, §49 B), peak RSS 2.0–2.4 GB.
   Linear estimate for 12% with 6 memories and 48 blocks: about 35 CPU-h per job (not a result).
+
+## §53. Dose test: does a stronger covariance rule make the CA1 → EC LV trace functional? (pre-registered 2026-11-29, before the runs)
+
+**Question.** In §48–§51 the learned weights are pattern-specific, but EC LV and mPFC activity
+barely follow them, and the LLM recall readout is at chance with learning (8 seeds, M51: mPFC
+0.31, EC LV 0.32, twins 0.29 / 0.35, chance 0.33). New measure, `analysis/score_contrast.py`:
+each EC LV cell has 30 CA1 inputs (about 10 per pattern). The learned weight contrast
+(own pattern − other, relative) is small, +0.06 → +0.13 in `C50` (η 0.1, centred), about the size
+of the contrast that random sampling of 10 inputs gives before learning (±0.04). The CA1 input
+contrast the rule can use is +0.02 to +0.17. Is the limit the learning strength or the input?
+
+**Runs.** `D53e03_s{202,303}`, `D53e10_s{202,303}` = `hpc/flags/L48.flags` + `--lv-cov-center`
++ `--lv-cov-eta 0.3` / `1.0` (the rest as `C50`, η 0.1). Twins: `N45_s202`, `N45_s303`. 1%, Mac, 3 threads.
+**Readout.** `score_contrast.py` (weight contrast after, mean w, CA1 contrast, recall EC LV / mPFC)
+and `score_cons.py D N` (spec p; EC LV dw-label z second half, D − N).
+**Reading, fixed before the runs.**
+- Weight contrast rises with η and functional D − N rises with it: the rule was too weak.
+- Weight contrast rises but D − N and recall stay as at η 0.1: the limit is the input
+  (10 random inputs per pattern, CA1 contrast ≤ 0.17), so a weight rule alone cannot do it;
+  the next step is structural (bio-plasticity plan P4, rewiring) or a stronger CA1 code.
+- Weight contrast does not rise (clip at [0.1, 1.5] × w₀ or saturation): report, no claim.
+**Limit.** 2 seeds, 1%: a pilot that chooses the next step, not a result.
+
+### §53 result (2026-11-29): weight contrast rises with η, function does not: the limit is the input
+
+| run | η | weight contrast before → after | mean w | CA1 contrast | spec z (p) | EC LV z 2nd half, D − N | recall EC LV / mPFC |
+|---|---|---|---|---|---|---|---|
+| C50_s202 | 0.1 | +0.057 → +0.130 | 1.387 | +0.165 | +8.6 (0.001) | +0.250 | 0.29 / 0.46 |
+| D53e03_s202 | 0.3 | +0.058 → +0.236 | 1.358 | +0.144 | +9.4 (0.001) | +0.171 | 0.21 / 0.21 |
+| D53e10_s202 | 1.0 | +0.020 → +0.270 | 1.172 | +0.129 | +6.8 (0.001) | −0.072 | 0.42 / 0.38 |
+| C50_s303 | 0.1 | +0.041 → +0.092 | 1.375 | +0.097 | +2.5 (0.011) | −0.012 | 0.29 / 0.33 |
+| D53e03_s303 | 0.3 | +0.002 → +0.130 | 1.368 | +0.110 | +3.4 (0.003) | 0.000 | 0.25 / 0.12 |
+| D53e10_s303 | 1.0 | −0.006 → +0.235 | 1.180 | +0.078 | +6.8 (0.001) | −0.094 | 0.25 / 0.25 |
+
+Twins `N45_s202/303`; recall chance 0.33.
+
+- The learned weight contrast rises with η on both seeds (×2 to ×2.6 from η 0.1 to 1.0), and the
+  synaptic specificity stays significant.
+- The functional effect does not rise: D − N falls on both seeds (s202 +0.25 → −0.07) and recall stays
+  at or below chance. By the reading fixed before the runs: **the limit is the input, not the rule's
+  strength.**
+- Rough size check (not a test): the pattern-specific part of an EC LV cell's CA1 drive is about
+  weight contrast × CA1 contrast, ≈ 0.27 × 0.13 ≈ 3.5% at η 1.0. CA1 PYR runs near saturation
+  (CLAUDE.md), so its pattern contrast is only +0.08 to +0.17, and a weight rule on 30 random inputs
+  cannot make more of it.
+- At η 1.0 the mean weight falls (1.35 → 1.17): with centring, the clip at 0.1 × w₀ is reached by
+  many synapses; part of the loss of function may come from that. Not checked further.
+- Next step (2 seeds, pilot): not more weight learning. Either a stronger CA1 pattern code (less
+  saturation), or structural rewiring of CA1 → EC LV (bio-plasticity plan P4), so that an EC LV
+  cell can collect inputs of one pattern instead of reweighting 10 random ones.
+
+## §54. Structural rewiring of CA1 → EC LV during sleep (bio-plasticity plan P4) (pre-registered 2026-11-29, before the runs)
+
+**Question.** §53: reweighting 30 random CA1 inputs per EC LV cell cannot make the trace
+functional; the limit is the input. Can an EC LV cell instead *choose* its inputs: drop the
+least-correlated ones and grow the most-correlated candidates, so that its 30 inputs come from
+one CA1 pattern?
+
+**Mechanism (new, opt-in).** `--lv-pool-k 120`: CA1 → EC LV is built with 120 random candidates
+per EC LV cell (about 40 per pattern); 30 are active at the build weight, 90 silent (weight 0), so the
+network starts with the same in-degree and weight as `L48`. `--lv-rewire-frac 0.1`: every candidate,
+active or silent, accumulates score += (x − ⟨x⟩)(y − ⟨y⟩) per SWR window (centred CA1 and EC LV
+counts, as §50); after each epoch each EC LV cell swaps up to 3 lowest-score active inputs for its
+3 highest-score silent candidates (only where the candidate scores higher). In-degree stays 30,
+weights are on/off. With the pool, STC and the covariance rule on CA1 → EC LV are off. Silent
+synapses instead of Connect/Disconnect, so it also runs on NEST GPU (no Connect after the build).
+S0 digest with both flags off: `8631eb29…` (unchanged). Smoke run (3 epochs): 3.0 swaps per cell per epoch.
+
+**Runs.** `R54_s{202,303}` = `hpc/flags/L48.flags` + `--lv-pool-k 120 --lv-rewire-frac 0.1`;
+twins `P54_s{202,303}` = the same with `--lv-rewire-frac 0` (pool, random 30 active, no CA1 → EC LV
+plasticity). The mPFC hook is the `L48` default in both arms. 1%, 24 blocks, Mac.
+**Readout.** `score_cons.py R P` (EC LV dw-label z second half, R − P; spec p), `score_contrast.py`
+(recall EC LV / mPFC, LOO table), and input purity: fraction of each EC LV cell's active inputs from
+its preferred CA1 pattern (preferred = pattern of its block-wise maximum EC LV activity, not from dw).
+**Pass (pilot, fixed before the runs).** On both seeds: R − P > 0 for EC LV dw-label z, and EC LV
+recall in R above both P and chance (0.33). Weight-based contrast is not a criterion here: its
+preferred pattern is chosen from dw, which makes it circular for an on/off rule.
+**Limit.** 2 seeds, 1%: a pilot.
+
+### §54 result (2026-11-29): FAIL by the pre-registered rule (1/2 seeds), but the largest functional effect so far
+
+| | s202 | s303 |
+|---|---|---|
+| input purity, strong-preference half: build → end (R) | 0.388 → 0.451 | 0.329 → 0.373 |
+| input purity, all cells: build → end (R) | 0.381 → 0.409 | 0.334 → 0.371 |
+| input purity, twin P (no rewiring) | 0.355 | 0.376 |
+| spec z (p), R vs P | +17.3 (0.001) | +10.3 (0.001) |
+| EC LV dw-label z 2nd half: R / P / R − P | +0.566 / +0.056 / **+0.510** | +0.064 / −0.014 / +0.078 |
+| recall EC LV: R / P (chance 0.33) | **0.38** / 0.17 | 0.25 / 0.25 |
+| recall mPFC: R / P | 0.33 / 0.29 | 0.33 / 0.12 |
+| swaps in 24 epochs (max 43,200) | 35,240 | 37,101 |
+
+- Pass rule: R − P > 0 on both seeds (yes: +0.51, +0.08) **and** EC LV recall above P and chance on both
+  seeds (s202 yes, s303 no). **FAIL, 1/2.**
+- s202: R − P = +0.51 is about twice the best covariance result on the same seed (`C50` +0.25,
+  `M51` +0.38) and recall rises from 0.17 to 0.38. s303: purity rises above chance (0.37) but less than
+  in s202, and the activity effect is small.
+- Rewiring churns: about 1,500 of the 1,800 possible swaps happen in every epoch, so most inputs are
+  replaced many times. The score accumulates every window without decay, so early noise stays in it.
+- mPFC is unchanged (its hook is the `L48` default in both arms): the trace does not go past EC LV.
+- Next (pilot): fewer swaps per epoch (`--lv-rewire-frac 0.03`) and more seeds, before any 12% run.
+
+## §55. NEST GPU backend (S1): the model runs on NEST GPU; cortex readouts not yet equivalent (2026-11-29)
+
+Machine: Timur's box `tinyhippo-gpu` (RTX 4060 Ti 16 GB, Docker, NEST GPU 2.0.0 `tfatykhov/nest-gpu@tinyhippo`,
+Tailscale). Do not use its CPU (Timur). Work copy `/home/max/th-work` (the clone of Max's repo is untouched).
+
+**Code.** `simbackend_nestgpu.py` (new), `simbackend.use("nestgpu")` swaps it in; `--backend nestgpu`.
+Model code unchanged. S0 digest on CPU after the change: `8631eb29…`. It hides six NEST GPU limits
+(module docstring): no sinusoidal generator and no working start/stop (rates written per piece,
+1 ms pieces while a sine drive is on); no Create/Connect after the build (mid-run cues use 3 spare
+generators per population, wired with weight 0); no `pairwise_bernoulli` and no GetConnections before
+the build (all connections drawn in numpy, host registry); spikes recorded for all neurons and drained;
+no kernel reset.
+**Bug found in NEST GPU (limit 6):** a Poisson input whose delay is longer than the `Simulate` piece is
+lost (delay 1.5 ms in 1 ms pieces: 80% lost; 3 ms: ~100%); spikes between neurons are not affected
+(`gpu_spike/drive_equiv.py`, `chunk_rule.py` in the session). Fix: every generator connection runs with a
+1-step delay and the generator's schedule is shifted by (delay − 1 step). Before the fix CA1 PYR was 1.45 Hz
+against 4.36 Hz on CPU; after it, all 21 drive tests and all population rates match (1%, 3 seeds).
+
+**Equivalence, 1%, 24 blocks** (GPU vs CPU, same seeds and flags):
+
+| run | GPU | CPU |
+|---|---|---|
+| M51/N48 s202: CA1 → EC LV spec z | +7.8 (0.001) | +7.6 (0.001) |
+| M51/N48 s303: CA1 → EC LV spec z | +6.0 (0.001) | +2.4 (0.010) |
+| M51/N48 s202 / s303: EC LV → mPFC spec z | +0.8 / +1.9 | +4.0 / +11.8 |
+| m1 s202: CA3 / CA1 / EC LV / mPFC z | +0.93 / +0.50 / +0.29 / +0.29 | +0.93 / +0.55 / +0.53 / +0.49 |
+| m1 s303: CA3 / CA1 / EC LV / mPFC z | +0.70 / +0.45 / +0.43 / +0.27 | +0.88 / +0.57 / +0.51 / +0.52 |
+
+- Hippocampus and the CA1 → EC LV learning result match. **mPFC identity is weaker on GPU on all 4 runs**
+  (m1 z +0.27 to +0.29 against +0.35 to +0.52 on 4 CPU seeds). Weight writes are exact
+  (`gpu_spike/weight_map_check.py`: 189,240 mapped synapses, max |GPU − host| 0). Cause not found.
+  **D2 (joint plan) is not passed: do not use GPU runs for cortex claims.**
+- Pitfall: G2 is skipped on CPU in 7/16 runs (assemblies too small) and ran on GPU; then the HDF5 holds
+  9 s more spikes and whole-run Hz look 38% higher. Compare rates per second, not whole-run means.
+- Speed at 1%: GPU 1,611–1,645 s per 24-block run against 1,357 s on the Mac (3 threads). 12% not measured.
+
+## §56. LLM ↔ model, v1: `llm/backends/tinyhippo.py` (2026-11-29)
+
+Design chosen by the user ("slots + text"): `remember` → slot (`SlotBank`) → the memory's EC LII band
+(`--ec-memories`); `sleep(n)` → `replay_scaled.py` with `hpc/flags/m1.flags`, all memories, n rounds of one
+block per slot (each sleep reruns the whole night from the start); `recall(cue)` → TF-IDF picks the cued
+slot q, the model answers: row q of the LOO decoder table on mPFC (fraction of q's blocks decoded as p).
+Before the first sleep recall is empty. Agent: `python -m llm.agent --backend tinyhippo`.
+Tests: `tests/test_tinyhippo.py` (synthetic HDF5, no simulation); 14/14 pass.
+End to end on the Mac (3 facts of `mem3.json`, `sleep(8)` = 24 blocks, 799 s): table diag 1.00 / 0.88 / 0.50,
+identical to the CPU `m1_s202` file. "Capital of France?" → nothing.
+Recall table from existing CPU runs (mean diagonal, chance 0.33): `m1` mPFC 0.71–0.79 (3 seeds);
+`M51` (learning, random cortex wiring) mPFC 0.31, EC LV 0.32 against twins 0.29 / 0.35 (8 seeds).
+So v1 recall works only through the `m1` group wiring; with learning instead of wiring it is at chance
+(§53, §54).
