@@ -1867,3 +1867,27 @@ Twins: `P54_s{202,303}` (same config with `--lv-rewire-frac 0`, reused) and new 
 **Pass (pilot, fixed before the runs).** On at least 3 of 4 seeds: R − P > 0 for EC LV dw-label z,
 **and** EC LV recall in R above both P and chance (0.33). Descriptive only: swaps per epoch, purity.
 **Limit.** 1%, 4 seeds: a pilot.
+
+## §58. Is NEST GPU equivalent to NEST CPU per stage, and where does it first diverge? (pre-registered 2026-11-29, before the new runs)
+
+**Question.** §55 compared 2 GPU runs against single CPU numbers. In `m1` s202 the gap is already at
+EC LV (+0.29 against +0.53), not only at mPFC. Which is the first stage where GPU leaves the CPU
+seed spread, and is the gap larger than seed noise?
+
+**Runs.** `m1` (`hpc/flags/m1.flags` + `--seed S`), 1%, 24 blocks, seeds 202, 303, 404, 505, 606, 707.
+CPU: Mac, NEST 3.10 (202–505 exist from §44/§55; 606 and 707 new). GPU: `tinyhippo-gpu`, `--backend nestgpu`
+(202, 303 exist from §55; 404–707 new). One GPU run at a time.
+**Readout.** Per stage (CA3 SUP, CA1 PYR, EC LV, mPFC): identity z from `analysis/score_chain.py`.
+Unit = seed pair. d = z_GPU − z_CPU per pair; mean d with a bootstrap 95% CI over the 6 pairs (10,000
+resamples); two-sided sign test over the 6 pairs. Margin Δ = SD of the 6 CPU z values of that stage.
+**Rules (fixed before the runs).**
+- A stage is *equivalent* if the 95% CI of mean d lies inside ±Δ.
+- A stage is *not equivalent* if the CI lies wholly outside 0 and |mean d| > Δ, or the sign test
+  gives 6/6 same sign. Otherwise *undecided*.
+- First divergent stage = the earliest stage, in the order CA3 → CA1 → EC LV → mPFC, that is not equivalent.
+- Descriptive (no pass rule): per-window CA1 and EC LV group contrast, GPU against CPU (KS test).
+**Next, conditional.** If EC LV or mPFC is not equivalent: an open-loop test with identical recorded
+CA1 spikes into the cortex on both backends, pre-registered separately. Also measured: GPU memory after
+Create, Connect and Calibrate at 12%.
+**Limit.** 1% only; NEST 3.10 (Mac) against NEST GPU 2.0; the backends use different RNG streams,
+so pairs share the seed but not the random draws.
