@@ -42,46 +42,54 @@ python3 -c "import nest, numpy, scipy, h5py; print(nest.__version__, numpy.__ver
 
 Run `sbatch` from this shell: `--export=ALL` passes the loaded modules to the job.
 
+Every `sbatch` line below carries the project account and QOS, `-A uab100 -q acc_resc`, as the
+JOB H15–H17 lines in `hpc/run.sh` do (account and QOS go on the command line, not in the script header).
+`--time` is set per job; the QOS caps wall time at 20 h.
+
 ## 4. Short test first (about 15–30 min)
 
 The code was tested with NEST 3.10 only. This 1% job with 2 sleep epochs checks that the
-flags work under NEST 3.9 before the 20 h jobs:
+flags work under NEST 3.9 before the 12% jobs:
 
 ```bash
-sbatch --time=01:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=test,SEED=202,SCALE=1,EXTRA="--n-swr 2 --g2-trials 2 --mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=01:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=test,SEED=202,SCALE=1,EXTRA="--n-swr 2 --g2-trials 2 --mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
 squeue -u <user>
 ```
 
 OK when `results/test_1pct_s202.h5` exists and the log `Nest_flags_<jobid>.slurmout` ends with `>>> Done.`
 If it fails, send `Nest_flags_<jobid>.slurmout` and `Nest_flags_<jobid>.slurmerr` to the author.
 
-## 5. The 12% jobs (6 jobs, 50 cores and 20 h each)
+## 5. The 12% jobs (6 jobs, 50 cores, `--time` 15 h each)
 
-Estimate from 1% and 2% (WORKLOG §49 B): about 13 CPU-h and 26 GB peak memory per job.
+Estimate from 1% and 2% (WORKLOG §49 B): about 13 CPU-h and 26 GB peak memory per job. For
+comparison, JOB H17 (12%, 28 blocks) took 11.7 h of wall time; these jobs have 24 blocks.
 
-Relay of a memory through the full loop, WORKLOG §44 (`m1`):
-
-```bash
-sbatch --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=m1,SEED=202 hpc/run_flags.sh
-sbatch --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=m1,SEED=303 hpc/run_flags.sh
-```
+**If the queue is long, submit the two consolidation jobs for seed 202 first** (`M51` and `N48`,
+the first two lines of the consolidation block). They answer the main question; the others can follow.
 
 Consolidation, WORKLOG §51 (`M51`: learning on CA1 → EC LV and EC LV → mPFC) and its
 no-plasticity twin (`N48`), same seed:
 
 ```bash
-sbatch --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=M51,SEED=202,EXTRA="--mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
-sbatch --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=N48,SEED=202,EXTRA="--no-stc-hook --no-mpfc-assoc" hpc/run_flags.sh
-sbatch --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=M51,SEED=303,EXTRA="--mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
-sbatch --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=N48,SEED=303,EXTRA="--no-stc-hook --no-mpfc-assoc" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=M51,SEED=202,EXTRA="--mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=N48,SEED=202,EXTRA="--no-stc-hook --no-mpfc-assoc" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=M51,SEED=303,EXTRA="--mpfc-cov-eta 0.1 --mpfc-cov-center" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/L48.flags,NAME=N48,SEED=303,EXTRA="--no-stc-hook --no-mpfc-assoc" hpc/run_flags.sh
+```
+
+Relay of a memory through the full loop, WORKLOG §44 (`m1`):
+
+```bash
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=m1,SEED=202 hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=15:00:00 --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=m1,SEED=303 hpc/run_flags.sh
 ```
 
 Optional, after the 6 jobs above: load test with 6 memories in `m1`, WORKLOG §52 (1% pilot passed
-on 2/2 seeds). 48 sleep blocks, so about 2.7× the cost of an `m1` job (estimate about 35 CPU-h).
+on 2/2 seeds). 48 sleep blocks, so about 2.7× the cost of an `m1` job (estimate about 35 CPU-h); `--time` 20 h, the QOS limit.
 If the `m1` jobs above took more than 7 h, ask the author before submitting this one.
 
 ```bash
-sbatch --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=P52,SEED=202,EXTRA="--n-patterns 6 --ec-memories out/nous/mem6.json --n-swr 48" hpc/run_flags.sh
+sbatch -A uab100 -q acc_resc --time=20:00:00 --export=ALL,FLAGS=hpc/flags/m1.flags,NAME=P52,SEED=202,EXTRA="--n-patterns 6 --ec-memories out/nous/mem6.json --n-swr 48" hpc/run_flags.sh
 ```
 
 Check: `squeue -u <user>`. Output: `results/<NAME>_12pct_s<SEED>.h5`.
