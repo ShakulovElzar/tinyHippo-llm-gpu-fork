@@ -4128,6 +4128,72 @@ def run_cov_hook(stc: STCHook, mod, t0: float, t1: float, eta: float,
     sim.SetStatus(stc.conns, "weight", stc.w.tolist())
 
 
+LV_POOL_ACTIVE_K = 30   # active CA1 inputs per EC LV cell with --lv-pool-k (build_ec_lv's K_ca1_lv)
+
+
+def init_lv_pool(stc: STCHook, n_post: int, k_active: int, seed: int = 42) -> None:
+    """WORKLOG 54 (opt-in, --lv-pool-k): CA1 -> EC LV is built with a larger candidate pool.
+    Each EC LV cell keeps k_active random candidates at the build weight; the rest are
+    silent (weight 0), ready to be grown by run_rewire_hook. In-degree stays k_active."""
+    import simbackend as sim
+    rng = np.random.default_rng(seed + 881)
+    w_on = float(np.max(stc.w))
+    active = np.zeros(len(stc.w), dtype=bool)
+    for j in range(n_post):
+        rows = np.flatnonzero(stc.post_idx == j)
+        active[rng.choice(rows, size=min(k_active, len(rows)), replace=False)] = True
+    stc.lv_active, stc.lv_w_on, stc.lv_k_active = active, w_on, k_active
+    stc.w = np.where(active, w_on, 0.0).astype(stc.w.dtype)
+    stc.rw_score = np.zeros(len(stc.w))
+    stc.rw_history = []
+    sim.SetStatus(stc.conns, "weight", stc.w.tolist())
+    print(f"  [LVPool] {active.sum():,} of {len(active):,} CA1->EC LV candidates active "
+          f"({k_active} per cell, w {w_on:.3f}); the rest silent")
+
+
+def run_rewire_hook(stc: STCHook, mod, windows, frac: float, alpha: float = 0.1) -> None:
+    """WORKLOG 54 (opt-in, --lv-rewire-frac): structural plasticity on CA1 -> EC LV
+    (bio-plasticity plan P4). Every candidate synapse, active or silent, accumulates
+    score += (x - <x>)(y - <y>) per SWR window (centred CA1 and EC LV spike counts, as
+    WORKLOG 50). After the epoch, each EC LV cell swaps up to round(frac * k_active) of its
+    lowest-scoring active inputs for its highest-scoring silent candidates, only where the
+    candidate scores higher. Weights are on/off (build weight or 0); in-degree is fixed."""
+    import simbackend as sim
+    if not hasattr(stc, "cov_pre_u"):
+        stc.cov_pre_u, stc.cov_pre_i = np.unique(stc.pre_ids, return_inverse=True)
+        stc.cov_mx = stc.cov_my = None
+    post_g = np.sort(stc.ec_gids)
+    for t0, t1 in windows:
+        x = _cov_counts(mod.ca1_spike_rec, stc.cov_pre_u, t0, t1)
+        y = _cov_counts(mod.spike_rec, post_g, t0, t1)[np.searchsorted(post_g, stc.ec_gids)]
+        if stc.cov_mx is None:
+            stc.cov_mx, stc.cov_my = x.copy(), y.copy()
+        ex, ey = x - stc.cov_mx, y - stc.cov_my
+        ex, ey = ex - ex.mean(), ey - ey.mean()
+        stc.rw_score += ex[stc.cov_pre_i] * ey[stc.post_idx]
+        stc.cov_mx += alpha * (x - stc.cov_mx)
+        stc.cov_my += alpha * (y - stc.cov_my)
+        stc.n_calls += 1
+    n_swap = max(1, int(round(frac * stc.lv_k_active)))
+    swapped = 0
+    for j in np.unique(stc.post_idx):
+        rows = np.flatnonzero(stc.post_idx == j)
+        on, off = rows[stc.lv_active[rows]], rows[~stc.lv_active[rows]]
+        if len(off) == 0:
+            continue
+        worst = on[np.argsort(stc.rw_score[on])[:n_swap]]
+        best = off[np.argsort(-stc.rw_score[off])[:n_swap]]
+        k = int(np.sum(stc.rw_score[best] > stc.rw_score[worst]))
+        stc.lv_active[worst[:k]] = False
+        stc.lv_active[best[:k]] = True
+        swapped += k
+    stc.w = np.where(stc.lv_active, stc.lv_w_on, 0.0).astype(stc.w.dtype)
+    sim.SetStatus(stc.conns, "weight", stc.w.tolist())
+    stc.rw_history.append(swapped)
+    print(f"  [LVRewire] epoch {len(stc.rw_history)}: {swapped} inputs swapped "
+          f"({swapped / max(len(np.unique(stc.post_idx)), 1):.2f} per EC LV cell)")
+
+
 def run_mpfc_cov_hook(hook, eclv_module, mpfc_module, t0: float, t1: float, eta: float,
                       alpha: float = 0.1, w_min_rel: float = 0.1, w_max_rel: float = 1.5,
                       center: bool = False) -> None:
@@ -5163,6 +5229,8 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
             lg.create_dataset("pre_gid",  data=np.asarray(stc_lv_hook.pre_ids, dtype=np.int64), **compress)
             lg.create_dataset("post_gid", data=np.asarray(stc_lv_hook.post_ids_g, dtype=np.int64), **compress)
             lg.attrs["n_swr_events"] = stc_lv_hook.n_calls
+            if getattr(stc_lv_hook, "rw_history", None) is not None:   # WORKLOG 54
+                lg.create_dataset("rewire_swaps", data=np.asarray(stc_lv_hook.rw_history, dtype=np.int32))
         if stc_hook is not None and stc_hook.history:
             stc_grp = h5.create_group("stc")
             hist    = stc_hook.history
@@ -5810,6 +5878,16 @@ Dentate gyrus (Phase 6.2):
         help="WORKLOG 48: with --stc-ec-lv, replace STC on CA1 -> EC LV by a covariance rule "
              "(dw = ETA * w_init * (x-<x>)(y-<y>) per SWR window, spike counts). 0 (default) = off.")
     parser.add_argument(
+        "--lv-pool-k", type=int, default=0, metavar="K",
+        help="WORKLOG 54: with --stc-ec-lv, build CA1 -> EC LV with K candidate inputs per "
+             "EC LV cell; 30 are active, the rest silent (weight 0). Replaces STC / the "
+             "covariance rule on CA1 -> EC LV. 0 (default) = off.")
+    parser.add_argument(
+        "--lv-rewire-frac", type=float, default=0.0, metavar="F",
+        help="WORKLOG 54: with --lv-pool-k, after every epoch swap up to F x 30 of each EC LV "
+             "cell's least-correlated active CA1 inputs for its most-correlated silent ones "
+             "(structural plasticity, bio-plasticity plan P4). 0 (default) = pool, no rewiring.")
+    parser.add_argument(
         "--lv-cov-center", action="store_true",
         help="WORKLOG 50: with --lv-cov-eta, subtract the population mean deviation of the CA1 "
              "and EC LV counts before the product (no common-mode growth). Default off.")
@@ -5998,6 +6076,12 @@ def setup_run(args, parser, run):
         if args.n_patterns < 2:
             parser.error("--novel-pattern-onset requires --n-patterns >= 2 "
                           "(the last pattern index is the one held back)")
+    if args.lv_pool_k > 0 and not args.stc_ec_lv:
+        parser.error("--lv-pool-k requires --stc-ec-lv (the CA1 -> EC LV hook)")
+    if 0 < args.lv_pool_k <= LV_POOL_ACTIVE_K:
+        parser.error(f"--lv-pool-k must be larger than the {LV_POOL_ACTIVE_K} active inputs")
+    if args.lv_rewire_frac > 0 and args.lv_pool_k <= 0:
+        parser.error("--lv-rewire-frac requires --lv-pool-k")
     if args.ec_memories is not None:
         if args.pattern_source not in ("ec-lii", "both"):
             parser.error("--ec-memories requires --pattern-source ec-lii or both")
@@ -6365,6 +6449,7 @@ def build_model(args, run):
             **({} if args.w_lv_ca3 is None else {"w_lv_ca3": args.w_lv_ca3}),
             **({} if args.w_eclii_lv is None else {"w_eclii_lv": args.w_eclii_lv}),
             **({} if args.eclii_lv_k is None else {"K_eclii_lv": args.eclii_lv_k}),
+            **({} if args.lv_pool_k <= 0 else {"K_ca1_lv": args.lv_pool_k}),
         )
         if args.mpfc:
             print(">>> Building mPFC module (Phase 3)...")
@@ -6405,6 +6490,9 @@ def build_model(args, run):
             N=run.eclv_module.N, spike_rec=run.eclv_module.spike_rec,
             ca1_spike_rec=run.ec_module.ca1_spike_rec)
         run.stc_lv_hook = build_stc_hook(run.stc_lv_mod)
+        if args.lv_pool_k > 0:
+            init_lv_pool(run.stc_lv_hook, run.eclv_module.N, LV_POOL_ACTIVE_K,
+                         seed=(args.seed if args.seed is not None else 42))
         run.stc_lv_w0 = run.stc_lv_hook.w.copy()
         run.stc_lv_hook.norm_sum0 = np.bincount(
             run.stc_lv_hook.post_idx, weights=run.stc_lv_w0, minlength=run.eclv_module.N)
@@ -6485,7 +6573,14 @@ def run_consolidation(args, run):
                 w_max_rel     = args.stc_w_max_rel,
             )
 
-        if run.stc_lv_hook is not None and args.lv_cov_eta > 0:
+        if run.stc_lv_hook is not None and args.lv_pool_k > 0:
+            # WORKLOG 54: with a synapse pool, rewiring is the only CA1 -> EC LV plasticity
+            if args.lv_rewire_frac > 0:
+                run_rewire_hook(run.stc_lv_hook, run.stc_lv_mod,
+                                [(epoch_t0 + run.swr_fwd[0], epoch_t0 + run.swr_fwd[1]),
+                                 (epoch_t0 + run.swr_rev[0], epoch_t0 + run.swr_rev[1])],
+                                frac=args.lv_rewire_frac)
+        elif run.stc_lv_hook is not None and args.lv_cov_eta > 0:
             for _ws, _we in ((run.swr_fwd[0], run.swr_fwd[1]), (run.swr_rev[0], run.swr_rev[1])):
                 run_cov_hook(run.stc_lv_hook, run.stc_lv_mod, epoch_t0 + _ws, epoch_t0 + _we,
                              eta=args.lv_cov_eta, w_max_rel=args.stc_w_max_rel,
