@@ -1,0 +1,80 @@
+"""tinyHippo LLM backend: command line, recall from the decoder table, no simulation."""
+
+from __future__ import annotations
+
+import h5py
+import numpy as np
+import pytest
+
+from llm.backends import BACKENDS, CapacityError, MemoryBackend, TinyHippoBackend
+from llm.backends.tinyhippo import decode_table
+from llm.memory_service import MemoryService
+
+
+def fake_h5(path, n_patterns=3, n_blocks=12, mix=None, seed=0):
+    """mPFC spikes in the SWR windows; pattern q's blocks fire cell group q
+    (or group mix[q], to model a model that confuses memories)."""
+    rng = np.random.default_rng(seed)
+    n, g0 = 30, 101
+    sched = np.arange(n_blocks) % n_patterns
+    t, s = [], []
+    for b, q in enumerate(sched):
+        grp = q if mix is None else mix[q]
+        cells = g0 + grp * 10 + np.arange(10)
+        for c in cells:
+            k = 20
+            t.append(b * 1000.0 + rng.uniform(300, 420, k))
+            s.append(np.full(k, c))
+        noise = rng.integers(g0, g0 + n, 30)
+        t.append(b * 1000.0 + rng.uniform(300, 420, 30))
+        s.append(noise)
+    with h5py.File(path, "w") as f:
+        f.attrs.update(n_epochs=n_blocks, n_patterns=n_patterns, epoch_ms=1000.0,
+                       epoch_pattern=sched)
+        g = f.create_group("mpfc")
+        g.attrs.update(gid_first=g0, n_cells=n)
+        g["spk_times"] = np.concatenate(t)
+        g["spk_senders"] = np.concatenate(s)
+
+
+def test_decode_table_separate_and_confused(tmp_path):
+    fake_h5(tmp_path / "a.h5")
+    assert np.allclose(decode_table(str(tmp_path / "a.h5")), np.eye(3))
+    fake_h5(tmp_path / "b.h5", mix=[0, 0, 2])          # model merges memories 0 and 1
+    P = decode_table(str(tmp_path / "b.h5"))
+    assert P[2, 2] == 1 and P[0, :2].sum() == 1 and P[1, :2].sum() == 1
+
+
+def test_backend_runs_model_and_recalls_from_table(tmp_path):
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        fake_h5(cmd[cmd.index("--out-hdf5") + 1])
+
+    b = TinyHippoBackend(n_slots=3, workdir=tmp_path, run=run)
+    assert isinstance(b, MemoryBackend) and BACKENDS["tinyhippo"] is TinyHippoBackend
+    b.remember("a", "Glenn L. Martin Company was founded by Glenn L. Martin.")
+    b.remember("b", "Ian Marter died in the city of London.")
+    assert b.recall("Who founded the Glenn L. Martin Company?", k=2) == []   # no sleep yet
+    b.sleep(4)
+    cmd = calls[-1]
+    assert cmd[cmd.index("--n-swr") + 1] == "12" and cmd[cmd.index("--n-patterns") + 1] == "3"
+    hits = b.recall("Who founded the Glenn L. Martin Company?", k=2)
+    assert hits[0].memory_id == "a" and hits[0].score == 1.0
+    assert b.recall("zzz", k=2) == []
+    b.remember("c", "Katniss Everdeen was created by Suzanne Collins.")
+    with pytest.raises(CapacityError):
+        b.remember("d", "A fourth memory.")
+
+
+def test_service_with_model_backend(tmp_path):
+    def run(cmd, **kw):
+        fake_h5(cmd[cmd.index("--out-hdf5") + 1], mix=[0, 0, 2])
+
+    s = MemoryService(TinyHippoBackend(workdir=tmp_path, run=run))
+    a = s.remember("Ian Marter died in the city of London.")
+    b = s.remember("Glenn L. Martin Company was founded by Glenn L. Martin.")
+    s.sleep(4)
+    got = {r.memory_id: r.score for r in s.recall("Where did Ian Marter die?", k=3)}
+    assert got and set(got) <= {a, b}  # the model cannot tell the two memories apart
