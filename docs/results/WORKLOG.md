@@ -1912,3 +1912,38 @@ so pairs share the seed but not the random draws.
   Purity rises on every seed (+0.03 to +0.08) but stays near chance, and it does not reach recall.
 - Reading: structural rewiring with this score (§54, §57) raises weight-based specificity, but not a
   decodable EC LV trace. Do not take the rewiring line to 12% in this form.
+
+### §58 result (2026-11-29): no stage is shown different, and no stage is shown equivalent; GPU memory leak found and fixed
+
+`analysis/score_equiv.py`, 6 seed pairs (CPU `out/em/m1_s*.h5`, GPU `out/em/gpu/m1_s*.h5`):
+
+| stage | CPU z (mean ± SD) | GPU z | mean d [95% CI] | margin | sign | verdict |
+|---|---|---|---|---|---|---|
+| CA3 SUP | +0.867 ± 0.081 | +0.802 ± 0.090 | −0.065 [−0.128, +0.011] | 0.081 | 5/6 (p 0.22) | undecided |
+| CA1 PYR | +0.548 ± 0.083 | +0.484 ± 0.058 | −0.064 [−0.114, −0.018] | 0.083 | 5/6 (p 0.22) | undecided |
+| EC LV | +0.463 ± 0.086 | +0.447 ± 0.117 | −0.017 [−0.127, +0.083] | 0.086 | 3/6 (p 1.00) | undecided |
+| mPFC | +0.429 ± 0.093 | +0.348 ± 0.113 | −0.081 [−0.193, +0.037] | 0.093 | 4/6 (p 0.69) | undecided |
+
+d per pair (202, 303, 404, 505, 606, 707): CA3 −0.00 −0.17 +0.09 −0.11 −0.12 −0.09; CA1 −0.05 −0.12 −0.05 +0.01 −0.16 −0.01;
+EC LV −0.25 −0.07 +0.11 −0.07 +0.04 +0.14; mPFC −0.20 −0.25 +0.06 −0.21 −0.02 +0.13.
+Per-block group contrast, KS GPU vs CPU: p 0.34 / 0.42 / 0.34 / 0.07 (CA3 / CA1 / EC LV / mPFC).
+
+- By the pre-registered rules: no stage is *not equivalent*, and none is *equivalent*: all four are
+  undecided. 6 pairs are too few to show equivalence within ±1 CPU SD (the CIs are about ±0.06–0.11 wide).
+- §55's "mPFC weaker on all 4 runs" does not hold on 6 pairs: mPFC is higher on GPU on 2 of 6
+  (s404 +0.06, s707 +0.13). The EC LV gap of s202 (−0.25) is the largest single pair, not the rule.
+- One possible systematic shift: CA3 and CA1 are lower on GPU on 5/6 pairs, by about 0.065 (about 0.8 CPU SD);
+  the CA1 CI excludes 0. Not explained. It does not grow along the chain.
+- The open-loop cortex test was conditional on EC LV or mPFC being *not equivalent*: not triggered.
+- Use: compare GPU arms only with GPU controls (same backend, same seed); do not mix CPU and GPU arms
+  in one comparison. D2 stays open; about 15–20 pairs would be needed to decide equivalence at this margin.
+
+**GPU memory at 12% (`gpu_spike/mem_phases.py`, M51 config, 2 blocks).** The build uses about 2.5 GB
+(Create +0.3, Connect +0.6, ActivateRecSpikeTimes +1.1, Calibrate +0.6). The 99.6% peak of the first 12%
+test came later, at the first weight read of the plasticity hook: NEST GPU `getConnections`
+(`connect.h`, `ConnectionTemplate::getConnections`) allocates 3 × n_src × n_tgt × 8 B of scratch and
+does not free it when the query finds no connections. The backend merged source runs across gaps
+(`gap=100_000`), so empty queries of up to 2.4 GB each leaked. Fix in `simbackend_nestgpu.py`: exact
+source runs (no empty queries; counted in `stats["empty_conn_queries"]`) and 20 M pairs per query (480 MB).
+After the fix: peak 3.7 GB (was 16.0 GB), 0 empty queries, wall 194 s (was 169 s), and the HDF5 is
+bit-identical (`ea2edf9f…`, same seed, before and after). The NEST GPU bug is in the project fork of NEST GPU: report it there.
