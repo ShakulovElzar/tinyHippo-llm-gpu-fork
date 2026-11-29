@@ -6,10 +6,10 @@ Model code calls the simulator only through this module:
     pop = sim.Create("izhikevich", 100, params=p)
     sim.Connect(pop, pop, conn_spec, syn_spec)
 
-The one backend today is "nest" (CPU NEST, the reference). Every function
+The default backend is "nest" (CPU NEST, the reference). Every function
 passes its arguments unchanged to PyNEST, so a run at a fixed seed and thread
-count gives a bit-identical HDF5 file (S0 gate). A "nestgpu" backend (S1)
-adds a second implementation of the same names.
+count gives a bit-identical HDF5 file (S0 gate). The "nestgpu" backend (S1,
+simbackend_nestgpu.py) is a second implementation of the same names.
 
 Each function looks up the NEST function at call time, not at import time.
 reconstruct_connectivity.py replaces nest.Simulate at runtime and needs this.
@@ -21,16 +21,21 @@ NEST directly. The NEST GPU backend must give the same behaviour.
 
 import nest as _nest
 
-BACKENDS = ("nest",)
+BACKENDS = ("nest", "nestgpu")
 backend = "nest"
 
 
 def use(name):
-    """Select the backend. Only "nest" exists until S1."""
+    """Select the backend. "nestgpu" replaces every function below with the
+    ones in simbackend_nestgpu.py; call it before any other simulator call."""
     global backend
     if name not in BACKENDS:
         raise ValueError(f"unknown backend {name!r}; choose from {BACKENDS}")
     backend = name
+    if name == "nestgpu":
+        import simbackend_nestgpu as _gpu
+        for _name in _gpu.API:
+            globals()[_name] = getattr(_gpu, _name)
 
 
 def version():
