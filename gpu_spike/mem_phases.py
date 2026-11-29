@@ -55,4 +55,4 @@ sys.argv = ["replay_scaled.py"] + sys.argv[1:]
 used("start")
 runpy.run_path("replay_scaled.py", run_name="__main__")
 used("end")
-print(f"[mem] stats: {G._S.stats}", flush=True)
+print(f"[mem] stats: {G._S.stats}, GPU nodes {G._S.n_gpu_nodes}", flush=True)

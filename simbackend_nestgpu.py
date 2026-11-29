@@ -80,6 +80,9 @@ def _lib():
         # Simulate() runs in 1 ms pieces: without this every piece prints 4 lines.
         nestgpu.SetKernelStatus("verbosity_level", 0)
         nestgpu.SetKernelStatus("print_time", False)
+        # 16-byte connections: 32-bit node index. The default 12-byte type has 20 bits
+        # (at most 1,048,576 nodes), and 12% with 24 blocks makes more generators.
+        nestgpu.SetKernelStatus("conn_struct_type", 1)
     return _ng
 
 
