@@ -1851,3 +1851,19 @@ Recall table from existing CPU runs (mean diagonal, chance 0.33): `m1` mPFC 0.71
 `M51` (learning, random cortex wiring) mPFC 0.31, EC LV 0.32 against twins 0.29 / 0.35 (8 seeds).
 So v1 recall works only through the `m1` group wiring; with learning instead of wiring it is at chance
 (§53, §54).
+
+## §57. Slower rewiring of CA1 → EC LV: 1 swap per cell per epoch, 4 seeds (pre-registered 2026-11-29, before the runs)
+
+**Question.** §54: rewiring at 3 swaps per cell per epoch churns (about 1,500 of 1,800 possible
+swaps every epoch) and passes on 1 of 2 seeds. Does a slower rate (`--lv-rewire-frac 0.03`, which
+gives `round(0.03 × 30)` = 1 swap per cell per epoch) keep the s202 effect and make it replicate?
+Only the swap rate changes; the score rule, the pool (120) and the flags are as in §54.
+
+**Runs.** `R57_s{202,303,404,505}` = `hpc/flags/L48.flags` + `--lv-pool-k 120 --lv-rewire-frac 0.03`.
+Twins: `P54_s{202,303}` (same config with `--lv-rewire-frac 0`, reused) and new `P57_s{404,505}`.
+1%, 24 blocks, Mac.
+**Readout.** As §54: `score_cons.py R P` (EC LV dw-label z, second half, R − P), `score_contrast.py`
+(recall EC LV / mPFC), `score_rewire.py` (input purity, swaps).
+**Pass (pilot, fixed before the runs).** On at least 3 of 4 seeds: R − P > 0 for EC LV dw-label z,
+**and** EC LV recall in R above both P and chance (0.33). Descriptive only: swaps per epoch, purity.
+**Limit.** 1%, 4 seeds: a pilot.
