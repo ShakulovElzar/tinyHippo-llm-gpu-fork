@@ -76,7 +76,7 @@ def test_bench_scores_are_consistent():
 
 def test_bench_cli(tmp_path):
     out = tmp_path / "r.json"
-    for name in BACKENDS:
+    for name in ("keyword", "tfidf"):   # the model backend runs simulations: tests/test_tinyhippo.py
         r = run_bench.main(["--backend", name, "--seed", "1", "--sweep", "--out", str(out)])
         assert r["n_memories"] > 0 and "0.5" in r["sweep"]
 
