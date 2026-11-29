@@ -59,7 +59,7 @@ CUE_DELAY = 1.0
 REC_MAX_SPIKES = int(os.environ.get("TINYHIPPO_GPU_REC_MAX", "1000"))
 DRAIN_MS = float(os.environ.get("TINYHIPPO_GPU_DRAIN_MS", "200"))
 SINE_CHUNK_STEPS = 10          # 1 ms at dt = 0.1 ms; shorter pieces lose Poisson spikes
-MAX_QUERY_PAIRS = 100_000_000  # GetSeqSeqConnections scratch: 24 B per (source, target) pair
+MAX_QUERY_PAIRS = 20_000_000   # GetSeqSeqConnections scratch: 24 B per (source, target) pair (480 MB)
 CONNECT_CHUNK = 10_000_000
 
 DEVICE_ID_BASE = 10_000_000_000   # ids of host-only objects (recorders, multimeters, cues)
@@ -114,7 +114,7 @@ class _State:
         self.heap = []                # (step, seq, group) generator boundaries
         self.heap_seq = 0
         self.next_drain = 0
-        self.stats = {"pieces": 0, "short_sine_pieces": 0}
+        self.stats = {"pieces": 0, "short_sine_pieces": 0, "empty_conn_queries": 0}
 
     @property
     def now_ms(self):
@@ -484,6 +484,8 @@ def _gpu_conns(src_runs, tgt_runs):
                 _check()
                 if n.value:
                     parts.append(np.ctypeslib.as_array(ptr, shape=(n.value,)).copy())
+                else:            # NEST GPU does not free its n_s*n_t*24 B scratch on an empty result
+                    _S.stats["empty_conn_queries"] += 1
     return np.concatenate(parts) if parts else np.zeros(0, np.int64)
 
 
@@ -513,14 +515,15 @@ def _map_rows(rows):
     if need.size:
         tgt_set = np.unique(reg.tgt[need])
         # One target range per population; every unmapped row onto that range is
-        # mapped at once. Merged source gaps hold no connections onto it (all
-        # model connections are in the registry), only cue slots, dropped below.
+        # mapped at once. Sources are queried as exact runs (gap=1): every queried
+        # source has a connection onto the range, so no query is empty (an empty
+        # GetSeqSeqConnections leaks its GPU scratch). Cue slots are dropped below.
         ranges = [(int(tgt_set[pos].min()), int(tgt_set[pos].max()))
                   for _g, _loc, pos in _split(tgt_set + 1)]
         for t0, t1 in ranges:
             block = np.flatnonzero((reg.tgt >= t0) & (reg.tgt <= t1) & (reg.gpu_id < 0))
             srcs = np.unique(reg.src[block])
-            ids = _gpu_conns(_runs(srcs, gap=100_000), [(t0, t1)])
+            ids = _gpu_conns(_runs(srcs), [(t0, t1)])
             s, t, d, _w = _gpu_status(ids)
             keep = np.isin(s, srcs)          # drop cue-slot connections
             ids, s, t, d = ids[keep], s[keep], t[keep], d[keep]
