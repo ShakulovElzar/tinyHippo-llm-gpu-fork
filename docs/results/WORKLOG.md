@@ -1947,3 +1947,45 @@ does not free it when the query finds no connections. The backend merged source 
 source runs (no empty queries; counted in `stats["empty_conn_queries"]`) and 20 M pairs per query (480 MB).
 After the fix: peak 3.7 GB (was 16.0 GB), 0 empty queries, wall 194 s (was 169 s), and the HDF5 is
 bit-identical (`ea2edf9f…`, same seed, before and after). The NEST GPU bug is in Timur's fork: report it there.
+
+## §59. 12% on NEST GPU: M51 against its no-plasticity twin N48, seed 202 (pre-registered 2026-11-29, before the runs)
+
+**Question.** The first 12% run of the consolidation pair (§51). Does the 1% result hold at 12%: an
+EC LV trace from CA1 learning, and is there any mPFC effect? GPU against GPU only (§58 rule).
+**Runs.** `hpc/flags/L48.flags --scale 12 --backend nestgpu --seed 202`: `M51g12_s202` with
+`--mpfc-cov-eta 0.1 --mpfc-cov-center`; `N48g12_s202` with `--no-stc-hook --no-mpfc-assoc`. 24 blocks.
+Same commands as the MN5 jobs (`hpc/MN5.md` step 5), so the MN5 CPU runs can be compared later.
+**Readout.** `score_cons.py M N` (CA1 → EC LV spec z and p; EC LV dw-label z 2nd half, M − N);
+`score_mpfc.py M N` (EC LV → mPFC spec z and p; mPFC dw-label z 2nd half, M − N); `score_contrast.py`
+(LOO recall EC LV and mPFC).
+**Expected (from 1%, §48/§51, not a pass rule).** CA1 → EC LV spec p < 0.01; EC LV M − N > 0;
+mPFC spec p < 0.01; mPFC M − N about 0 (§51 primary 2 failed at 1%).
+**Limit.** One seed: a pilot. The 12% result counts only after a second seed and the MN5 CPU runs.
+
+### §59 result (2026-11-29): the first 12% consolidation pair runs on the GPU; EC LV and mPFC learning effects at 12%, but no decodable recall
+
+Fix needed first: the full run stopped at once with `Maximum number of local nodes 1048576 exceeded`
+(`make_place_field_drive` creates new generators per EC cell every block; the default NEST GPU 12-byte
+connection key has 20 node bits). Backend fix: `conn_struct_type` 1 (16-byte connections, 32-bit node
+index). The 12% 2-block run stays bit-identical (`ea2edf9f…`), +0.26 GB.
+
+Runs: M51 2,066 s (peak GPU 4.7 GB, host RSS 3.1 GB), N48 1,991 s (6.4 GB, 2.8 GB); about 60 s per block.
+
+| | M51 (learning) | N48 (twin) | M − N |
+|---|---|---|---|
+| CA1 → EC LV spec z (p) | +52.6 (0.001) | | |
+| EC LV dw-label z, 2nd half | +0.834 | +0.533 | **+0.301** |
+| EC LV → mPFC spec z (p) | +6.9 (0.001) | | |
+| mPFC dw-label z, 2nd half | +0.407 | +0.117 | **+0.290** |
+| LOO recall EC LV / mPFC (chance 0.33) | 0.25 / 0.25 | 0.25 / 0.17 | |
+| home-group z CA3 / CA1 / EC LV / mPFC | +0.92 / +0.72 / +0.05 / +0.03 | +1.00 / +0.82 / +0.03 / −0.01 | |
+
+- Against the expectations fixed before the runs: CA1 → EC LV spec p < 0.01 (yes), EC LV M − N > 0 (yes),
+  mPFC spec p < 0.01 (yes), mPFC M − N about 0 (no: +0.29, near the 1% s202 value +0.27 of §51).
+- At 1% (§51, CPU) s202 had mPFC spec z +4.0 and M − N +0.267; at 12% (GPU) +6.9 and +0.290. Same
+  direction and size; the backends differ, so this is not a 12% replication of the CPU number (§58 rule).
+- The learning effects do not give recall: LOO decoding is at or below chance in both stages and both
+  arms. The dw-label readout uses the learned weights' labels; the LOO decoder does not, and it fails.
+- Home-group z at EC LV and mPFC is about 0 in both arms (no cortex group wiring in `L48`), as expected.
+- Limit: one seed. Next: seed 303 on the GPU (about 70 min for the pair); the MN5 CPU runs of the same
+  commands give the backend comparison.
