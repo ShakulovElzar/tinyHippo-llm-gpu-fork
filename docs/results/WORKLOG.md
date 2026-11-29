@@ -1989,3 +1989,73 @@ Runs: M51 2,066 s (peak GPU 4.7 GB, host RSS 3.1 GB), N48 1,991 s (6.4 GB, 2.8 G
 - Home-group z at EC LV and mPFC is about 0 in both arms (no cortex group wiring in `L48`), as expected.
 - Limit: one seed. Next: seed 303 on the GPU (about 70 min for the pair); the MN5 CPU runs of the same
   commands give the backend comparison.
+
+## §60. Night batch at 12% on NEST GPU: consolidation on 3 seeds, the relay `m1`, and 6 memories (pre-registered 2026-11-29, before the runs)
+
+G2 on the §59 pair (from the logs, no new run): specificity M51 +0.003 (perm p 0.077), N48 −0.002
+(p 0.996); G2 not met in either arm. `decode_postlesion.py` does not apply (no `--g2-fixed-cue`).
+
+**Runs** (one at a time on `tinyhippo-gpu`, `--scale 12 --backend nestgpu`, 24 blocks unless stated):
+A. `M51g12_s303`, `N48g12_s303` (as §59). B. `m1g12_s202`, `m1g12_s303` (`hpc/flags/m1.flags`, as §44).
+C. `P52g12_s202` (`m1.flags --n-patterns 6 --ec-memories out/nous/mem6.json --n-swr 48`, as §52).
+D. `M51g12_s404`, `N48g12_s404`. All arms are GPU; no comparison with CPU numbers (§58).
+**Readout.** A, D (with §59 s202): `score_cons.py`, `score_mpfc.py` (M − N of EC LV and mPFC dw-label z,
+2nd half; spec p), LOO recall (`decode_table`). B, C: `score_chain.py` (home-group z, permutation p per
+stage) and the LOO table on mPFC (`decode_table`, the recall used by the LLM backend, §56).
+**Pass rules (fixed before the runs).**
+- Consolidation (A, D, §59): EC LV M − N > 0 and mPFC M − N > 0 on 3/3 seeds, and CA1 → EC LV spec
+  p < 0.01 on 3/3. Recall (separate): M51 LOO recall on EC LV or mPFC > 0.33 on ≥ 2/3 seeds.
+- Relay at 12% (B): mPFC home-group z p < 0.01 on 2/2 seeds; mPFC LOO recall > 0.33 on 2/2.
+- 6 memories at 12% (C, one seed, pilot): mPFC p < 0.01 and mPFC LOO recall > 1/6.
+**Prediction.** Consolidation PASS on M − N, FAIL on recall (as §59). Relay PASS on both. C PASS.
+**Limit.** GPU only; 2–3 seeds; NEST GPU equivalence not shown (§58).
+
+## §61. Recall decoder v2: cross-validated cell selection (pre-registered 2026-11-29, before any v2 number is computed)
+
+**Question.** The LOO decoder of the LLM backend (`decode_table`, §56) gives recall at or below chance in
+every learning run at 12% (§59, §60 A: 0.12–0.25, chance 0.33) although the weight readouts are positive.
+It uses all cells (7,203 EC LV, 1,440 mPFC at 12%); the learned signal is in a few. Is the trace readable
+from activity when the decoder selects cells inside each training fold?
+**Decoder v2 (fixed now).** Features: per-block SWR-window spike counts per cell (as `decode_table`).
+Leave one block out. Inside the training blocks only: one-way ANOVA F per cell across patterns; keep the
+top k = 10% of cells; z-score each kept cell with the training mean and SD; nearest centroid by
+correlation. Null: block labels permuted across blocks (1,000 permutations, the whole procedure repeated
+each time); p = (#null ≥ real + 1) / 1,001. Code: `analysis/decode_v2.py` (new).
+**Data (all exist).** 1%: `M51_s{202..909}` with twins `N45_s{202..505}`, `N48_s{606..909}`; positive
+control `m1_s{202..707}` (group wiring, old recall 0.71–0.79 on mPFC, §56). 12% GPU: `M51g12`/`N48g12`
+s202, s303 (and s404 from §60 D when it exists).
+**Rules.**
+- Validity: on `m1` (1%) v2 mPFC recall > chance with p < 0.05 on ≥ 5/6 seeds. If this fails, v2 is not used.
+- Recall from learning (1%): M51 EC LV or mPFC v2 recall > chance with p < 0.05 on ≥ 6/8 seeds,
+  **and** M − N > 0 on ≥ 6/8 seeds for the same stage.
+- 12%: descriptive (2–3 seeds); the same two numbers per seed.
+**Prediction.** Validity PASS. Learning: FAIL at 1% (§51: mPFC LOO M − N +0.02).
+
+## §62. Capacity at 12%: 12 memories in `m1`, with the current and a narrower place-field width (pre-registered 2026-11-29, before the runs)
+
+**Question.** At 12% CA3 has 35 sequence groups (10 at 1%), so 12 patterns get about 3 groups each. The EC LII
+drive puts the P patterns on a ring 1/P apart with tuning width `--place-field-sigma` 0.15; at P = 12 the
+spacing (0.083) is much smaller than the width. Is the limit the groups or the input overlap?
+**Runs** (GPU, 12%, seed 202, `hpc/flags/m1.flags --n-patterns 12 --n-swr 72`, 6 blocks per memory; no
+`--ec-memories`, the texts do not shape the spikes):
+`Q62a_s202` (sigma 0.15, the current flags) and `Q62b_s202` (`--place-field-sigma 0.04`: the P = 3 ratio of
+width to spacing, 0.45, kept at P = 12). Reference: `P52g12_s202` (6 memories, §60 C).
+**Readout.** `score_chain.py` (home-group z, permutation p per stage); per memory: mPFC z mean over its blocks;
+mPFC LOO recall (`decode_table`) and v2 recall (§61) against chance 1/12.
+**Pass (pilot, one seed).** Per run: mPFC p < 0.01, and the number of memories with per-memory mPFC z > 0
+is ≥ 10/12. Comparison a vs b is descriptive.
+**Prediction.** a: mPFC p < 0.01 but fewer than 10/12 memories positive. b: ≥ 10/12.
+
+### §61 result (2026-11-30): decoder v2 FAILS validity; not used
+
+`analysis/decode_v2.py --perm 1000` (full table: `out/em/gpu/v2_scores.txt`; v1 = `decode_table` beside it in `v1_scores.txt`).
+(One smoke number, m1 s202 with 50 permutations, was seen before the full run; the rules were not changed.)
+
+- Validity on `m1` (1%): v2 mPFC p < 0.05 on 1/6 seeds (s303 0.67, p 0.003); gate ≥ 5/6: **FAIL**. v2 is not used.
+  v1 on the same runs: mPFC 0.79 / 0.71 / 0.71 / 0.54 / 0.67 / 0.38. Selecting 10% of cells loses the
+  group-wiring signal, which is spread over many cells.
+- Learning rule (not evaluated, v2 invalid): M51 v2 p < 0.05 on 1/8 (mPFC s808).
+- A pattern in both decoders: some runs decode far **below** chance (M51g12 s303: v2 0.08 / 0.08, v1 0.17 / 0.12;
+  M51 s808 EC LV 0.08 / 0.04; N48 s707 EC LV 0.08 / 0.12). Below-chance LOO with patterns in a fixed cycle
+  (0, 1, 2, 0, …) is what slow drift gives: a block is closer to its time neighbours, which are other patterns.
+  This is a hypothesis; test it with a drift-free decoder (night report).
