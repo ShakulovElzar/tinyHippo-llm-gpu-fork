@@ -1891,3 +1891,24 @@ CA1 spikes into the cortex on both backends, pre-registered separately. Also mea
 Create, Connect and Calibrate at 12%.
 **Limit.** 1% only; NEST 3.10 (Mac) against NEST GPU 2.0; the backends use different RNG streams,
 so pairs share the seed but not the random draws.
+
+### §57 result (2026-11-29): FAIL (recall 0/4 seeds); slower rewiring does not help
+
+| | s202 | s303 | s404 | s505 |
+|---|---|---|---|---|
+| EC LV dw-label z 2nd half: R / P / R − P | +0.212 / +0.087 / +0.125 | +0.214 / −0.270 / +0.484 | +0.029 / +0.045 / −0.016 | +0.092 / +0.017 / +0.075 |
+| recall EC LV: R / P (chance 0.33) | 0.33 / 0.17 | 0.29 / 0.25 | 0.12 / 0.29 | 0.29 / 0.25 |
+| recall mPFC: R / P | 0.29 / 0.29 | 0.33 / 0.12 | 0.29 / 0.17 | 0.38 / 0.21 |
+| purity, strong half, build → end (R) | 0.316 → 0.345 | 0.347 → 0.380 | 0.372 → 0.447 | 0.317 → 0.357 |
+| spec z (p), R vs P | +19.5 (0.001) | +1.0 (0.17) | +11.9 (0.001) | +12.2 (0.001) |
+| swaps (max 14,400) | 14,349 | 14,394 | 14,393 | 14,395 |
+
+- Pass rule: R − P > 0 on ≥ 3/4 seeds (yes, 3/4) **and** EC LV recall above P and chance on ≥ 3/4 seeds
+  (0/4: no R recall is above 0.33). **FAIL.**
+- The slower rate does not reduce churn: almost every cell makes its 1 swap in every epoch (14,349–14,395
+  of 14,400). The "swap only if the candidate scores higher" test almost never blocks a swap, so the
+  accumulated covariance score does not separate inputs well enough.
+- On s202 the effect is smaller than at 3 swaps/epoch (§54: R − P +0.51, recall 0.38; here +0.13, 0.33).
+  Purity rises on every seed (+0.03 to +0.08) but stays near chance, and it does not reach recall.
+- Reading: structural rewiring with this score (§54, §57) raises weight-based specificity, but not a
+  decodable EC LV trace. Do not take the rewiring line to 12% in this form.
