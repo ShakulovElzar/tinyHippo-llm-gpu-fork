@@ -2135,6 +2135,23 @@ tells whether what B can reach is enough. Dose rule: share 0.50 gives EC LV reca
 - This is a planted ceiling (own weights 2.7 × w_init, above the plasticity bound), not learning.
 - Process note: the S63_s303 ssh connection dropped (19:13), and the chain hit the 2 h limit. The box jobs finished; none was rerun.
 
+### §63 offline calculations (exploratory, 2026-11-30, existing files; `analysis/offline_teacher_real.py`, `offline_teacher.py`)
+
+Not pre-registered, linear drive, no spiking simulation. Held-out = blocks 12–23, trained on 0–11.
+- Real CA1 spikes, perfect teacher (post rate 4 in own blocks, 0 in others; η 0.1 / 0.3 / 1.0): own share 0.37–0.42 (chance 0.33),
+  held-out drive contrast +0.5 to +2.2%. The rule with the cell's own spikes gives +1.2 to +3.0%, but its labels are
+  the argmax over the learned weights, so the two numbers are not comparable.
+- Best case on the same 12 blocks (batch average, top 10 of 30 inputs at 1.9, no forgetting): share 0.47 / 0.51 / 0.44, held-out +3.8 / +3.8 / +1.5%
+  (seeds 202 / 303 / 404).
+- Why: a CA1 cell's pattern preference has split-half r 0.11 / 0.12 / 0.06 (12 blocks each); its best pattern equals its home-group
+  pattern on 0.57 / 0.57 / 0.50 of cells (chance 0.33, in-sample over 24 blocks). Population recall of CA1 is high (0.67–0.83) because it
+  averages many cells; one EC LV cell sees 30.
+- Surrogate CA1 (measured home-group gains plus Gaussian residuals), perfect teacher, best η: share 0.45–0.48 after 96 blocks on 202 / 303 (0.44 on 404), 0.51–0.52
+  after 192 (0.47 on 404). The surrogate ignores slow drift and cell-to-cell correlations, so it is likely optimistic.
+- The analysis behind "the rule barely changes the share (0.43 → 0.43)" labels EC LV cells by argmax, which sets 0.43 above 1/3 by construction.
+- Consequence: the limit on learning is CA1 reliability per cell and block count, not CA1 population contrast (which equals `m1`).
+  Not tested: whether CA1 reliability can be raised.
+
 ### §63 dose result (2026-11-30): own share 0.50 FAILS on 2 seeds; B (teacher + weights) is not built
 
 EC LV recall at ratio 2: s202 0.38 (p 0.21, contrast +9.8%), s303 0.38 (p 0.21, +10.0%). The dose rule needs ≥ 0.50 with p < 0.01 on
