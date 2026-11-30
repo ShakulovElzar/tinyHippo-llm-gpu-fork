@@ -2106,3 +2106,9 @@ Reference: `m1` 12% EC LV recall 0.83 / 0.54 (p 0.014 for s303). FAIL = no CA1 �
 that learning line is closed. PASS = a ceiling exists; go to option B (teacher). If PASS, also ratio 3.5 (own share about 0.63,
 within the plasticity bounds), descriptive, to set the target for B.
 **Prediction.** PASS; EC LV contrast +20 to +35%.
+**Amendment (2026-11-30, before any §63 result).** Offline (surrogate CA1, perfect noiseless teacher, the §50 covariance rule at
+`w_max` 1.9): after 12 training blocks the own share is 0.36, after 96 about 0.45–0.48 (seeds 202/303) and 0.44 (404), after 192
+about 0.47–0.52. A CA1 cell's pattern preference has a split-half r of only 0.06–0.12 over 12 blocks, so a share of 0.6 is not
+reachable this way. If §63 passes, the dose arm is ratio 2 (own share 0.50) in addition to 3.5, seeds as the main arms: it
+tells whether what B can reach is enough. Dose rule: share 0.50 gives EC LV recall ≥ 0.50 with p < 0.01 on ≥ 2/3 seeds → build B with
+96+ blocks; else B with weights alone on 30 inputs is not worth building.
