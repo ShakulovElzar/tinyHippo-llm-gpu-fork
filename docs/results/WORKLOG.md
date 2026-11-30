@@ -2134,3 +2134,28 @@ tells whether what B can reach is enough. Dose rule: share 0.50 gives EC LV reca
 - §53 "the limit is the input" is not supported: with the same CA1 input a better weight pattern gives recall.
 - This is a planted ceiling (own weights 2.7 × w_init, above the plasticity bound), not learning.
 - Process note: the S63_s303 ssh connection dropped (19:13), and the chain hit the 2 h limit. The box jobs finished; none was rerun.
+
+### §63 dose result (2026-11-30): own share 0.50 FAILS on 2 seeds; B (teacher + weights) is not built
+
+EC LV recall at ratio 2: s202 0.38 (p 0.21, contrast +9.8%), s303 0.38 (p 0.21, +10.0%). The dose rule needs ≥ 0.50 with p < 0.01 on
+≥ 2/3 seeds, so it fails whatever s404 gives. What fails is 24 blocks of LOO decoding at this contrast, not proof that nothing is there.
+The 3.5 arm (share 0.63) was not run: B cannot reach that share by the offline estimate, and the result would not change the decision.
+
+## §64. Recall from a partial cue at 12% (`m1` wiring) (pre-registered 2026-11-30, before the 12% runs)
+
+**Question.** (C1) Does a cue given to only a fraction of EC LII bring the right memory to mPFC? (C2) Does the network
+reactivate EC LII cells that were not cued (pattern completion), which a lookup of the cue cannot do?
+**What it is not.** The identity comes from the `m1` group wiring; nothing is learned (plasticity off), and recall of a
+memory's slot cannot beat a lookup of the same cue. C2 is the only part in which the model adds information.
+**Change.** `--cue-fracs`, `--cue-from` (off by default, S0 digest unchanged): from epoch 24 a random fraction of all EC LII cells, new
+per epoch, gets the pattern drive; the others keep the base rate.
+**Runs.** `m1.flags --scale 12 --backend nestgpu --no-stc-hook --no-mpfc-assoc --n-swr 72 --cue-from 24 --cue-fracs 0.5,0.25,0.1,0
+--g2-trials 1`, `C64`, seeds 202, 303, 404. 24 full-cue blocks (decoder training), then 48 cue blocks, 12 per fraction, interleaved.
+G2 is cut to 1 trial per pattern: not part of this question. Plasticity off is a change from the `m1` flags, to test fixed wiring.
+**Readout.** `analysis/score_cue.py`: nearest centroid trained on the 24 full-cue blocks, tested on the cue blocks; p by permuting test labels.
+**Pass.** C1: mPFC recall on fractions 0.5 and 0.25 pooled (24 blocks) ≥ 0.50 with p < 0.01 on ≥ 2/3 seeds.
+C2: `ec_lii uncued` on the same blocks, p < 0.01 on ≥ 2/3 seeds. Validity: f 0 (no cue) mPFC p > 0.05 on ≥ 2/3 seeds.
+EC LII itself is the input reference (expected 1.00 for any f > 0).
+**Limit on C2.** Uncued cells can also be reached directly through CA1 → EC LII group wiring (0.7), so C2 means "the wired loop
+fills in the rest", not learned completion. A pass still needs the twin with `--ca1-ec-group-frac 0` before any claim.
+**Prediction.** C1 pass at 0.5, partial at 0.25, chance at 0.1; C2 undecided.
