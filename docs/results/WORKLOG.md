@@ -2176,3 +2176,31 @@ EC LII itself is the input reference (expected 1.00 for any f > 0).
 **Limit on C2.** Uncued cells can also be reached directly through CA1 → EC LII group wiring (0.7), so C2 means "the wired loop
 fills in the rest", not learned completion. A pass still needs the twin with `--ca1-ec-group-frac 0` before any claim.
 **Prediction.** C1 pass at 0.5, partial at 0.25, chance at 0.1; C2 undecided.
+
+## §65. Offline: how good must CA1 be for learning to reach recall? (exploratory, 2026-11-30, no new runs; `analysis/offline_reliability.py`)
+
+Surrogate CA1 (measured home-group gains and residual SD of `N48g12`, calibrated: split-half r 0.12 / 0.13 / 0.06 against the measured
+0.11 / 0.12 / 0.06), perfect teacher, covariance rule, best η of four per cell of the table (picked in-sample, so slightly optimistic).
+Drive contrast is predicted as CA1 contrast × (1.5 × own share − 0.5); CA1 contrast 15.5 / 16.3 / 11.1%.
+
+| seed | CA1 | split-half r | own share at 24 / 96 / 192 blocks | drive contrast at 24 / 96 / 192 blocks (%) |
+|---|---|---|---|---|
+| 202 | as is | 0.12 | 0.41 / 0.48 / 0.51 | 1.8 / 3.4 / 4.1 |
+| 202 | noise × 0.5 | 0.35 | 0.45 / 0.57 / 0.62 | 2.7 / 5.5 / 6.7 |
+| 202 | contrast × 2 | 0.36 | 0.48 / 0.57 / 0.62 | 6.8 / 11.0 / 13.3 |
+| 202 | contrast × 3 | 0.56 | 0.54 / 0.63 / 0.68 | 14.4 / 20.7 / 24.2 |
+| 303 | contrast × 2 | 0.38 | 0.49 / 0.58 / 0.63 | 7.7 / 12.1 / 14.5 |
+| 404 | contrast × 2 | 0.22 | 0.44 / 0.52 / 0.56 | 3.6 / 6.2 / 7.5 |
+| 404 | contrast × 3 | 0.38 | 0.49 / 0.58 / 0.62 | 7.8 / 12.3 / 14.3 |
+
+Reference (§63, planted weights): drive contrast about 4% (share 0.50) gives recall 0.38 / 0.38 / 0.29 (all fail); 9.6% (s404, share 0.90) gives 0.46
+(p 0.02); 13.5–14% (s202, s303) gives 0.62 / 0.83. So the target is roughly ≥ 13% (3 points per level, a rough line).
+- Raising CA1 contrast helps twice (better labels and a larger drive per share); lowering noise helps once. Noise × 0.25 does not reach
+  13% on any seed even at 192 blocks.
+- Noise has little room: the CA1 residual variance per cell and block is 0.42–0.47 (Poisson: 1.2), sub-Poisson already; 80% of cells fire
+  in every block; only 6–10% of the residual is common mode.
+- So learning on random wiring needs CA1 contrast of about 2–3 times the present 11–16%, plus 24 (× 3) to 192 (× 2) blocks and a teacher. This re-opens
+  "raise CA1 contrast" as a lever for **learning** (it is not needed for the `m1` relay, whose wiring share is near 1).
+- Possible source: old §23 (selective CA1, `--schaffer-w-scale 0.5 --schaffer-k 264 --schaffer-group-frac 1.0`, hybrid mode) had own/other 2.26 against 1.13.
+  Not tested in EC LII mode with the `c3` drive setting.
+- Not a simulation: a linear drive, a perfect teacher, EC LV threshold and feedback ignored.
