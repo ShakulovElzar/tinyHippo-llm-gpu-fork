@@ -2086,3 +2086,23 @@ is ≥ 10/12. Comparison a vs b is descriptive.
 
 48 blocks instead of 72 (amended before any result). 12/12 memories with mPFC z > 0 in both. Q62a skipped G2. My prediction
 (width 0.15 fails at 12 memories) was wrong: the narrower width is worse. Not a clean load comparison (4 blocks per memory).
+
+## §63. Ceiling test: do perfect CA1 → EC LV weights on random wiring give EC LV recall at 12%? (pre-registered 2026-11-30, before the runs)
+
+**Why (exploratory, existing files, `analysis/score_contrast_lv.py`).** Contrast = own − other pattern, % of mean.
+At 12% CA1 has the same contrast in the learning runs (+11 to +16%) as in `m1` (+11 to +17%), where recall works. The linear
+drive onto EC LV is +1.5 to +2.3% with initial and +1.6 to +2.6% with learned weights (own share of input weight 0.43 in
+both; labels are the argmax, so 0.43 is above 1/3 by construction); with perfect weights on the same random inputs
+it is +10 to +14%. `m1` EC LV spikes: +23% / +37%. So the §53 reading "the limit is the input" is doubtful: the rule
+does not raise the own share. This section tests it in the simulation.
+**Change.** `--lv-plant-ratio 19` (new, off by default, S0 digest unchanged): own-pattern CA1 inputs get 19 times the
+weight of the others, each EC LV cell keeps its total input weight (own weights are then about 2.7 × w_init, above
+the plasticity bound: this is a ceiling, not a learnable state). Control S: same, CA1 pattern labels permuted (`--lv-plant-shuffle`).
+**Runs.** `L48.flags --scale 12 --backend nestgpu --no-stc-hook --no-mpfc-assoc` + plant; `O63`, `S63`, seeds 202, 303, 404.
+No plasticity in either arm. mPFC stays randomly wired, so it is descriptive.
+**Readout.** `score_plant.py`: EC LV LOO recall (the v1 decoder), 2000 label permutations.
+**Pass (all).** (1) O EC LV recall ≥ 0.50 with p < 0.01 on ≥ 2/3 seeds; (2) O > S on 3/3; (3) O EC LV 1–20 Hz in SWR windows.
+Reference: `m1` 12% EC LV recall 0.83 / 0.54 (p 0.014 for s303). FAIL = no CA1 → EC LV weight rule can work in this network;
+that learning line is closed. PASS = a ceiling exists; go to option B (teacher). If PASS, also ratio 3.5 (own share about 0.63,
+within the plasticity bounds), descriptive, to set the target for B.
+**Prediction.** PASS; EC LV contrast +20 to +35%.

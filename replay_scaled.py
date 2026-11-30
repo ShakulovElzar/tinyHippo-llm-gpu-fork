@@ -4086,6 +4086,30 @@ def build_stc_hook(ec_module, w_init_override=None) -> STCHook:
     )
 
 
+def plant_lv_weights(ca1_pyr, ec_lv, n_groups, n_patterns, ratio, shuffle=False, seed=42):
+    """WORKLOG 63 (test only, --lv-plant-ratio): overwrite the CA1 -> EC LV weights with a perfect
+    pattern preference. CA1 cell i and EC LV cell j have pattern (index % n_groups) % n_patterns;
+    own-pattern inputs get `ratio` times the weight of the others, and each EC LV cell keeps its
+    total input weight. shuffle: the control, CA1 pattern labels permuted over cells."""
+    import simbackend as sim
+    conns, src, tgt, w = get_conns_between(ca1_pyr, ec_lv)
+    ca1 = np.arange(len(ca1_pyr)) % n_groups % n_patterns
+    if shuffle:
+        ca1 = np.random.default_rng(seed + 631).permutation(ca1)
+    post = tgt - int(ec_lv.tolist()[0])
+    own = ca1[src - int(ca1_pyr.tolist()[0])] == post % n_groups % n_patterns
+    new = np.where(own, float(ratio), 1.0)
+    n = len(ec_lv)
+    w = w.astype(np.float64)
+    new *= (np.bincount(post, w, n) / np.maximum(np.bincount(post, new, n), 1e-12))[post]
+    sim.SetStatus(conns, "weight", new.tolist())
+    back = np.asarray(sim.GetStatus(conns, "weight"), dtype=float).reshape(-1)
+    if not np.allclose(back, new, atol=1e-4):
+        raise RuntimeError("--lv-plant-ratio: weights did not take effect")
+    print(f"  [lv-plant] {len(new):,} synapses, ratio {ratio}, shuffle {shuffle}: own share of input "
+          f"weight {new[own].sum() / new.sum():.3f}, mean w {w.mean():.4f} -> {new.mean():.4f}")
+
+
 def _cov_counts(rec, gids, t0, t1):
     """Spike count per cell of sorted gids in [t0, t1)."""
     import simbackend as sim
@@ -5878,6 +5902,14 @@ Dentate gyrus (Phase 6.2):
         help="WORKLOG 48: with --stc-ec-lv, replace STC on CA1 -> EC LV by a covariance rule "
              "(dw = ETA * w_init * (x-<x>)(y-<y>) per SWR window, spike counts). 0 (default) = off.")
     parser.add_argument(
+        "--lv-plant-ratio", type=float, default=0.0, metavar="R",
+        help="WORKLOG 63 (test only): set the CA1 -> EC LV weights to a perfect pattern preference "
+             "before the run: own-pattern inputs R times the others, total input per cell kept. "
+             "Default 0 (off).")
+    parser.add_argument(
+        "--lv-plant-shuffle", action="store_true",
+        help="Control for --lv-plant-ratio: same weights with CA1 pattern labels permuted.")
+    parser.add_argument(
         "--lv-pool-k", type=int, default=0, metavar="K",
         help="WORKLOG 54: with --stc-ec-lv, build CA1 -> EC LV with K candidate inputs per "
              "EC LV cell; 30 are active, the rest silent (weight 0). Replaces STC / the "
@@ -6076,6 +6108,12 @@ def setup_run(args, parser, run):
         if args.n_patterns < 2:
             parser.error("--novel-pattern-onset requires --n-patterns >= 2 "
                           "(the last pattern index is the one held back)")
+    if args.lv_plant_ratio > 0 and not (args.ec_lv and args.ec_lii):
+        parser.error("--lv-plant-ratio requires --ec-lv and --ec-lii")
+    if args.lv_plant_ratio > 0 and not args.no_stc_hook:
+        parser.error("--lv-plant-ratio requires --no-stc-hook (the CA1 -> EC LV hook would overwrite it)")
+    if args.lv_plant_shuffle and args.lv_plant_ratio <= 0:
+        parser.error("--lv-plant-shuffle requires --lv-plant-ratio")
     if args.lv_pool_k > 0 and not args.stc_ec_lv:
         parser.error("--lv-pool-k requires --stc-ec-lv (the CA1 -> EC LV hook)")
     if 0 < args.lv_pool_k <= LV_POOL_ACTIVE_K:
@@ -6475,6 +6513,11 @@ def build_model(args, run):
     if args.ec_lv_ff_inhib is not None and run.eclv_module is not None:
         build_ff_inhibition(run.eclv_module, run.net["PYR"], args.ec_lv_ff_inhib,
                             seed=(args.seed if args.seed is not None else 42) + 92, label="EC LV")
+
+    if args.lv_plant_ratio > 0:
+        plant_lv_weights(run.net["PYR"], run.eclv_module.population, run.net["n_seq_groups"],
+                         run.net["n_patterns"], args.lv_plant_ratio, args.lv_plant_shuffle,
+                         seed=(args.seed if args.seed is not None else 42))
 
     # --- Plasticity hooks: only after ALL populations are wired ---
     run.stc_hook = None
