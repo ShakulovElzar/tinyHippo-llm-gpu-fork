@@ -2112,3 +2112,25 @@ about 0.47–0.52. A CA1 cell's pattern preference has a split-half r of only 0.
 reachable this way. If §63 passes, the dose arm is ratio 2 (own share 0.50) in addition to 3.5, seeds as the main arms: it
 tells whether what B can reach is enough. Dose rule: share 0.50 gives EC LV recall ≥ 0.50 with p < 0.01 on ≥ 2/3 seeds → build B with
 96+ blocks; else B with weights alone on 30 inputs is not worth building.
+
+### §63 result (2026-11-30): PASS, a ceiling exists: perfect CA1 → EC LV weights on random wiring give EC LV recall at 12%
+
+| | s202 O / S | s303 O / S | s404 O / S |
+|---|---|---|---|
+| EC LV recall (chance 0.33) | **0.62** / 0.50 | **0.83** / 0.33 | 0.46 / 0.29 |
+| EC LV permutation p | 0.0005 / 0.0075 | 0.0005 / 0.165 | 0.0195 / 0.221 |
+| EC LV contrast | +24.3% / 0.0% | +28.1% / 0.0% | +12.6% / +0.3% |
+| CA1 recall | 0.67 / 0.83 | 1.00 / 0.83 | 0.46 / 0.46 |
+| EC LV Hz | 4.4 / 4.4 | 4.5 / 4.3 | 5.0 / 4.6 |
+| mPFC recall (descriptive) | 0.50 / 0.17 | 0.75 / 0.21 | 0.25 / 0.17 |
+
+- Rule: (1) O ≥ 0.50 with p < 0.01 on ≥ 2/3: yes (202, 303); (2) O > S on 3/3: yes; (3) rate: yes. **PASS.** The prediction
+  (contrast +20 to +35%) held on 2/3 seeds; s404 (weakest CA1) has +12.6%.
+- S is not at chance on s202 (0.50, p 0.0075): the same skewed weights with permuted labels give some recall, so O − S on that
+  seed is only +0.12 (3 blocks of 24). The margin on s303 (+0.50) and s404 (+0.17) is larger. With 3 seeds and no
+  test on O − S, (2) is weak.
+- O and S runs share the seed, but activity is chaotic, so CA1 recall differs between arms; the O − S comparison is not
+  matched on CA1.
+- §53 "the limit is the input" is not supported: with the same CA1 input a better weight pattern gives recall.
+- This is a planted ceiling (own weights 2.7 × w_init, above the plasticity bound), not learning.
+- Process note: the S63_s303 ssh connection dropped (19:13), and the chain hit the 2 h limit. The box jobs finished; none was rerun.
