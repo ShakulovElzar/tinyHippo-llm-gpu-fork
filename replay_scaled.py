@@ -942,7 +942,7 @@ def place_field_gain(field_centers, pattern_center, sigma):
 
 def make_place_field_drive(population, field_centers, pattern_center, sigma,
                             t0_ms, dur_ms, base_rate, peak_rate,
-                            weight, delay=1.0):
+                            weight, delay=1.0, mask=None):
     """Per-cell poisson_generator batch, rate = base_rate + gain*peak_rate.
 
     Same mechanics as make_replay_trigger/make_staggered_replay_drive (fixed
@@ -952,6 +952,8 @@ def make_place_field_drive(population, field_centers, pattern_center, sigma,
     in this model has needed; there is no principled a-priori value.
     """
     gain  = place_field_gain(field_centers, pattern_center, sigma)
+    if mask is not None:            # WORKLOG 64: partial cue, only these cells get the pattern drive
+        gain = gain * mask
     rates = base_rate + gain * peak_rate
     ids   = population.tolist() if hasattr(population, "tolist") else list(population)
     gens  = sim.Create("poisson_generator", len(ids), params={
@@ -5010,6 +5012,12 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
             gm.create_dataset("id", data=[m["id"] for m in _ms], dtype=_str)
             gm.create_dataset("text", data=[m["text"] for m in _ms], dtype=_str)
 
+        # --cue-fracs: cued fraction of EC LII and the cued cells, per epoch
+        if net.get("cue_on"):
+            gc = h5.create_group("cue")
+            gc.create_dataset("frac", data=net["cue_frac"])
+            gc.create_dataset("mask", data=net["cue_mask"], **compress)
+
         # Gate G2: pattern-specific cortical recall after the lesion (SS33)
         _g2 = net.get("g2_recall")
         if _g2 and _g2.get("ok"):
@@ -5849,6 +5857,14 @@ Dentate gyrus (Phase 6.2):
              "are saved in the HDF5 group ec_memories. The drive itself is "
              "unchanged. Unset (default) = no change.")
     parser.add_argument(
+        "--cue-fracs", default="", metavar="F,F,...",
+        help="WORKLOG 64: from epoch --cue-from on, only a random fraction F of the EC LII cells gets "
+             "the pattern drive (the rest the base rate), one F per cycle of --n-patterns epochs, in turn. "
+             "Needs --pattern-source ec-lii. Saved in the HDF5 group cue. Default: full drive.")
+    parser.add_argument(
+        "--cue-from", type=int, default=0, metavar="EPOCH",
+        help="First epoch of the --cue-fracs test blocks (default 0).")
+    parser.add_argument(
         "--no-ec-dg-loop", action="store_true",
         help="Keep the EC LII->DG perforant path as a Poisson stand-in even when "
              "--ec-lii is present, leaving the EC->DG->CA3->CA1->EC loop OPEN. "
@@ -6108,6 +6124,8 @@ def setup_run(args, parser, run):
         if args.n_patterns < 2:
             parser.error("--novel-pattern-onset requires --n-patterns >= 2 "
                           "(the last pattern index is the one held back)")
+    if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):
+        parser.error("--cue-fracs requires --pattern-source ec-lii or both")
     if args.lv_plant_ratio > 0 and not (args.ec_lv and args.ec_lii):
         parser.error("--lv-plant-ratio requires --ec-lv and --ec-lii")
     if args.lv_plant_ratio > 0 and not args.no_stc_hook:
@@ -6361,7 +6379,19 @@ def build_model(args, run):
     if args.pattern_source in ("ec-lii", "both"):
         print(">>> Wiring encoding-direction place-field drive onto EC LII...")
         n_pat = max(1, run.net["n_patterns"])
+        cue_fracs = [float(x) for x in args.cue_fracs.split(",")] if args.cue_fracs else []
+        cue_rng = np.random.default_rng((args.seed if args.seed is not None else 42) + 641)
+        run.net["cue_on"] = bool(cue_fracs)
+        run.net["cue_frac"] = np.ones(max(1, run.n_epochs))
+        run.net["cue_mask"] = np.ones((max(1, run.n_epochs), N_ec_lii), dtype=np.uint8)
         for ep in range(max(1, run.n_epochs)):
+            mask = None
+            if cue_fracs and ep >= args.cue_from:
+                # one fraction per cycle of n_pat epochs, fractions in turn
+                frac = cue_fracs[(ep - args.cue_from) // n_pat % len(cue_fracs)]
+                mask = np.zeros(N_ec_lii)
+                mask[cue_rng.choice(N_ec_lii, int(round(frac * N_ec_lii)), replace=False)] = 1
+                run.net["cue_frac"][ep], run.net["cue_mask"][ep] = frac, mask
             t0_ep = ep * run.SIM_MS
             pat_idx = (run.net["epoch_pattern"][ep] if ep < len(run.net["epoch_pattern"])
                        else ep % n_pat)
@@ -6373,12 +6403,12 @@ def build_model(args, run):
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, f_s, f_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight)
+                weight=args.ec_pattern_weight, mask=mask)
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, r_s, r_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight)
+                weight=args.ec_pattern_weight, mask=mask)
         print(f"    {n_pat} pattern(s) as ring locations, sigma="
               f"{args.place_field_sigma}, base={args.ec_pattern_base_rate} Hz, "
               f"peak={args.ec_pattern_peak_rate} Hz  ** "
