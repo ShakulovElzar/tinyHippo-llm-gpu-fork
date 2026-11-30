@@ -2138,7 +2138,7 @@ tells whether what B can reach is enough. Dose rule: share 0.50 gives EC LV reca
 ### §63 dose result (2026-11-30): own share 0.50 FAILS on 2 seeds; B (teacher + weights) is not built
 
 EC LV recall at ratio 2: s202 0.38 (p 0.21, contrast +9.8%), s303 0.38 (p 0.21, +10.0%). The dose rule needs ≥ 0.50 with p < 0.01 on
-≥ 2/3 seeds, so it fails whatever s404 gives. What fails is 24 blocks of LOO decoding at this contrast, not proof that nothing is there.
+≥ 2/3 seeds, so it fails whatever s404 gives. s404 (finished later): 0.29 (p 0.44, +3.7%): 0/3. What fails is 24 blocks of LOO decoding at this contrast, not proof that nothing is there.
 The 3.5 arm (share 0.63) was not run: B cannot reach that share by the offline estimate, and the result would not change the decision.
 
 ## §64. Recall from a partial cue at 12% (`m1` wiring) (pre-registered 2026-11-30, before the 12% runs)
