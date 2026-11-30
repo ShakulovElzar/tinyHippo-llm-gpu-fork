@@ -2059,3 +2059,30 @@ is ≥ 10/12. Comparison a vs b is descriptive.
   M51 s808 EC LV 0.08 / 0.04; N48 s707 EC LV 0.08 / 0.12). Below-chance LOO with patterns in a fixed cycle
   (0, 1, 2, 0, …) is what slow drift gives: a block is closer to its time neighbours, which are other patterns.
   This is a hypothesis; test it with a drift-free decoder (night report).
+
+### §60 result (2026-11-30): consolidation PASS by the rule but the readout is circular; recall FAIL; relay and 6 memories PASS
+
+12% on NEST GPU. Details, corrections and the side experiments (W, X, Y, §62): `docs/results/NIGHT_2026-11-30.md`.
+
+| | s202 (§59) | s303 | s404 |
+|---|---|---|---|
+| CA1 → EC LV spec z (p) | +52.6 (0.001) | +60.9 (0.001) | +24.6 (0.001) |
+| EC LV dw-label z 2nd half, M − N | +0.301 | +0.102 | +0.154 |
+| mPFC dw-label z 2nd half, M − N (registered) | +0.290 | +0.436 | +0.632 |
+| mPFC, same, held-out labels | +0.037 | +0.018 | +0.188 |
+| LOO recall M51 EC LV / mPFC (chance 0.33) | 0.25 / 0.25 | 0.17 / 0.12 | 0.38 / 0.33 |
+| LOO recall N48 EC LV / mPFC | 0.25 / 0.17 | 0.17 / 0.25 | 0.38 / 0.21 |
+
+- Consolidation rule (M − N > 0 on 3/3 for EC LV and mPFC, spec p < 0.01 on 3/3): **PASS as registered**.
+- **But the M − N readout is circular:** labels come from dw over all 24 blocks and are tested on blocks 12–23 of
+  the same run; the twin has no such fit. With labels from blocks 0–11 (mPFC only; `score_heldout.py`, post hoc,
+  defined before computing) the 12% mean drops from +0.453 to +0.081. The PASS does not show that
+  learning changes cortical activity. §45–§59 values of this readout carry the same bias.
+- Recall rule (M51 > 0.33 on ≥ 2/3 seeds): **FAIL** (s404 only, EC LV 0.38, equal to its twin).
+- Relay `m1` 12% (B): **PASS**, mPFC z +0.830 / +0.562 (p 0.0005), recall 0.88 / 0.67. Wiring recall, no twin.
+- 6 memories (C): **PASS** (one seed), mPFC z +1.095, recall 0.71 (chance 0.17). Wiring recall.
+
+### §62 result (2026-11-30): 12 memories at 12%, one seed: both widths pass the rule, recall 0.38 (0.15) and 0.10 (0.04), chance 0.08
+
+48 blocks instead of 72 (amended before any result). 12/12 memories with mPFC z > 0 in both. Q62a skipped G2. My prediction
+(width 0.15 fails at 12 memories) was wrong: the narrower width is worse. Not a clean load comparison (4 blocks per memory).
