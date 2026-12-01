@@ -2362,3 +2362,10 @@ EC LV match to the hippocampal template after the cut, f 0.5 + 0.25 pooled (18 b
 - What it does not show: replay (EC LII mode gives the memory from outside), sleep, storage in the hippocampus, or a gain over a lookup (the EC LII cue itself decodes at
   1.00). The teacher pattern comes from `m1` group wiring; the direct path is silent while it learns; mPFC follows through its group wiring. 1% only.
 - Process: seed 1212 was stopped by the 2 h background limit at 56.0 of 58.5 s without an output file and rerun in full, before any seed was scored.
+
+### §67 amendment 2 (2026-12-01, before any 12% run was scored): step C uses a 1% DG
+
+A true 12% DG (143,990 granule cells, the first time in this fork) runs away on NEST GPU: 5.8 M "maximum number of recorded spike times" messages in 2 blocks, host memory
+12.3 GB (guard). The same 2-block run with `--dg-scale 1` is normal (GC 0.2–0.3 Hz, CA3 1.7 Hz, CA1 4.6–6.5 Hz, peak GPU 5.3 GB, host 2.8 GB). Not checked: CPU, and the
+cause (candidates: 140 basket inputs × 7 mV onto each granule cell, or the backend). So the 12% test runs with `--dg-scale 1`, as every earlier 12% run in this fork
+did; it is "12% with a 1% DG", and a true 12% remains open. Everything else as registered (W 4, same seeds, arms, readout, rules).
