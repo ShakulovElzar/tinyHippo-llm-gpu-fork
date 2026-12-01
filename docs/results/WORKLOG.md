@@ -2204,3 +2204,28 @@ Reference (§63, planted weights): drive contrast about 4% (share 0.50) gives re
 - Possible source: old §23 (selective CA1, `--schaffer-w-scale 0.5 --schaffer-k 264 --schaffer-group-frac 1.0`, hybrid mode) had own/other 2.26 against 1.13.
   Not tested in EC LII mode with the `c3` drive setting.
 - Not a simulation: a linear drive, a perfect teacher, EC LV threshold and feedback ignored.
+
+### §64 result (2026-12-01): FAIL on both; a partial cue loses information in the network, and nothing is filled in
+
+`m1` wiring, 12% GPU, plasticity off, chance 0.33. Fractions 0.5 and 0.25 pooled (24 blocks) unless stated.
+
+| | s202 | s303 | s404 |
+|---|---|---|---|
+| C1 mPFC recall (p) | 0.62 (0.0036) | 0.58 (0.0105) | 0.50 (0.070) |
+| C2 EC LII uncued cells recall (p) | 0.42 (0.19) | 0.54 (0.015) | 0.42 (0.24) |
+| mPFC at f 0.5 / 0.25 / 0.1 / 0 | 0.67 / 0.58 / 0.25 / 0.17 | 0.75 / 0.42 / 0.25 / 0.25 | 0.67 / 0.33 / 0.25 / 0.50 |
+| EC LV, pooled | 0.67 | 0.58 | 0.46 |
+| CA1, pooled | 0.62 | 0.62 | 0.58 |
+| mPFC full cue, LOO, 24 blocks (reference) | 0.79 | 0.88 | 0.71 |
+| EC LII input, any f > 0 | 1.00 | 1.00 | 1.00 |
+
+- **C1: FAIL** (1/3 seeds; needs 2). s303 misses the p threshold by 0.0005 (p 0.0105, 200,000 permutations); the threshold is not moved.
+  **C2: FAIL** (0/3). Validity holds (f 0 mPFC p > 0.05 on 3/3).
+- Descriptive: at f 0.5 mPFC recall is 0.67–0.75 on all three seeds (p 0.023 / 0.001 / 0.021); at f 0.1 it is 0.25 on 3/3, while EC LII
+  itself is decoded at 1.00. The network passes a strong partial cue and degrades it; it does not restore a weak one.
+- The input decoder is the natural baseline for the LLM: a lookup on the cue beats the model at every fraction tested.
+- C2 hint on s303 (p 0.015) and on s404 at f 0.5 (0.67, p 0.019): not significant under the rule, and the CA1 → EC LII group wiring
+  (0.7) could produce it without memory. The registered twin (`--ca1-ec-group-frac 0`) was not run, because C2 failed.
+- Predictions: C1 at 0.5 as predicted, 0.25 partial, 0.1 at chance; the pooled test was still too small for a pass on s404.
+- 12 test blocks per fraction give wide intervals; a fail here means "not shown", not "absent".
+- Process: each job about 1 h 45 min; the local 2 h limit stopped the wait on s202 (the box job finished; not rerun).
