@@ -533,6 +533,16 @@ def het_params(params, n, rng, cv=None):
     return out
 
 
+_CORTEX_SEED = None   # --cortex-seed (WORKLOG 67)
+
+
+def cortex_rng(base, stream=0):
+    """RNG for EC LII / EC LV / mPFC cell draws. Default: the fixed `base` seed, so the cells are the
+    same in every run (and a and I_e share one draw). --cortex-seed S: cells differ with S and each
+    stream is independent."""
+    return np.random.default_rng(base if _CORTEX_SEED is None else [_CORTEX_SEED, base, stream])
+
+
 def jittered_weight(base, cv):
     """Per-synapse weight: scalar when cv<=0, else normal(base, |base|*cv).
 
@@ -1137,6 +1147,7 @@ def build_replay_network(
     # double-counted. The EC and background CA3 drives are kept -- they model
     # the direct perforant path and tonic background, distinct from DG input.
     suppress_dg_drive=False,
+    swr_rev_on=True,   # WORKLOG 67: False = forward event only (--no-swr-rev)
 ):
     """
     Build Watson 2025 two-layer CA1+CA3 replay network.
@@ -1348,7 +1359,7 @@ def build_replay_network(
                 _swr_trains(n, wins, ripple_rate_mean * g, ripple_rate_amp * g, ripple_hz))
 
     for swr_s, swr_e in [(swr_fwd_start, swr_fwd_stop),
-                         (swr_rev_start, swr_rev_stop)]:
+                         (swr_rev_start, swr_rev_stop)][:2 if swr_rev_on else 1]:
         sw_sh_sup, sw_rip_sup = _swr(
             n=N_ca3_sup, start_ms=swr_s, stop_ms=swr_e,
             sharpwave_rate=swr_sharpwave_rate,
@@ -2945,13 +2956,13 @@ def build_ec_lii(
     EC_LII = sim.Create("izhikevich", N_ec_lii,
                          params=het_params(dict(a=0.02, b=0.2, c=-65.0, d=6.0,
                                                 V_m=-65.0, U_m=-13.0, I_e=0.0),
-                                           N_ec_lii, np.random.default_rng(21)))
+                                           N_ec_lii, cortex_rng(21)))
     # Graded excitability, as every hippocampal population already has. With a
     # uniform V_m every cell is identical, so a synchronous volley fires all of
     # them or none -- nothing for lateral inhibition to select between, and no
     # sparse code can form however strong that inhibition is.
     sim.SetStatus(EC_LII, "V_m",
-                   np.random.default_rng(11).normal(-65.0, 4.0, N_ec_lii)
+                   cortex_rng(11).normal(-65.0, 4.0, N_ec_lii)
                    .clip(-75, -55).tolist())
     # PERSISTENT excitability spread. V_m heterogeneity above is only a
     # transient -- every initial condition relaxes to the same rest (-70), which
@@ -2960,7 +2971,7 @@ def build_ec_lii(
     # gap spans ~15-24 mV and a near-threshold volley recruits only the
     # excitable tail.
     sim.SetStatus(EC_LII, "I_e",
-                   np.random.default_rng(21).normal(0.0, 1.5, len(EC_LII))
+                   cortex_rng(21, 1).normal(0.0, 1.5, len(EC_LII))
                    .clip(-3.0, 3.0).tolist())
 
     # ---- Tonic background drive --------------------------------------------
@@ -3203,6 +3214,7 @@ def build_ec_lv(
     n_groups  : int   = None,   # CA3 sequence-group count (for the above)
     seed_connect: int = 42,
     ie_shift  : float = 0.0,    # experiment (WORKLOG section 10): added to every cell's I_e
+    lii_random: bool = False,   # WORKLOG 67: EC LII -> EC LV uniform random even with group_frac > 0
 ) -> "ECLVModule":
     """
     Build EC Layer V population and wire it into the hippocampo-cortical loop.
@@ -3238,9 +3250,9 @@ def build_ec_lv(
     EC_LV = sim.Create("izhikevich", N_lv,
                         params=het_params(dict(a=0.02, b=0.2, c=-55.0, d=4.0,
                                                V_m=-64.7, U_m=-13.0, I_e=3.0),
-                                          N_lv, np.random.default_rng(22)))
+                                          N_lv, cortex_rng(22)))
     sim.SetStatus(EC_LV, "V_m",
-                   np.random.default_rng(12).normal(-64.7, 4.0, N_lv)
+                   cortex_rng(12).normal(-64.7, 4.0, N_lv)
                    .clip(-75, -55).tolist())
     # PERSISTENT excitability spread. V_m heterogeneity above is only a
     # transient -- every initial condition relaxes to the same rest (-70), which
@@ -3249,7 +3261,7 @@ def build_ec_lv(
     # gap spans ~15-24 mV and a near-threshold volley recruits only the
     # excitable tail.
     sim.SetStatus(EC_LV, "I_e",
-                   (np.random.default_rng(22).normal(3.0, 1.5, len(EC_LV))
+                   (cortex_rng(22, 1).normal(3.0, 1.5, len(EC_LV))
                     .clip(0.0, 6.0) + float(ie_shift)).tolist())
 
     # CA1 → EC LV  (fixed_indegree, static — fast connect)
@@ -3257,8 +3269,8 @@ def build_ec_lv(
     # cell i belong to group i mod n_groups (their own home groups), EC LV cell j
     # has home group j mod n_groups, and FRAC of its K inputs come from that
     # group. Weights/delays exactly as the uniform branch; only sampling changes.
-    def _lv_connect(pre, K, w, d, seed_off, pre_groups=None):
-        if group_frac > 0:
+    def _lv_connect(pre, K, w, d, seed_off, pre_groups=None, grouped=True):
+        if group_frac > 0 and grouped:
             grouped_fixed_connect(pre, EC_LV, K, w, d, n_groups, group_frac,
                                   w_cv=0.0, compensate=False,
                                   seed=seed_connect + seed_off,
@@ -3283,7 +3295,7 @@ def build_ec_lv(
     K2 = min(K_eclii_lv, N_lii)
     t_c = _time.perf_counter()
     _lv_connect(ec_lii_pop, K2, float(w_eclii_lv) * (delay_jitter_wcomp if delay_jitter>0 else 1.0),
-                jittered_delay(delay_eclii, delay_jitter), 13, lii_group_of)
+                jittered_delay(delay_eclii, delay_jitter), 13, lii_group_of, grouped=not lii_random)
     print(f"  [ECLVModule] ECLII→LV: {N_lv*K2:,} synapses in {_time.perf_counter()-t_c:.2f}s")
 
     # EC LV → CA3 SUP feedback  (closes the hippocampo-cortical loop)
@@ -3409,9 +3421,9 @@ def build_mpfc(
     MPFC = sim.Create("izhikevich", N_pfc,
                        params=het_params(dict(a=0.02, b=0.2, c=-65.0, d=8.0,
                                               V_m=-65.0, U_m=-13.0, I_e=0.0),
-                                         N_pfc, np.random.default_rng(23)))
+                                         N_pfc, cortex_rng(23)))
     sim.SetStatus(MPFC, "V_m",
-                   np.random.default_rng(13).normal(-65.0, 4.0, N_pfc)
+                   cortex_rng(13).normal(-65.0, 4.0, N_pfc)
                    .clip(-75, -55).tolist())
     # PERSISTENT excitability spread. V_m heterogeneity above is only a
     # transient -- every initial condition relaxes to the same rest (-70), which
@@ -3420,7 +3432,7 @@ def build_mpfc(
     # gap spans ~15-24 mV and a near-threshold volley recruits only the
     # excitable tail.
     sim.SetStatus(MPFC, "I_e",
-                   np.random.default_rng(23).normal(0.0, 1.5, len(MPFC))
+                   cortex_rng(23, 1).normal(0.0, 1.5, len(MPFC))
                    .clip(-3.0, 3.0).tolist())
 
     # EC LV → mPFC
@@ -3451,7 +3463,7 @@ def build_mpfc(
         MPFC_INT = sim.Create("izhikevich", N_int,
                                params=het_params(dict(a=0.10, b=0.2, c=-65.0, d=2.0,
                                                       V_m=-65.0, U_m=-13.0, I_e=0.0),
-                                                 N_int, np.random.default_rng(24)))
+                                                 N_int, cortex_rng(24)))
         # In-degrees must be SCALE-INVARIANT, like every other in-degree in this
         # model. K_ie was originally N_int//2, which grows with the population:
         # 12 at 1% but 144 at 12%. Because the volley is synchronous, the
@@ -4138,8 +4150,9 @@ def _cov_step(h, x, y, pre_i, post_i, w_init, eta, alpha, w_min_rel, w_max_rel, 
 
 def run_cov_hook(stc: STCHook, mod, t0: float, t1: float, eta: float,
                  alpha: float = 0.1, w_min_rel: float = 0.1, w_max_rel: float = 1.5,
-                 center: bool = False) -> None:
+                 center: bool = False, win_pre=None, win_post=None) -> None:
     """WORKLOG 48 (opt-in): covariance rule on one SWR window, in place of STC.
+    win_pre / win_post (WORKLOG 67): count pre / post spikes in (a, b) ms after t0 instead of [t0, t1].
     x = CA1 spike count per cell, y = post spike count per cell in [t0, t1].
     dw = eta * w_init * (x - <x>)(y - <y>); <.> = running means over SWR windows
     (start at the first window, update after dw with rate alpha). Clip to [w_min, w_max] x w_init."""
@@ -4147,11 +4160,45 @@ def run_cov_hook(stc: STCHook, mod, t0: float, t1: float, eta: float,
     if not hasattr(stc, "cov_pre_u"):
         stc.cov_pre_u, stc.cov_pre_i = np.unique(stc.pre_ids, return_inverse=True)
         stc.cov_mx = stc.cov_my = None
-    x = _cov_counts(mod.ca1_spike_rec, stc.cov_pre_u, t0, t1)
-    _post_g = np.sort(stc.ec_gids); y = _cov_counts(mod.spike_rec, _post_g, t0, t1)[np.searchsorted(_post_g, stc.ec_gids)]
+    (x0, x1), (y0, y1) = [(t0, t1) if w is None else (t0 + w[0], t0 + w[1]) for w in (win_pre, win_post)]
+    x = _cov_counts(mod.ca1_spike_rec, stc.cov_pre_u, x0, x1)
+    _post_g = np.sort(stc.ec_gids); y = _cov_counts(mod.spike_rec, _post_g, y0, y1)[np.searchsorted(_post_g, stc.ec_gids)]
     _cov_step(stc, x, y, stc.cov_pre_i, stc.post_idx, stc.w_init, eta, alpha, w_min_rel, w_max_rel, center)
     stc.n_calls += 1
     sim.SetStatus(stc.conns, "weight", stc.w.tolist())
+
+
+class LIILVHook:
+    """WORKLOG 67 (opt-in, --lii-lv-cov-eta): covariance learning on EC LII -> EC LV with the
+    hippocampus (CA1 -> EC LV) as the teacher. The synapses are silent (weight 0) until the lesion, so
+    EC LV is driven by CA1 alone while the weights are learned; set_arm() then switches them on.
+    Relative weights: M = learned; S = wrong teacher, the post counts of the previous event (another
+    pattern: with patterns in a cycle, pattern p learns the EC LV response to p - 1); N = no learning (1)."""
+
+    def __init__(self, ec_module, eclv_module):
+        self.conns, self.pre, self.post, w = get_conns_between(ec_module.population, eclv_module.population)
+        if np.any(w != 0):
+            raise RuntimeError("--lii-lv-cov-eta needs --w-eclii-lv 0 (silent direct path)")
+        self.pre_g = np.asarray(ec_module.population.tolist(), dtype=np.int64)
+        self.post_g = np.asarray(eclv_module.population.tolist(), dtype=np.int64)
+        self.pre_i, self.post_i = self.pre - self.pre_g[0], self.post - self.post_g[0]
+        self.pre_rec, self.post_rec = ec_module.spike_rec, eclv_module.spike_rec
+        self.M, self.S = [types.SimpleNamespace(w=np.ones(len(w)), cov_mx=None, cov_my=None) for _ in range(2)]
+        self.prev_y, self.n_calls = None, 0
+
+    def learn(self, t0, win_pre, win_post, eta):
+        x = _cov_counts(self.pre_rec, self.pre_g, t0 + win_pre[0], t0 + win_pre[1])
+        y = _cov_counts(self.post_rec, self.post_g, t0 + win_post[0], t0 + win_post[1])
+        _cov_step(self.M, x, y, self.pre_i, self.post_i, 1.0, eta, 0.1, 0.1, 1.9, True)
+        if self.prev_y is not None:
+            _cov_step(self.S, x, self.prev_y, self.pre_i, self.post_i, 1.0, eta, 0.1, 0.1, 1.9, True)
+        self.prev_y = y
+        self.n_calls += 1
+
+    def set_arm(self, arm, w):
+        import simbackend as sim
+        rel = {"M": self.M.w, "S": self.S.w, "N": np.ones(len(self.pre))}[arm]
+        sim.SetStatus(self.conns, "weight", (w * rel).tolist())
 
 
 LV_POOL_ACTIVE_K = 30   # active CA1 inputs per EC LV cell with --lv-pool-k (build_ec_lv's K_ca1_lv)
@@ -4991,6 +5038,14 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
         h5.create_dataset("times_ms", data=times_ms)
 
         # --save-epoch-weights: weight vectors after each epoch (n_epochs, n_syn)
+        if net.get("lii_lv") is not None:   # WORKLOG 67
+            _h, _g = net["lii_lv"], h5.create_group("lii_lv")
+            for _k, _v in (("pre_gid", _h.pre), ("post_gid", _h.post), ("w_M", _h.M.w.astype(np.float32)),
+                           ("w_S", _h.S.w.astype(np.float32)),
+                           ("arm_of_epoch", np.asarray(_h.arm_of_epoch, np.int32))):
+                _g.create_dataset(_k, data=_v)
+            for _k, _v in net["lii_lv_attrs"].items():
+                _g.attrs[_k] = _v
         _ew = net.get("epoch_weights")
         if _ew:
             gw = h5.create_group("epoch_weights")
@@ -5865,6 +5920,34 @@ Dentate gyrus (Phase 6.2):
         "--cue-from", type=int, default=0, metavar="EPOCH",
         help="First epoch of the --cue-fracs test blocks (default 0).")
     parser.add_argument(
+        "--cortex-seed", type=int, default=None, metavar="S",
+        help="WORKLOG 67: draw the EC LII / EC LV / mPFC cell parameters from S (default: fixed seeds, "
+             "so the cortical cells are the same in every --seed).")
+    parser.add_argument(
+        "--no-swr-rev", action="store_true",
+        help="WORKLOG 67: forward event only (no reverse event drive), so --epoch-ms can be 500.")
+    parser.add_argument(
+        "--cov-win-pre", default=None, metavar="A,B",
+        help="WORKLOG 67: covariance rules onto EC LV count pre spikes A-B ms after the event start "
+             "(default: the whole SWR window).")
+    parser.add_argument(
+        "--cov-win-post", default=None, metavar="A,B",
+        help="WORKLOG 67: as --cov-win-pre, for the post (EC LV) spikes.")
+    parser.add_argument(
+        "--lii-lv-cov-eta", type=float, default=0.0, metavar="ETA",
+        help="WORKLOG 67: covariance learning on a random, silent EC LII -> EC LV path (see LIILVHook). "
+             "0 (default) = off.")
+    parser.add_argument(
+        "--lii-lv-learn-until", type=int, default=0, metavar="EPOCH",
+        help="WORKLOG 67: learn on EC LII -> EC LV in the epochs before this one.")
+    parser.add_argument(
+        "--lesion-at", type=int, default=0, metavar="EPOCH",
+        help="WORKLOG 67: cut CA1 -> EC LII / EC LV before this epoch and switch EC LII -> EC LV on.")
+    parser.add_argument(
+        "--post-lesion-arms", default="", metavar="A:W,...",
+        help="WORKLOG 67: arms after the lesion, in turn (each gets one pass over --cue-fracs): "
+             "M = learned, N = no learning, S = wrong teacher; W = weight in mV at relative weight 1.")
+    parser.add_argument(
         "--no-ec-dg-loop", action="store_true",
         help="Keep the EC LII->DG perforant path as a Poisson stand-in even when "
              "--ec-lii is present, leaving the EC->DG->CA3->CA1->EC loop OPEN. "
@@ -6124,6 +6207,23 @@ def setup_run(args, parser, run):
         if args.n_patterns < 2:
             parser.error("--novel-pattern-onset requires --n-patterns >= 2 "
                           "(the last pattern index is the one held back)")
+    global _CORTEX_SEED
+    _CORTEX_SEED = args.cortex_seed
+    for _f in ("cov_win_pre", "cov_win_post"):
+        if getattr(args, _f) is not None:
+            setattr(args, _f, tuple(float(v) for v in getattr(args, _f).split(",")))
+    if args.no_swr_rev and args.pattern_source != "ec-lii":
+        parser.error("--no-swr-rev requires --pattern-source ec-lii")
+    if args.lii_lv_cov_eta > 0:
+        args.arms = [(a.split(":")[0], float(a.split(":")[1])) for a in args.post_lesion_arms.split(",") if a]
+        args.n_cue_fracs = max(1, len([f for f in args.cue_fracs.split(",") if f]))
+        if not (args.stc and args.ec_lv and args.no_stc_hook and args.no_mpfc_assoc and args.arms
+                and all(a in "MNS" for a, _ in args.arms) and args.cov_win_pre and args.cov_win_post
+                and args.lesion_at >= args.lii_lv_learn_until > 0 and args.cue_from == args.lesion_at
+                and not args.cortical_recall):
+            parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-stc-hook --no-mpfc-assoc, "
+                         "--cov-win-pre/--cov-win-post, --post-lesion-arms, --lii-lv-learn-until <= "
+                         "--lesion-at == --cue-from, and no --cortical-recall")
     if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):
         parser.error("--cue-fracs requires --pattern-source ec-lii or both")
     if args.lv_plant_ratio > 0 and not (args.ec_lv and args.ec_lii):
@@ -6297,6 +6397,7 @@ def build_model(args, run):
         train_pattern  = args.train_pattern,
         random_replay  = args.random_replay,
         pattern_source = args.pattern_source,
+        swr_rev_on     = not args.no_swr_rev,
         n_epochs       = run.n_epochs,
         epoch_ms       = run.SIM_MS,
         delay_jitter   = args.delay_jitter,
@@ -6404,6 +6505,8 @@ def build_model(args, run):
                 args.place_field_sigma, f_s, f_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
                 weight=args.ec_pattern_weight, mask=mask)
+            if args.no_swr_rev:
+                continue
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, r_s, r_dur,
@@ -6513,6 +6616,7 @@ def build_model(args, run):
             seed_connect = (args.seed if args.seed is not None else 42),
             lii_group_of = run.ec_module.group_of,
             ie_shift   = args.ec_lv_ie_shift,
+            lii_random = args.lii_lv_cov_eta > 0,
             **({} if args.w_ca1_lv is None else {"w_ca1_lv": args.w_ca1_lv}),
             **({} if args.w_lv_ca3 is None else {"w_lv_ca3": args.w_lv_ca3}),
             **({} if args.w_eclii_lv is None else {"w_eclii_lv": args.w_eclii_lv}),
@@ -6570,6 +6674,16 @@ def build_model(args, run):
         run.stc_lv_hook.norm_sum0 = np.bincount(
             run.stc_lv_hook.post_idx, weights=run.stc_lv_w0, minlength=run.eclv_module.N)
 
+    run.lii_lv_hook = None
+    if args.lii_lv_cov_eta > 0:
+        run.lii_lv_hook = run.net["lii_lv"] = LIILVHook(run.ec_module, run.eclv_module)
+        run.lii_lv_hook.arm_of_epoch = []
+        run.net["lii_lv_attrs"] = dict(arms=",".join(f"{a}:{w}" for a, w in args.arms),
+                                       lesion_at=args.lesion_at, learn_until=args.lii_lv_learn_until,
+                                       win_pre=args.cov_win_pre, win_post=args.cov_win_post,
+                                       eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev)
+        print(f">>> EC LII -> EC LV: {len(run.lii_lv_hook.pre):,} silent plastic synapses")
+
     run.mpfc_assoc_hook = None
     run.mpfc_rec_hook   = None
     if run.mpfc_module is not None and run.eclv_module is not None and not args.no_mpfc_assoc:
@@ -6602,6 +6716,16 @@ def run_consolidation(args, run):
                         if run.dg_module is not None else None)
     for epoch in range(run.n_epochs):
         epoch_t0 = epoch * run.SIM_MS
+        if run.lii_lv_hook is not None:
+            # WORKLOG 67: cut CA1 -> cortex at --lesion-at, then test the arms in turn
+            _arm = -1
+            if epoch >= args.lesion_at:
+                if epoch == args.lesion_at:
+                    lesion_hippocampus(run.net, run.ec_module, run.eclv_module)
+                _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
+                _arm = _cyc // args.n_cue_fracs % len(args.arms)
+                run.lii_lv_hook.set_arm(*args.arms[_arm])
+            run.lii_lv_hook.arm_of_epoch.append(_arm)
         if run.dg_module is not None:
             # new per-cell residual rates every epoch (a fixed draw defeats
             # DG pattern separation; see run_dg_residual_refresh_hook)
@@ -6610,6 +6734,10 @@ def run_consolidation(args, run):
             run_dg_neurogenesis_hook(run.neurogenesis_hook, run.dg_module, epoch,
                                      args.neurogenesis_rate)
         sim.Simulate(run.SIM_MS)
+
+        if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:
+            run.lii_lv_hook.learn(epoch_t0 + run.swr_fwd[0], args.cov_win_pre, args.cov_win_post,
+                                  args.lii_lv_cov_eta)
 
         # DG perforant-path Hebbian learning (--dg-perforant-stdp): only the
         # neurogenesis cohorts learn, young ones faster.
@@ -6657,7 +6785,8 @@ def run_consolidation(args, run):
             for _ws, _we in ((run.swr_fwd[0], run.swr_fwd[1]), (run.swr_rev[0], run.swr_rev[1])):
                 run_cov_hook(run.stc_lv_hook, run.stc_lv_mod, epoch_t0 + _ws, epoch_t0 + _we,
                              eta=args.lv_cov_eta, w_max_rel=args.stc_w_max_rel,
-                             center=args.lv_cov_center)
+                             center=args.lv_cov_center, win_pre=args.cov_win_pre,
+                             win_post=args.cov_win_post)
         elif run.stc_lv_hook is not None:
             for _ws, _we in ((run.swr_fwd[0], run.swr_fwd[1]), (run.swr_rev[0], run.swr_rev[1])):
                 run_stc_hook(

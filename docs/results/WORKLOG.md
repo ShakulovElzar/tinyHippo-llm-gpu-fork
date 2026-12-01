@@ -2273,3 +2273,39 @@ Seeds 202 / 303, 24 blocks, 1%, one machine. Thresholds: contrast ≥ 28.6%, r �
   So k3 is near the 13% line only with 192 blocks and a perfect teacher. The surrogate r (0.31 / 0.32) is above the measured 0.25 / 0.23,
   so these values are optimistic.
 - Not tested: k3 at 12%, seeds 404 and others, replay quality (CA3 SUP fires half as much: 0.20–0.24 spikes per block), a real teacher.
+
+## §67. Hippocampus-taught learning on EC LII → EC LV, tested after CA1 is cut (pre-registered 2026-12-01, before the runs)
+
+**Why (exploratory, existing files, offline; scripts in `out/deeper_2026-12-01/`, not in git).**
+(1) The memory reaches CA1 as one volley 20–40 ms after the drive starts: contrast +92 / +87 / +65% there (12%, `N48g12`), +15 / +16 / +11% in
+the 2 × 120 ms windows that the rules and scorers use. The reverse event carries no CA1 pattern (split-half r within ±0.05 on 15/15 runs).
+(2) The lesion cuts CA1 → EC LII / EC LV (and EC LV → mPFC with `--lesion-eclv-mpfc`), and `m1` / `L48` set EC LII → EC LV to 0. So better
+CA1 → EC LV weights (§45–§66) can reach a post-lesion test only through the mPFC recurrent synapses.
+(3) A linear test on `C64` spikes: the centred covariance rule on a random EC LII → EC LV path, teacher = CA1-driven EC LV spikes (30–50 ms), 12
+events, cue = 25–50% of EC LII without CA1: match to the EC LV pattern 1.00 / 1.00 / 1.00 (no learning 0.37–0.42, wrong teacher 0.00).
+(4) Not independent so far: EC LII / EC LV / mPFC cells come from fixed RNG seeds (EC LV per-cell rate r 0.98 between seeds), and all "12%"
+runs had a 1% DG (`--dg-scale 1` in the flag files).
+
+**Question.** After learning with the hippocampus as teacher, with CA1 cut, does a partial EC LII cue reinstate in EC LV the pattern that the hippocampus
+evoked, more than without learning (N) and more than with a wrong teacher (S)? This is not replay: EC LII mode gives the memory from outside.
+
+**Change (opt-in, S0 digest unchanged).** `--lii-lv-cov-eta`, `--lii-lv-learn-until`, `--lesion-at`, `--post-lesion-arms`, `--cov-win-pre/post`,
+`--no-swr-rev`, `--cortex-seed`. The EC LII → EC LV synapses (K 200, uniform random, also with grouped cortex) are silent (weight 0) until
+the cut, while the rule tracks their weights. So EC LV is driven by CA1 alone during learning, the template holds no EC LII projection, and the three arms
+share one learning phase; after the cut they are tested in turn in the same run. This is a simplification: a real synapse transmits while it learns.
+Wrong teacher: pattern p learns the EC LV response to pattern p − 1 (the previous event).
+**Config** `hpc/flags/p67.flags`: `m1` without cortical recall, Hebbian and STC learning; forward event only, 500 ms blocks (same theta phase as before);
+η 0.1; pre window 0–120 ms, post window 30–50 ms; `--dg-scale` follows `--scale`; `--cortex-seed` = `--seed`. mPFC has no recurrent synapses here.
+Blocks: 0–23 learning, 24–35 template (no learning, CA1 intact), cut at 36, then cue blocks: per arm 3 × (f 0.5, 0.25, 0), 3 patterns each.
+**Weight W** (mV at relative weight 1): pilot on seeds 202 / 303 with arms N:0, N:1, N:2, N:3, N:4 (36 + 45 blocks). By rate only: the smallest W with EC LV
+at f 0.5 ≥ 2 Hz, ≥ 2 × the N:0 rate and ≤ 20 Hz on both seeds; if none, the largest W ≤ 20 Hz. Then frozen. M and S are not run in the pilot.
+**Test** (1%, Mac): seeds 606, 707, 808, 909, 1010, 1111, 1212, 1313, arms M:W, N:W, S:W, 117 blocks. (606–909 were among the 1% files read for (1), in
+another configuration; the windows were not chosen on them.)
+**Readout** `analysis/score_reinstate.py` (written before the runs): template = EC LV count 30–50 ms in blocks 24–35; test = EC LV count 0–120 ms, minus the
+mean over the blocks of the same arm and fraction; nearest template by correlation; f 0.5 + 0.25 pooled (18 blocks per arm and seed). Chance 0.33.
+**Pass (all).** M − N ≥ 0.20 and M − S ≥ 0.20 (mean over 8 seeds), each with exact one-sided sign-flip p < 0.01.
+**The claim is wrong if** M ≤ N; or S recalls the true label as well as M; or S does not match the shifted label better than N does (sign-flip p ≥ 0.05); or f 0
+in M is above chance (72 blocks pooled, binomial p < 0.01).
+**Valid only if** teacher LOO (EC LV 30–50 ms, blocks 0–35) ≥ 0.6, EC LII cue decode ≥ 0.9 at f 0.5, and EC LV 0.5–20 Hz in M and N at f 0.5, each on ≥ 6/8 seeds.
+**Stop** if M − N < 0.10: no tuning, report. **If it passes:** the same at 12% on the GPU, same seeds and arms.
+Prediction: pass (65%); M 0.7, N 0.33, S 0.15 on the true label; mPFC (descriptive) follows EC LV through its group wiring.
