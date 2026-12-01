@@ -2320,3 +2320,18 @@ Prediction: pass (65%); M 0.7, N 0.33, S 0.15 on the true label; mPFC (descripti
   `--lesion-eclv-mpfc` still isolate mPFC (that lookup is fresh). The upstream code has the same cache (H17 and Test 3 not checked on MN5).
 - Fix for §67 only: `fresh=True` (new lookup, and an error if a weight is not 0). The default path and the S0 digest are unchanged; a default fix is an upstream decision.
 - Pilot 2 = the same rule, seeds and arms with the working cut. Nothing else changes.
+
+### §67 pilot 2 (2026-12-01): W = 4 mV frozen before the test runs
+
+EC LV Hz (0–120 ms) at f 0.5 / 0.25 / 0, N arms, seeds 202 and 303; after the cut CA1(t) → EC LV correlation −0.02 (before +0.79).
+
+| W | s202 | s303 |
+|---|---|---|
+| 0 | 0.28 / 0.27 / 0.28 | 0.42 / 0.34 / 0.43 |
+| 1 | 0.46 / 0.40 / 0.31 | 0.62 / 0.45 / 0.43 |
+| 2 | 1.07 / 0.62 / 0.31 | 1.25 / 0.77 / 0.38 |
+| 3 | 2.08 / 1.03 / 0.35 | 1.91 / 1.20 / 0.44 |
+| 4 | 3.48 / 1.59 / 0.45 | 2.55 / 1.98 / 0.41 |
+
+The rule (≥ 2 Hz, ≥ 2 × W 0, ≤ 20 Hz, both seeds) gives W = 4 (W 3 misses 2 Hz on s303). Test arms: `M:4,N:4,S:4`.
+EC LV is cut-off clean without input (about 0.3–0.4 Hz); f 0 stays at that level.
