@@ -2229,3 +2229,25 @@ Reference (§63, planted weights): drive contrast about 4% (share 0.50) gives re
 - Predictions: C1 at 0.5 as predicted, 0.25 partial, 0.1 at chance; the pooled test was still too small for a pass on s404.
 - 12 test blocks per fraction give wide intervals; a fail here means "not shown", not "absent".
 - Process: each job about 1 h 45 min; the local 2 h limit stopped the wait on s202 (the box job finished; not rerun).
+
+## §66. Can CA1 contrast be raised ×2 at 1%? (pre-registered 2026-12-01, before the runs)
+
+Question from §65: learning on CA1 → EC LV needs CA1 contrast about twice the present 12% value (15.5 / 16.3 / 11.1%, mean 14.3%) with
+the per-cell reliability that goes with it. Score: `analysis/score_ca1_contrast.py`. No plasticity, random cortical wiring, 24 blocks,
+Mac 1%, seeds 202 and 303. Base = `N45` flags (`L48` minus the covariance rule, `--no-stc-hook --no-mpfc-assoc`) with `--g2-trials 1`.
+
+Known before the runs (existing files): CA3 SUP contrast is 13–20% at 1% and 10–15% at 12%; CA3 DEEP 4–8%; CA1 2–17% at 1% (`N45`,
+4 seeds). At 1% the home-group share of the Schaffer input is 0.53 of the sources (the group has 264 cells, K 500), at 12% it is 0.70.
+So purity gains at 1% overstate what 12% can gain, and the target is absolute, not relative to the 1% base.
+
+Arms (change from base):
+- `k1`: `--schaffer-k 264 --schaffer-group-frac 1.0` (pure wiring)
+- `k2`: k1 + `--schaffer-w-scale 1.0` (weaker, sparser CA1; direction of old §23)
+- `k3`: k1 + `--ca3-drive-scale 0.05` (less CA3 background)
+- `k4`: k1 + `--ca3-drive-scale 0.05 --schaffer-w-scale 2.0` (as `c3`: less background, stronger Schaffer)
+
+An arm **passes** if, on both seeds: CA1 contrast ≥ 28.6% (2 × the 12% mean), CA1 split-half r ≥ 0.36 (the §65 value at ×2, seed 202)
+and CA1 spikes per cell per block ≥ 0.5 (about half of the base, so a silent CA1 does not pass).
+If an arm passes: repeat it at 12% on the GPU, 3 seeds, before any learning run. If none passes: CA1 → EC LV learning on random wiring
+is closed for these levers. 1% is a pilot; a fail is not a proof for all levers.
+Prediction: k1 reaches about 20–25% (purity only), k4 is best; no arm passes both seeds (about 70% sure).
