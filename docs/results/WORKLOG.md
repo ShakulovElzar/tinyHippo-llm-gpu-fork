@@ -2251,3 +2251,25 @@ and CA1 spikes per cell per block ≥ 0.5 (about half of the base, so a silent C
 If an arm passes: repeat it at 12% on the GPU, 3 seeds, before any learning run. If none passes: CA1 → EC LV learning on random wiring
 is closed for these levers. 1% is a pilot; a fail is not a proof for all levers.
 Prediction: k1 reaches about 20–25% (purity only), k4 is best; no arm passes both seeds (about 70% sure).
+
+### §66 result (2026-12-01): FAIL, 0/4 arms (contrast passes in k2 and k3, reliability passes in none)
+
+Seeds 202 / 303, 24 blocks, 1%, one machine. Thresholds: contrast ≥ 28.6%, r ≥ 0.36, spikes ≥ 0.5.
+
+| arm | CA3 SUP contrast (spikes) | CA1 contrast % | CA1 r | CA1 spikes | result |
+|---|---|---|---|---|---|
+| base `N45` | 19.9 / 18.4 (0.47 / 0.40) | 12.6 / 9.7 | 0.06 / 0.00 | 1.07 / 1.02 | reference |
+| k1 pure wiring | 14.8 / 19.4 (0.47 / 0.43) | 16.3 / 26.2 | 0.10 / 0.19 | 1.11 / 1.19 | fail |
+| k2 + Schaffer 1.0 | 14.5 / 15.9 (0.45 / 0.40) | 32.3 / 43.2 | 0.13 / 0.22 | 0.55 / 0.56 | fail (r) |
+| k3 + CA3 drive 0.05 | 27.5 / 29.0 (0.24 / 0.20) | 34.9 / 37.4 | 0.25 / 0.23 | 0.90 / 0.79 | fail (r) |
+| k4 + drive 0.05, Schaffer 2.0 | 27.7 / 29.9 (0.26 / 0.21) | 18.0 / 21.6 | 0.15 / 0.19 | 1.37 / 1.19 | fail |
+
+- By the registered rule CA1 → EC LV learning on random wiring is **closed for these levers**; no 12% run follows. The r threshold was set
+  before the runs and is not moved.
+- The contrast itself is not stuck: k3 gives 2.5 × the 12% mean with CA1 still firing 0.8–0.9 spikes. My prediction was wrong for k2
+  and k3 on contrast (and k4 is not the best arm), right on "no arm passes both seeds".
+- Exploratory (`analysis/offline_arms66.py`; §65 method, perfect teacher, 1% wiring of `L48`, best η in-sample): predicted drive contrast
+  at 24 / 96 / 192 blocks: k3 6.6 / 10.5 / 12.6% (s202), 7.3 / 11.9 / 14.0% (s303); k2 at 192: 8.6 / 13.7%; base 2.7 / 1.5%.
+  So k3 is near the 13% line only with 192 blocks and a perfect teacher. The surrogate r (0.31 / 0.32) is above the measured 0.25 / 0.23,
+  so these values are optimistic.
+- Not tested: k3 at 12%, seeds 404 and others, replay quality (CA3 SUP fires half as much: 0.20–0.24 spikes per block), a real teacher.
