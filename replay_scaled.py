@@ -3830,7 +3830,7 @@ def run_schaffer_stdp_hook(hook, net, t_start, t_end,
     return rec
 
 
-def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None):
+def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None, fresh=False):
     """Silence hippocampal output to cortex — the systems-consolidation lesion.
 
     Zeroes CA1 -> EC LII and CA1 -> EC LV. Everything cortical (EC LII, EC LV,
@@ -3854,6 +3854,14 @@ def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None):
     ca1 = np.asarray(net["PYR"].tolist(), dtype=np.int64)
     for m in (ec_module, eclv_module):
         if m is None:
+            continue
+        if fresh:   # WORKLOG 67: on CPU NEST the cached EC LV handles below are stale (later Connect
+            # calls move the synapses), so they zero other synapses and leave CA1 -> EC LV on
+            c, _, _, _ = get_conns_between(net["PYR"], m.population)
+            sim.SetStatus(c, "weight", np.zeros(len(c)))
+            if np.any(np.asarray(get_conns_between(net["PYR"], m.population)[3]) != 0):
+                raise RuntimeError("lesion: CA1 -> cortex weights are not zero")
+            n += len(c)
             continue
         if stc is not None and m is ec_module and getattr(stc, "conns", None) is not None:
             c = stc.conns                       # already fetched, all CA1->EC
@@ -6721,7 +6729,7 @@ def run_consolidation(args, run):
             _arm = -1
             if epoch >= args.lesion_at:
                 if epoch == args.lesion_at:
-                    lesion_hippocampus(run.net, run.ec_module, run.eclv_module)
+                    lesion_hippocampus(run.net, run.ec_module, run.eclv_module, fresh=True)
                 _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
                 _arm = _cyc // args.n_cue_fracs % len(args.arms)
                 run.lii_lv_hook.set_arm(*args.arms[_arm])

@@ -2309,3 +2309,14 @@ in M is above chance (72 blocks pooled, binomial p < 0.01).
 **Valid only if** teacher LOO (EC LV 30–50 ms, blocks 0–35) ≥ 0.6, EC LII cue decode ≥ 0.9 at f 0.5, and EC LV 0.5–20 Hz in M and N at f 0.5, each on ≥ 6/8 seeds.
 **Stop** if M − N < 0.10: no tuning, report. **If it passes:** the same at 12% on the GPU, same seeds and arms.
 Prediction: pass (65%); M 0.7, N 0.33, S 0.15 on the true label; mPFC (descriptive) follows EC LV through its group wiring.
+
+### §67 amendment (2026-12-01, before any run with learning was scored): the pilot is void, the lesion function was wrong on CPU NEST
+
+- Pilot 1 (N arms only, rates only): EC LV fired 3 Hz after the cut with W = 0, locked to CA1 (r +0.85 at 6 ms, as before the cut). Cause: `lesion_hippocampus`
+  uses the CA1 → EC LV handles cached in `build_ec_lv`; later `Connect` calls move the synapses, so the handles are stale. Direct check (seed 202): after the
+  lesion 15,425 of 18,000 CA1 → EC LV synapses are intact, and 3,425 CA1 → CA1 and 160 CA1 → basket synapses are 0 instead. CA1 → EC LII (fresh lookup) is cut.
+- Reach: CPU NEST only. Old G2 runs on the Mac (`m1_s303`, `lz_s303`, `cx_s303`, `rwL_s202`): CA1 → EC LV correlation +0.46 to +0.89 after the "lesion". GPU runs
+  (`m1g12`, `M51g12`, `m1` GPU): 0.00, the cut works. So §18 item 5 ("EC LV keeps firing on its own background after the lesion") is wrong: CA1 drove it. Runs with
+  `--lesion-eclv-mpfc` still isolate mPFC (that lookup is fresh). Max's code has the same cache (H17 and Test 3 not checked on MN5).
+- Fix for §67 only: `fresh=True` (new lookup, and an error if a weight is not 0). The default path and the S0 digest are unchanged; a default fix is Max's decision.
+- Pilot 2 = the same rule, seeds and arms with the working cut. Nothing else changes.
