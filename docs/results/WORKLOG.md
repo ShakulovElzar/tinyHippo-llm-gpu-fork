@@ -2335,3 +2335,30 @@ EC LV Hz (0–120 ms) at f 0.5 / 0.25 / 0, N arms, seeds 202 and 303; after the 
 
 The rule (≥ 2 Hz, ≥ 2 × W 0, ≤ 20 Hz, both seeds) gives W = 4 (W 3 misses 2 Hz on s303). Test arms: `M:4,N:4,S:4`.
 EC LV is cut-off clean without input (about 0.3–0.4 Hz); f 0 stays at that level.
+
+### §67 result at 1% (2026-12-01): PASS, all registered rules
+
+EC LV match to the hippocampal template after the cut, f 0.5 + 0.25 pooled (18 blocks per arm and seed), chance 0.33.
+
+| seed | teacher LOO | M | N | S true label | S shifted label | mPFC M / N / S (descriptive) |
+|---|---|---|---|---|---|---|
+| 606 | 0.81 | 0.89 | 0.28 | 0.06 | 0.89 | 0.78 / 0.39 / 0.28 |
+| 707 | 0.75 | 0.72 | 0.22 | 0.00 | 1.00 | 0.72 / 0.39 / 0.11 |
+| 808 | 0.58 | 0.72 | 0.22 | 0.11 | 0.50 | 0.78 / 0.28 / 0.22 |
+| 909 | 0.83 | 1.00 | 0.39 | 0.00 | 0.94 | 0.94 / 0.33 / 0.00 |
+| 1010 | 0.86 | 0.72 | 0.56 | 0.11 | 0.67 | 0.72 / 0.44 / 0.06 |
+| 1111 | 0.61 | 0.39 | 0.17 | 0.28 | 0.56 | 0.50 / 0.33 / 0.33 |
+| 1212 | 0.53 | 0.72 | 0.50 | 0.11 | 0.78 | 0.39 / 0.28 / 0.28 |
+| 1313 | 0.81 | 0.94 | 0.39 | 0.00 | 0.94 | 0.94 / 0.22 / 0.17 |
+| **mean** | | **0.76** | 0.34 | 0.08 | 0.79 | 0.72 / 0.33 / 0.18 |
+
+- M − N +0.424 [+0.292, +0.535], 8/8, sign-flip p 0.0039 (the minimum for 8 pairs). M − S +0.681 [+0.486, +0.847], 8/8, p 0.0039.
+- Wrong-teacher rules: S matches the shifted label better than N (+0.38, 8/8, p 0.0039) and not the true one. M at f 0: 23/72 (p 0.64).
+- Validity: teacher ≥ 0.6 on 6/8 (needs 6; 808 and 1212 below), EC LII decode 1.00 on 8/8, rates 2.6–3.8 Hz on 8/8. The prediction (M 0.7, N 0.33, S 0.15) held.
+- Robustness (post hoc): f 0.5 only M 0.86 / N 0.32; f 0.25 only 0.67 / 0.36 (p 0.016); test window 0–60 ms 0.76 / 0.39. **Weaker without subtracting the mean
+  over the test blocks: 0.49 / 0.35 (p 0.06)**: fixed per-cell excitability is a large part of the raw vector, so the decoder needs that label-free baseline.
+- What it shows: with CA1 cut, EC LV answers a partial EC LII cue with the pattern the hippocampus had taught, and with the wrong one if the teacher was wrong. First
+  learning effect in this fork with a control that fails in a specific way, and the first that survives the cut.
+- What it does not show: replay (EC LII mode gives the memory from outside), sleep, storage in the hippocampus, or a gain over a lookup (the EC LII cue itself decodes at
+  1.00). The teacher pattern comes from `m1` group wiring; the direct path is silent while it learns; mPFC follows through its group wiring. 1% only.
+- Process: seed 1212 was stopped by the 2 h background limit at 56.0 of 58.5 s without an output file and rerun in full, before any seed was scored.
