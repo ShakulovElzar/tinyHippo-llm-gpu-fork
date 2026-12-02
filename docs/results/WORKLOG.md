@@ -2474,3 +2474,7 @@ EC LV match to the hippocampal (wake) template after the cut, f 0.5 + 0.25 poole
   Untested guess for the gap: in sleep EC LII fires through the grouped CA1 → EC LII path, in wake through place fields, so the EC LII cells that learn in sleep
   overlap only in part with the cells the wake cue drives. One test would be the overlap of the two EC LII vectors per pattern (offline, existing files).
 - Per the pre-registration, the 12% version does not run without the user's decision.
+- Overlap check (exploratory, after the result, existing files): EC LII per-pattern mean vectors, sleep blocks 0–23 against wake blocks 24–35, 8 seeds. Same-pattern
+  r 0.33–0.54 (other patterns −0.21 to −0.26); top-50-cell overlap 0.24–0.54; cells with > 0.5 spikes per event 13–28 in sleep against 59–74 in wake; EC LII mean
+  0.2–0.3 Hz in sleep against 0.7–0.8 Hz in wake. So the sleep events reach the right EC LII cells, but only about a third as many and at a quarter of the rate,
+  which fits the guess above. Not a test; no change made.
