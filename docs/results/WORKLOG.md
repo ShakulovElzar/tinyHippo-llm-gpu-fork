@@ -2530,3 +2530,13 @@ S0 digest after `--lesion-fresh` and after `--sleep-ec-lii-rate`: `8631eb29…` 
   wake. The pattern stays clean (reinstated 0.96–1.00, r ≥ 0.54 at 60 and 120 Hz). The gap is not only the EC LII threshold: CA1 → EC LII input in sleep
   carries less than the wake place-field drive (peak 800 Hz). Untested options: a stronger CA1 → EC LII gain in sleep (low acetylcholine, Hasselmo 1999),
   or more sleep blocks. Both need a new pre-registration and the user's decision.
+
+### Code fixes after the Gemini review (2026-12-02; S0 digest `8631eb29…` unchanged)
+
+- `--cortical-recall` with `--homeostasis` is now a parser error: `run_homeostasis` runs after the cut and `run_stc_hook` writes the cached pre-cut
+  `stc.w` back onto CA1 → EC LII, which undoes the cut.
+- `--dg-neurogenesis` checked directly (S0 flags, 3 blocks, 3 cohorts): the cached STC handles still match their source and target GIDs (50,000 of 50,000).
+  No block needed.
+- `analysis/decode_identity.py` and `analysis/score_chain.py` read the SWR windows from the file (`wins_for`); with 500 ms blocks only the forward window is
+  used. Before, `score_chain` Hz with 500 ms blocks counted 100–220 ms of the next block. Results on 1000 ms files unchanged.
+- `dg_pattern_separation_stats` for the HDF5 attrs uses the spikes gathered from all MPI ranks (before: rank 0 only, divided by the full N).
