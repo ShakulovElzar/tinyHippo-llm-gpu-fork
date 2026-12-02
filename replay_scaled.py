@@ -4374,6 +4374,13 @@ def run_stc_hook(
     # WORKLOG 46: competition at capture. >0 caps L-LTP per post cell at
     # round(frac * n_inputs) synapses; the strongest live tags win. 0 = off.
     capture_topk     : float = 0.0,
+    # WORKLOG 72 (opt-in): E-LTP decay. >0: the non-captured part of each plastic weight (w - w_perm) decays with this
+    # time constant (ms) between calls; capture makes the whole weight permanent. 0 (default) = old rule, no decay.
+    eltp_tau_ms      : float = 0.0,
+    # WORKLOG 72 (opt-in): structural step relative to w_init (+struct_boost x w_init, ceiling w_max_struct x w_init),
+    # and structural synapses keep that ceiling in later calls. False (default) = old rule (absolute values, and the
+    # general 1.5 x w_init clip removes the boost on the next call).
+    struct_rel       : bool  = False,
 ) -> dict:
     """
     Run one STC update cycle after a completed SWR epoch.
@@ -4479,6 +4486,15 @@ def run_stc_hook(
     # E-LTP: apply Δw immediately (reversible, will decay without L-LTP)
     _wmax = w_max_rel * stc.w_init
     _wmin = w_min_rel * stc.w_init
+    if struct_rel:   # WORKLOG 72: structural synapses keep their own, higher ceiling
+        _wmax = np.where(stc.struct_done, w_max_struct * stc.w_init, _wmax)
+    if eltp_tau_ms > 0:   # WORKLOG 72: E-LTP decays toward the permanent weight unless captured
+        if getattr(stc, "w_perm", None) is None:
+            stc.w_perm, stc.eltp_t = stc.w.astype(np.float64).copy(), current_t_ms
+        _f = np.exp(-max(current_t_ms - stc.eltp_t, 0.0) / eltp_tau_ms)
+        _dec = stc.plastic & ~stc.ltp_done
+        stc.w = np.where(_dec, stc.w_perm + (stc.w - stc.w_perm) * _f, stc.w).astype(stc.w.dtype)
+        stc.eltp_t = current_t_ms
     # Clip CA1->EC synapses only; stimulator inputs to EC LII (see
     # build_stc_hook) keep their own weight, never tagged or bounded here.
     stc.w = np.where(stc.plastic, np.clip(stc.w + delta_w, _wmin, _wmax), stc.w)
@@ -4500,8 +4516,11 @@ def run_stc_hook(
         new_capture[_c[_rank < _left[_pc]]] = True
     if new_capture.any():
         # Permanent weight consolidation: boost by 30% capped at w_max
-        stc.w[new_capture] = np.minimum(stc.w[new_capture] * capture_factor, _wmax)
+        stc.w[new_capture] = np.minimum(stc.w[new_capture] * capture_factor,
+                                        _wmax[new_capture] if np.ndim(_wmax) else _wmax)
         stc.ltp_done |= new_capture
+        if eltp_tau_ms > 0:
+            stc.w_perm[new_capture] = stc.w[new_capture]
 
     # ---- 5b. Structural plasticity — 3rd timescale (spine enlargement) -------
     # After struct_threshold L-LTP epochs a synapse is 'morphologically tagged':
@@ -4511,8 +4530,14 @@ def run_stc_hook(
     stc.struct_count[stc.ltp_done] += 1
     new_struct = (stc.struct_count >= struct_threshold) & ~stc.struct_done
     if new_struct.any():
-        stc.w[new_struct] = np.minimum(
-            stc.w[new_struct] + struct_boost, w_max_struct)
+        if struct_rel:
+            stc.w[new_struct] = np.minimum(stc.w[new_struct] + struct_boost * stc.w_init,
+                                           w_max_struct * stc.w_init)
+        else:
+            stc.w[new_struct] = np.minimum(
+                stc.w[new_struct] + struct_boost, w_max_struct)
+        if eltp_tau_ms > 0:
+            stc.w_perm[new_struct] = stc.w[new_struct]
         stc.struct_done |= new_struct
     n_struct_new   = int(new_struct.sum())
     n_struct_total = int(stc.struct_done.sum())
@@ -6115,6 +6140,14 @@ Dentate gyrus (Phase 6.2):
              "the cortical engram. By default --mpfc enables it; without it the "
              "LV->mPFC weights are static and no association ever forms.")
     parser.add_argument(
+        "--stc-eltp-tau", type=float, default=0.0, metavar="MS",
+        help="WORKLOG 72: E-LTP on CA1 -> EC LII decays with this time constant (ms) unless captured to L-LTP. "
+             "0 (default) = no decay (the old rule).")
+    parser.add_argument(
+        "--stc-struct-rel", action="store_true",
+        help="WORKLOG 72: structural step relative to w_init, and structural synapses keep their higher ceiling "
+             "(the old rule clips the boost away on the next call). Off by default.")
+    parser.add_argument(
         "--stc-capture-factor", type=float, default=1.3, metavar="F",
         help="STC L-LTP: multiply a captured CA1->EC LII weight by F (default 1.3).")
     parser.add_argument(
@@ -6832,6 +6865,8 @@ def run_consolidation(args, run):
                 ltp_tag_only  = args.stc_ltp_tag_only,
                 capture_factor = args.stc_capture_factor,
                 w_max_rel     = args.stc_w_max_rel,
+                eltp_tau_ms   = args.stc_eltp_tau,
+                struct_rel    = args.stc_struct_rel,
             )
             run_stc_hook(
                 run.stc_hook, run.ec_module,
@@ -6842,6 +6877,8 @@ def run_consolidation(args, run):
                 ltp_tag_only  = args.stc_ltp_tag_only,
                 capture_factor = args.stc_capture_factor,
                 w_max_rel     = args.stc_w_max_rel,
+                eltp_tau_ms   = args.stc_eltp_tau,
+                struct_rel    = args.stc_struct_rel,
             )
 
         if run.stc_lv_hook is not None and args.lv_pool_k > 0:

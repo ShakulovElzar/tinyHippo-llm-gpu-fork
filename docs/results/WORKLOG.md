@@ -2553,3 +2553,29 @@ against NEST after a run). Fixed, S0 digest `8631eb29…` unchanged:
 Not fixed, decision needed (changes S0): E-LTP never decays; the structural step is clipped away on the next call.
 Affected claims: RESULTS §9 (Schaffer STDP, negative), neurogenesis Phase 8 / 10 (negative), §3 "replay ⊥ consolidation"
 (the L-LTP count is 0 by definition with capture blocked; weights still change), the structural timescale.
+
+## §72. Is "replay ⊥ consolidation" real once E-LTP decays? (pre-registered 2026-12-02, before any run)
+
+**Why (plain words).** The STC rule should work like this: replay makes a temporary change (E-LTP) that fades unless
+it is captured (L-LTP). In the code nothing fades (§71, finding 4), so blocking capture (`--prp-threshold 999`) only sets
+a counter to 0; the weights change anyway. RESULTS §3's dissociation therefore was not tested. New opt-in flags:
+`--stc-eltp-tau MS` (the uncaptured part of each CA1 → EC LII weight decays toward its permanent value) and
+`--stc-struct-rel` (structural step relative to w_init, not clipped away). Defaults unchanged (S0 checked).
+**Runs** (1%, S0 flags with `--n-swr 24 --threads 3`, seeds 202 and 303): A0 capture on, no decay; A1 capture blocked
+(999), no decay; B0 capture on, `--stc-eltp-tau 2000` (= the tag time constant); B1 blocked, same decay.
+**Readout.** Lasting change L = mean over plastic CA1 → EC LII synapses of |w_perm − w_init| / w_init (decay arms; w_perm
+= the permanent part) or |w − w_init| / w_init (no-decay arms, where every change is permanent). Replay: median per-block
+ρ on the block's own pattern groups (`analysis/replay_all_blocks.py`).
+**Rules.** Dissociation holds if, on both seeds, L(B1) ≤ 0.2 × L(B0) and the replay medians of B0 and B1 differ by ≤ 0.1.
+Descriptive: L(A1) / L(A0), predicted 0.7–1.0 (the old test does not dissociate weights).
+Prediction: dissociation holds with decay (70%).
+
+## §73. Schaffer STDP again, with the fixed hook (pre-registered 2026-12-02, before any run)
+
+**Why.** RESULTS §9 found that delay-aware Schaffer STDP does not carry the pattern code to cortex, but that test ran with
+the broken hook (§71, finding 2: STDP on the wrong synapses and no CA1 inhibition). Our open problem is the same: the code
+reaches CA1 but not EC LV / mPFC.
+**Runs** (1%, seeds 202 / 303 / 404): control = §72 A0 (S0 flags, `--n-swr 24`); STDP = the same plus `--schaffer-stdp`.
+**Readout:** `analysis/score_chain.py` home-group z and p for CA1, EC LV, mPFC; replay per block.
+**Rule (pilot, 3 seeds):** STDP helps if EC LV or mPFC z is higher with STDP than in the control on 3/3 seeds and the STDP
+arm has p < 0.01 on ≥ 2 seeds for that stage. Validity: CA1 rate within 0.5–2 × control. Prediction: does not help (65%).
