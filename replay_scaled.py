@@ -2158,6 +2158,14 @@ class DGNeurogenesisHook:
     cohorts           : list = None
 
 
+def _dg_refresh_cohort(coh, ec_lii, basket_pop):
+    """WORKLOG §71: look a cohort's incoming synapses up again before writing them. On CPU NEST the handles cached at
+    birth go stale once later cohorts are connected (analysis/check_hooks.py: 1% of targets still matched), so the
+    writes landed on other cells' synapses. base_weights is re-read from NEST, which is the true current state."""
+    (coh.in_conns, coh.pp_mask, coh.inhib_mask, coh.base_weights, coh.pre_idx,
+     coh.post_idx) = _dg_cache_cohort_incoming(coh.gc, ec_lii, basket_pop)
+
+
 def _dg_cache_cohort_incoming(gc_pop, ec_lii, basket_pop):
     """Target-only GetConnections snapshot of gc_pop's incoming synapses,
     post-filtered by source in Python. NOT nest.GetConnections(source=,
@@ -2233,6 +2241,54 @@ def _dg_cohort_age_frac(hook, age):
     run_dg_perforant_plasticity_hook (Phase 10 learning-rate relaxation) so
     both age a cohort identically."""
     return min(1.0, age / hook.maturation_epochs) if hook.maturation_epochs > 0 else 1.0
+
+
+def _permute_per_synapse(obj, order, n):
+    """Reorder every per-synapse array (length n) of a hook, including nested namespaces (LIILVHook.M / .S)."""
+    for k, v in list(vars(obj).items()):
+        if isinstance(v, np.ndarray) and v.ndim >= 1 and len(v) == n:
+            setattr(obj, k, v[order])
+        elif isinstance(v, types.SimpleNamespace):
+            _permute_per_synapse(v, order, n)
+
+
+def refresh_hook_conns(run):
+    """WORKLOG §71: --dg-neurogenesis connects new cells between Simulate calls, and on CPU NEST that moves the synapses
+    behind every cached SynapseCollection (analysis/check_hooks.py: mPFC hooks 0% of targets matched). Look each hook's
+    synapses up again and reorder the hook's per-synapse arrays to the new lookup's order. Synapses are matched by
+    (source, target, weight); the hook's weight mirror must equal NEST before the move, so a match is exact except
+    between multapses with equal source, target and weight, which are interchangeable for the hook."""
+    def gid(pop, idx):
+        return np.asarray(pop.tolist(), dtype=np.int64)[np.asarray(idx)]
+
+    todo = []
+    for h, mod in ((run.stc_hook, run.ec_module), (run.stc_lv_hook, run.stc_lv_mod)):
+        if h is not None:
+            todo.append(("stc", h, mod.pre_nc, mod.population, "pre_ids", "post_ids_g", None))
+    for name, h, pre_m, post_m in (("mpfc_assoc", run.mpfc_assoc_hook, run.eclv_module, run.mpfc_module),
+                                   ("mpfc_rec", run.mpfc_rec_hook, run.mpfc_module, run.mpfc_module)):
+        if h is not None:
+            todo.append((name, h, pre_m.population, post_m.population, "pre_idx", "post_idx", (pre_m.population, post_m.population)))
+    if getattr(run, "lii_lv_hook", None) is not None:
+        todo.append(("lii_lv", run.lii_lv_hook, run.ec_module.population, run.eclv_module.population, "pre", "post", None))
+    for name, h, pre, post, a_src, a_tgt, idx_pops in todo:
+        src0, tgt0 = getattr(h, a_src), getattr(h, a_tgt)
+        if idx_pops is not None:
+            src0, tgt0 = gid(idx_pops[0], src0), gid(idx_pops[1], tgt0)
+        c, src, tgt, w = get_conns_between(pre, post)
+        src, tgt, w = np.asarray(src), np.asarray(tgt), np.round(np.asarray(w, dtype=float), 5)
+        w0 = np.round(np.asarray(h.w, dtype=float), 5) if name != "lii_lv" else w * 0
+        if name == "lii_lv":
+            w = w * 0
+        n = len(src0)
+        o_old, o_new = np.lexsort((w0, tgt0, src0)), np.lexsort((w, tgt, src))
+        if len(src) != n or not (np.array_equal(src[o_new], src0[o_old]) and np.array_equal(tgt[o_new], tgt0[o_old])
+                                 and np.array_equal(w[o_new], w0[o_old])):
+            raise RuntimeError(f"refresh_hook_conns: {name}: the re-looked-up synapses do not match the cached ones")
+        old_for_new = np.empty(n, dtype=np.int64)
+        old_for_new[o_new] = o_old
+        _permute_per_synapse(h, old_for_new, n)
+        h.conns = c
 
 
 def run_dg_neurogenesis_hook(hook, dg_module, epoch, rate):
@@ -2354,6 +2410,7 @@ def run_dg_neurogenesis_hook(hook, dg_module, epoch, rate):
         if age > hook.maturation_epochs:
             continue  # intrinsic properties already relaxed to baseline
         inhib_scale, ie_val = _intrinsic_state(age)
+        _dg_refresh_cohort(coh, hook.ec_lii, dg_module.BASKET)
         coh.base_weights[coh.inhib_mask] = hook.w_basket_gc * inhib_scale
         # SetStatus on the full collection -- non-aged entries (perforant
         # path, Poisson residual, MC associational input) write back their
@@ -2424,6 +2481,7 @@ def run_dg_perforant_plasticity_hook(hook, dg_module, ec_module,
         frac = _dg_cohort_age_frac(hook, age)
         a_eff = A_assoc * (hook.young_pp_scale + frac * (1.0 - hook.young_pp_scale))
 
+        _dg_refresh_cohort(coh, hook.ec_lii, dg_module.BASKET)
         post_fired = fired(dg_module.spk_gc, coh.gc)
         pre_a  = np.zeros(len(coh.base_weights), dtype=bool)
         pre_a[coh.pp_mask] = pre_fired[coh.pre_idx[coh.pp_mask]]
@@ -3807,7 +3865,10 @@ def run_schaffer_stdp_hook(hook, net, t_start, t_end,
     d_ok[pot]  =  A_plus  * np.exp(-dt[pot] / tau)
     d_ok[~pot] = -A_minus * np.exp( dt[~pot] / tau)
     dw[ok] = d_ok
-    hook.w = np.clip(hook.w + dw, w_min, w_max)
+    # Only the plastic subset is bounded. Clipping the whole vector (before WORKLOG §71) set every inhibitory input of
+    # CA1 PYR (negative weight) to +w_min and capped other excitatory inputs at w_max on the first call.
+    _p = hook.mask if hook.mask is not None else slice(None)
+    hook.w[_p] = np.clip(hook.w[_p] + dw[_p], w_min, w_max)
     sim.SetStatus(hook.conns, "weight", hook.w.tolist())
 
     hook.n_calls += 1
@@ -6243,6 +6304,10 @@ def setup_run(args, parser, run):
         parser.error("--dg-perforant-stdp requires --dg")
     if args.dg_perforant_stdp and not args.ec_lii:
         parser.error("--dg-perforant-stdp requires --ec-lii (perforant-path source)")
+    if args.schaffer_stdp and args.dg_neurogenesis:
+        # WORKLOG §71: new cohorts move the cached CA1-incoming synapses; a re-lookup of all of them every epoch is too
+        # slow at 12% (1414 s once), so the combination is not supported.
+        parser.error("--schaffer-stdp cannot be combined with --dg-neurogenesis")
     if args.dg_perforant_stdp and not args.dg_neurogenesis:
         parser.error("--dg-perforant-stdp requires --dg-neurogenesis: plasticity "
                       "only applies to neurogenesis cohorts (the original GC "
@@ -6548,10 +6613,6 @@ def build_model(args, run):
                   f"delay={args.ec_ca3_delay} ms group_frac={args.ec_ca3_group_frac} "
                   f"({len(_tgt) * _K:,} synapses, {time.perf_counter() - t_c:.1f}s)")
 
-    # --- Schaffer collateral STDP (--schaffer-stdp) ---
-    run.schaffer_hook = None
-    if args.schaffer_stdp:
-        run.schaffer_hook = build_schaffer_stdp_hook(run.net)
 
     # --- Dentate gyrus (--dg) ---
     run.dg_module = None
@@ -6655,6 +6716,11 @@ def build_model(args, run):
                          seed=(args.seed if args.seed is not None else 42))
 
     # --- Plasticity hooks: only after ALL populations are wired ---
+    # Schaffer collateral STDP (--schaffer-stdp). Built here, after every Connect: built earlier (before WORKLOG §71) its
+    # cached CA1-incoming handles went stale on CPU NEST (1% of targets matched, analysis/check_hooks.py).
+    run.schaffer_hook = None
+    if args.schaffer_stdp:
+        run.schaffer_hook = build_schaffer_stdp_hook(run.net)
     run.stc_hook = None
     if args.stc and run.ec_module is not None and not args.no_stc_hook:
         print(">>> Initialising STC hook (Phase 2)...")
@@ -6736,6 +6802,7 @@ def run_consolidation(args, run):
         if run.neurogenesis_hook is not None and args.dg_neurogenesis:
             run_dg_neurogenesis_hook(run.neurogenesis_hook, run.dg_module, epoch,
                                      args.neurogenesis_rate)
+            refresh_hook_conns(run)   # WORKLOG §71: the new cohort's Connect calls move cached synapses
         sim.Simulate(run.SIM_MS)
 
         if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:
