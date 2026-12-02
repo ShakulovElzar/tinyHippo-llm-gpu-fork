@@ -2669,3 +2669,22 @@ it: `--delay-jitter 4` (his jobs: `DELAY_JITTER=4.0`), no weight compensation.
 **Runs** (1%, seeds 202 / 303 / 404): control = S0 flags, `--n-swr 24 --threads 3 --delay-jitter 4`; STDP = the same
 plus `--schaffer-stdp`. **Readout and rule:** as §73 (`analysis/score_chain.py`; EC LV or mPFC z higher with STDP on 3/3
 seeds and STDP p < 0.01 on ≥ 2 seeds; valid if CA1 rate within 0.5–2 × control). Prediction: does not help (65%).
+
+### §69 result at 12% GPU (2026-12-02): G2 and G1 in H17 come (at least partly) from the wiring
+
+Current code (box copy = commit `13c1b29` `replay_scaled.py`), NEST GPU, `TINYHIPPO_GPU_GEN_POOL=1000000`, true 12% DG (no
+recorder overflow, so no `--dg-scale 1` deviation). Runs `h17b_s*`, `tw17b_s*` on the box; scorer inputs copied with
+`out/em/fetch_g1.py`. The new-code H17 s202 repeats the pre-audit box run `h17g12_s202` (G2 +0.029, p 0.0005 both).
+
+| Seed | G2 H17 | G2 twin | EC LV home z H17 / twin | mPFC home z H17 / twin | mPFC G1 counts acc H17 / twin |
+|---|---|---|---|---|---|
+| 202 | +0.029, p 0.0005 | **+0.026, p 0.0005** | +0.33 / +0.32 | +0.17 / +0.22 | 0.46 (p 0.12) / 0.61 (p 0.012) |
+| 303 | +0.011, p 0.064 | −0.007, p 0.92 | +0.32 / +0.30 | +0.17 / +0.17 | 0.68 / 0.64 |
+
+- **G2:** the twin (no STC, no mPFC learning) passes G2 on seed 202, so by the rule G2 is at least partly wiring. The
+  learning claim fails twice: twin p < 0.05 on 202, and H17 p ≥ 0.01 on 303.
+- **G1:** EC LV and mPFC carry the code in both arms with p ≤ 0.012, and the twin is as strong as H17 (EC LV z within
+  0.02, mPFC twin ≥ H17 on 202). By the rule, the cortical G1 code is wiring (`--cortex-group-frac 0.7`), as at 1% (§18).
+- Deviation: `decode_identity.py --n-perm 500` (smallest p 0.002), not 2000, to fit the night. No verdict depends on it.
+- Conclusion for RESULTS §34 (Max's H17 PASS): the PASS is real as a measurement, but the no-plasticity twin reproduces it;
+  it is not evidence of consolidation.
