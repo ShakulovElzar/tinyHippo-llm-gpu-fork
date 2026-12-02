@@ -5959,6 +5959,10 @@ Dentate gyrus (Phase 6.2):
              "scaffold of the epoch's pattern instead. Needs --lii-lv-cov-eta and "
              "--lii-lv-learn-until = this value. 0 (default) = off.")
     parser.add_argument(
+        "--sleep-ec-lii-rate", type=float, default=0.0, metavar="HZ",
+        help="WORKLOG 70: in sleep epochs, a uniform Poisson drive (no pattern information) to every "
+             "EC LII cell in the event window(s), weight --ec-pattern-weight. Needs --sleep-until. 0 (default) = off.")
+    parser.add_argument(
         "--lesion-at", type=int, default=0, metavar="EPOCH",
         help="WORKLOG 67: cut CA1 -> EC LII / EC LV before this epoch and switch EC LII -> EC LV on.")
     parser.add_argument(
@@ -6085,6 +6089,11 @@ Dentate gyrus (Phase 6.2):
              "lesion cuts only CA1 -> cortex; EC LV keeps firing on its own "
              "background and drives mPFC before the cue. With this flag mPFC "
              "keeps only its recurrent weights, as the probe assumes.")
+    parser.add_argument(
+        "--lesion-fresh", action="store_true",
+        help="--cortical-recall: cut with fresh synapse lookups (WORKLOG §67 amendment). "
+             "On CPU NEST the default cut uses stale CA1 -> EC LV handles and leaves most "
+             "of that path intact. Opt-in; the default is unchanged.")
     parser.add_argument(
         "--no-mpfc-assoc", action="store_true",
         help="Disable the EC LV->mPFC associative (Hebbian) build-up that forms "
@@ -6246,6 +6255,8 @@ def setup_run(args, parser, run):
                                  and args.sleep_until == args.lii_lv_learn_until):
         parser.error("--sleep-until requires --pattern-source ec-lii, --lii-lv-cov-eta and "
                      "--lii-lv-learn-until equal to it")
+    if args.sleep_ec_lii_rate > 0 and not args.sleep_until:
+        parser.error("--sleep-ec-lii-rate requires --sleep-until")
     if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):
         parser.error("--cue-fracs requires --pattern-source ec-lii or both")
     if args.lv_plant_ratio > 0 and not (args.ec_lv and args.ec_lii):
@@ -6523,8 +6534,14 @@ def build_model(args, run):
             f_s, r_s = t0_ep + run.net["swr_fwd"][0], t0_ep + run.net["swr_rev"][0]
             f_dur = run.net["swr_fwd"][1] - run.net["swr_fwd"][0]
             r_dur = run.net["swr_rev"][1] - run.net["swr_rev"][0]
-            if ep < args.sleep_until:
-                continue   # WORKLOG 68: sleep epoch, the CA3 scaffold drives the hippocampus instead
+            if ep < args.sleep_until:   # WORKLOG 68: sleep epoch, the CA3 scaffold drives the hippocampus instead
+                if args.sleep_ec_lii_rate > 0:   # WORKLOG 70: uniform up-state drive, same rate for every cell
+                    for _t0, _d in ([(f_s, f_dur)] if args.no_swr_rev else [(f_s, f_dur), (r_s, r_dur)]):
+                        make_place_field_drive(
+                            run.ec_module.population, ec_field_centers, pattern_center,
+                            args.place_field_sigma, _t0, _d, args.sleep_ec_lii_rate, 0.0,
+                            weight=args.ec_pattern_weight)
+                continue
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, f_s, f_dur,
@@ -6707,7 +6724,8 @@ def build_model(args, run):
                                        lesion_at=args.lesion_at, learn_until=args.lii_lv_learn_until,
                                        win_pre=args.cov_win_pre, win_post=args.cov_win_post,
                                        eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev,
-                                       sleep_until=args.sleep_until)
+                                       sleep_until=args.sleep_until,
+                                       sleep_ec_lii_rate=args.sleep_ec_lii_rate)
         print(f">>> EC LII -> EC LV: {len(run.lii_lv_hook.pre):,} silent plastic synapses")
 
     run.mpfc_assoc_hook = None
@@ -6904,7 +6922,8 @@ def run_cortical_recall(args, run):
         else:
             # 2. lesion: hippocampal output to cortex is severed
             lesion_hippocampus(run.net, run.ec_module, run.eclv_module, stc=run.stc_hook,
-                               mpfc_module=run.mpfc_module if args.lesion_eclv_mpfc else None)
+                               mpfc_module=run.mpfc_module if args.lesion_eclv_mpfc else None,
+                               fresh=args.lesion_fresh)
             # 3. tonic priming. After the lesion mPFC has NO input at all -- EC
             # LV is silent, so the only remaining excitation is the recurrent
             # collaterals, which cannot start from nothing. The CA3 completion
