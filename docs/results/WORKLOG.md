@@ -2592,3 +2592,80 @@ sleep blocks (before `--sleep-until`), then back to the build weights (fresh loo
 same-pattern r ≥ 0.5, and sleep spikes per cell per event ≤ 1.5 × wake (no runaway). If none: stop and report.
 **Test:** §68 flags plus the chosen G, the same 8 seeds, scorer and rules as §68. Stop case: M − N < 0.10.
 Prediction: a level passes the pilot (60%); the test passes (40%).
+
+### §72 result (2026-12-02): PASS by the rules, but the weight rule is true by construction
+
+| Seed | L A0 (no decay) | L A1 (no decay, blocked) | L B0 (decay) | L B1 (decay, blocked) | Replay median fwd / rev, B0 vs B1 |
+|---|---|---|---|---|---|
+| 202 | 0.129 | 0.090 | 0.110 | 0.000 | +1.0 / −1.0 vs +1.0 / −1.0 |
+| 303 | 0.107 | 0.099 | 0.103 | 0.000 | +1.0 / −0.9 vs +1.0 / −1.0 |
+
+- Rules: L(B1) / L(B0) = 0 on both seeds (≤ 0.2); replay median difference 0.00 and 0.10 (≤ 0.1). PASS.
+- **The weight rule cannot fail.** With decay and no capture, every change fades by the rule's definition, so L(B1) = 0
+  always. This is the same kind of empty test as RESULTS §3, moved one step. What the runs do show: (1) blocking capture
+  does not change replay; (2) with decay, capture keeps 85–97% of the no-decay change (B0 / A0); (3) without decay, blocking
+  capture keeps 69–92% of the change (A1 / A0, predicted 0.7–1.0), so the old §3 test did not separate the weights.
+  A real dissociation test needs a readout that can fail: a cortical memory readout after the cut, with B0 vs B1.
+- **Readout change after the runs (disclosed).** The pre-registered L for decay arms used `w_perm`. For captured synapses
+  `w_perm` stores the weight before the ceiling clip (mean 0.65 with ceiling 0.45) and the model never reads it again.
+  The scorer now uses the settled weight: `w` for captured synapses, `w_perm` for the others. Pre-registered metric:
+  L(B0) 0.256 / 0.259, L(B1) 0 / 0; the verdict is the same.
+- Scorer `analysis/score_p72.py`; runs `out/em/p72_*`. Decay stays opt-in: it is not a default until a readout that can
+  fail shows it matters.
+
+### §73 result (2026-12-02): FAIL, Schaffer STDP does not move the code to EC LV or mPFC (as run)
+
+| Seed | CA1 z ctrl / STDP | EC LV z ctrl / STDP (p STDP) | mPFC z ctrl / STDP (p STDP) | CA1 Hz ctrl / STDP |
+|---|---|---|---|---|
+| 202 | +0.43 / +0.34 | −0.04 / −0.09 (0.71) | +0.02 / +0.02 (0.16) | 8.9 / 9.0 |
+| 303 | +0.43 / +0.51 | −0.04 / +0.00 (0.076) | −0.01 / −0.01 (0.40) | 10.0 / 9.6 |
+| 404 | +0.54 / +0.45 | −0.05 / +0.03 (0.0085) | −0.11 / +0.04 (0.061) | 9.2 / 8.5 |
+
+- EC LV higher with STDP on 2/3 seeds, p < 0.01 on 1/3. mPFC higher on 1/3, p < 0.01 on 0/3. FAIL. Valid: CA1 rate
+  within 0.5–2 × control on all seeds; CA1 inhibition now intact (§71 fix).
+- **Limit of this test (found after the runs).** The run log shows Schaffer delays `3.0–3.0 ms`: the S0 flags have no
+  `--delay-jitter`, so the delay-aware rule had no delay spread to select on; it acted as plain pair STDP on timing.
+  RESULTS §9 used 4 ms jitter. So §73 tests "Schaffer STDP at S0 flags", not the polychronous delay-selection idea. That
+  idea is still untested on fixed code; a valid repeat adds `--delay-jitter 4` (the upstream jobs: `DELAY_JITTER=4.0`, `hpc/run.sh` header) with the matched
+  no-STDP control at the same jitter.
+
+### §74 pilot result (2026-12-02): no level passes, stop; no test
+
+| G | sleep active / wake | reinstated | same-pattern r | spikes per cell per event, sleep / wake |
+|---|---|---|---|---|
+| 1.5 | 165 / 72 | 1.00 | 0.47–0.68 | 0.181 / 0.092 (2.0×) |
+| 2 | 287 / 69 | 0.96 | 0.48–0.57 | 0.345 / 0.092 (3.8×) |
+| 3 | 829 / 71 | 0.88 | 0.43–0.55 | 1.070 / 0.092 (11.6×) |
+
+- Every level fails the no-runaway rule (≤ 1.5 × wake) and the r ≥ 0.5 rule (lowest pattern below 0.5). By the
+  pre-registration: stop, no 8-seed test. At G = 1 (§68/§70) sleep had about a third of the wake cells, so the useful
+  range, if any, lies between 1 and 1.5; it is steep (G 1.5 already gives 2.3 × the wake cells).
+- Code fix during the pilot: at the restore, the fresh CA1 → EC LII lookup came back in a different order (G 1.5 and 2
+  stopped at the order check; G 3 did not). The restore now matches each synapse by (source, target, weight = build
+  weight × G) and stops if any does not match. Default path untouched; S0 `8631eb29…` checked on the gain code
+  (`out/s0_p74.h5`). G 1.5 and 2 were rerun with the fix; G 3 ran with the old code and its order matched, so it is valid.
+
+## §74b. Step D, gain between 1 and 1.5 (pre-registered 2026-12-02, after the §74 pilot, before these runs)
+
+Same pilot as §74 (seed 202, 36 blocks, `out/em/p70_overlap.py`, the same four rules) at G = 1.2 and 1.3. This is a
+second pilot chosen after seeing §74, so it counts as a new step. **No test is run from it without the user's decision.**
+Prediction: G 1.2 passes the pilot (40%).
+
+### §74b pilot result (2026-12-02): G 1.3 passes the pilot
+
+| G | sleep active / wake | reinstated | same-pattern r | spikes per cell per event, sleep / wake |
+|---|---|---|---|---|
+| 1.2 | 44 / 67 | 0.96 | **0.48**–0.68 | 0.054 / 0.088 (0.6×) |
+| 1.3 | 79 / 69 | 0.96 | 0.52–0.66 | 0.098 / 0.089 (1.1×) |
+
+G 1.2 fails r ≥ 0.5 (lowest pattern 0.48); G 1.3 passes all four rules. One seed. The 8-seed test waits for the
+user's decision, as pre-registered. The restore matched all 50,000 synapses on both runs (33,300 and 50,000 at a new
+lookup position).
+
+## §73b. Schaffer STDP with delay spread (pre-registered 2026-12-02, after §73, before these runs)
+
+**Why.** §73 ran without `--delay-jitter`, so the delay-aware rule had nothing to select on. This repeats it as upstream ran
+it: `--delay-jitter 4` (his jobs: `DELAY_JITTER=4.0`), no weight compensation.
+**Runs** (1%, seeds 202 / 303 / 404): control = S0 flags, `--n-swr 24 --threads 3 --delay-jitter 4`; STDP = the same
+plus `--schaffer-stdp`. **Readout and rule:** as §73 (`analysis/score_chain.py`; EC LV or mPFC z higher with STDP on 3/3
+seeds and STDP p < 0.01 on ≥ 2 seeds; valid if CA1 rate within 0.5–2 × control). Prediction: does not help (65%).
