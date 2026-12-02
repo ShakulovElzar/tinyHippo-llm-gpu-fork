@@ -2447,3 +2447,30 @@ mode makes about 24 generator `Create` calls per block (trigger + scaffold), 672
 change). Check, 1% `p67` config without learning, 6 blocks, seeds 202 / 303 / 404, spike counts pool on vs off: CA3 SUP +0 / +2 / −6%, CA1 +5 / −5 / −0%,
 EC LV +9 / −17 / −8%, mPFC +11 / −20 / −7%, DG −2 / +6 / −10%: no consistent direction. All four H17 runs use `TINYHIPPO_GPU_GEN_POOL=1000000`.
 The true 12% DG did not run away in CA3 mode (0 overflow messages, blocks 1–2 normal), so the H17 runs keep `--dg-scale 12`.
+
+### §68 result at 1% (2026-12-02): FAIL on the primary rule (M − N), the wrong-teacher rules pass
+
+EC LV match to the hippocampal (wake) template after the cut, f 0.5 + 0.25 pooled, chance 0.33. Sleep columns are descriptive.
+
+| seed | teacher LOO | sleep teacher | EC LII reinstated in sleep | M | N | S true label | S shifted label | mPFC M / N / S |
+|---|---|---|---|---|---|---|---|---|
+| 606 | 0.94 | 1.00 | 1.00 | 0.61 | 0.56 | 0.28 | 0.67 | 0.83 / 0.28 / 0.28 |
+| 707 | 0.81 | 1.00 | 1.00 | 0.61 | 0.44 | 0.17 | 0.50 | 0.78 / 0.50 / 0.06 |
+| 808 | 0.83 | 1.00 | 0.92 | 0.56 | 0.33 | 0.22 | 0.67 | 0.72 / 0.44 / 0.17 |
+| 909 | 0.89 | 1.00 | 0.96 | 0.72 | 0.33 | 0.11 | 0.72 | 0.72 / 0.28 / 0.11 |
+| 1010 | 0.92 | 1.00 | 1.00 | 0.89 | 0.56 | 0.33 | 0.56 | 0.56 / 0.33 / 0.17 |
+| 1111 | 0.83 | 1.00 | 1.00 | 0.44 | 0.44 | 0.17 | 0.50 | 0.61 / 0.44 / 0.67 |
+| 1212 | 0.75 | 1.00 | 0.96 | 0.28 | 0.33 | 0.22 | 0.39 | 0.61 / 0.28 / 0.11 |
+| 1313 | 0.81 | 1.00 | 1.00 | 0.56 | 0.33 | 0.11 | 0.61 | 0.50 / 0.33 / 0.28 |
+| **mean** | | | | **0.58** | 0.42 | 0.20 | 0.58 | 0.67 / 0.36 / 0.23 |
+
+- **M − N +0.167 [+0.063, +0.271], 6/8, sign-flip p 0.023: below the registered 0.20 and p < 0.01. FAIL.** Not the stop case (≥ 0.10).
+- M − S +0.382 [+0.264, +0.493], 8/8, p 0.0039 (passes). S shifted − N shifted +0.319, 7/8, p 0.0078 (passes). M f 0: 25/72, p 0.44 (passes).
+- Validity: teacher ≥ 0.6 on 8/8, EC LII decode 1.00 on 8/8, EC LV 2.7–3.8 Hz on 8/8; sleep teacher 1.00 and EC LII reinstated ≥ 0.92 on 8/8; CA3 ρ +1.00 in
+  all 192 sleep blocks (coarse at 1%: 3 groups per pattern).
+- Robustness (post hoc): no test-mean subtraction M 0.40 / N 0.33 (p 0.06); f 0.5 only +0.19 (p 0.043); f 0.25 only +0.14 (p 0.016); 0–60 ms +0.16 (p 0.039).
+- Reading: learning from sleep events moves the EC LII → EC LV weights in the right direction (the wrong teacher reliably moves them in the wrong direction),
+  but the effect on the wake cue is about 40% of the §67 effect at 1% (+0.17 against +0.42). The sleep events themselves are clean (teacher 1.00, EC LII 0.92–1.00).
+  Untested guess for the gap: in sleep EC LII fires through the grouped CA1 → EC LII path, in wake through place fields, so the EC LII cells that learn in sleep
+  overlap only in part with the cells the wake cue drives. One test would be the overlap of the two EC LII vectors per pattern (offline, existing files).
+- Per the pre-registration, the 12% version does not run without the user's decision.
