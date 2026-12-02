@@ -2579,3 +2579,16 @@ reaches CA1 but not EC LV / mPFC.
 **Readout:** `analysis/score_chain.py` home-group z and p for CA1, EC LV, mPFC; replay per block.
 **Rule (pilot, 3 seeds):** STDP helps if EC LV or mPFC z is higher with STDP than in the control on 3/3 seeds and the STDP
 arm has p < 0.01 on ≥ 2 seeds for that stage. Validity: CA1 rate within 0.5–2 × control. Prediction: does not help (65%).
+
+## §74. Step D, third try: stronger CA1 → EC LII in sleep (pre-registered 2026-12-02, before any run)
+
+**Why (plain words).** In §68 the sleep events reach the right EC LII cells, but only about a third as many as in wake.
+§70 showed that making EC LII easier to fire (uniform drive) does not fix it. So the weak part is the input itself:
+CA1 → EC LII during sleep. Biology: in slow-wave sleep acetylcholine is low, and the hippocampal output to cortex is
+stronger than in wake (Hasselmo 1999). Model: new opt-in flag `--sleep-ca1-ec-gain G`: CA1 → EC LII weights × G in the
+sleep blocks (before `--sleep-until`), then back to the build weights (fresh lookups, WORKLOG §71). Default 1 = off.
+**Pilot (seed 202, 36 blocks, no blocks after the cut, so no M / N / S readout exists):** G = 1.5, 2, 3. Readout
+`out/em/p70_overlap.py`. Choose the lowest G with sleep active cells ≥ 0.5 × wake, EC LII reinstated in sleep ≥ 0.9,
+same-pattern r ≥ 0.5, and sleep spikes per cell per event ≤ 1.5 × wake (no runaway). If none: stop and report.
+**Test:** §68 flags plus the chosen G, the same 8 seeds, scorer and rules as §68. Stop case: M − N < 0.10.
+Prediction: a level passes the pilot (60%); the test passes (40%).

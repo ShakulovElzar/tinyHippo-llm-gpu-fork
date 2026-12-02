@@ -6004,6 +6004,10 @@ Dentate gyrus (Phase 6.2):
              "scaffold of the epoch's pattern instead. Needs --lii-lv-cov-eta and "
              "--lii-lv-learn-until = this value. 0 (default) = off.")
     parser.add_argument(
+        "--sleep-ca1-ec-gain", type=float, default=1.0, metavar="G",
+        help="WORKLOG 74: CA1 -> EC LII weights x G in sleep epochs (before --sleep-until), then back. "
+             "Needs --sleep-until and no STC hook on CA1 -> EC LII. 1 (default) = off.")
+    parser.add_argument(
         "--sleep-ec-lii-rate", type=float, default=0.0, metavar="HZ",
         help="WORKLOG 70: in sleep epochs, a uniform Poisson drive (no pattern information) to every "
              "EC LII cell in the event window(s), weight --ec-pattern-weight. Needs --sleep-until. 0 (default) = off.")
@@ -6308,6 +6312,8 @@ def setup_run(args, parser, run):
         # (stc.w) onto CA1 -> EC LII, which undoes the lesion (and on CPU NEST the handles may be stale).
         parser.error("--cortical-recall and --homeostasis cannot be combined: the homeostasis "
                      "verification epochs rewrite CA1 -> EC weights after the lesion")
+    if args.sleep_ca1_ec_gain != 1.0 and not (args.sleep_until and (args.no_stc_hook or not args.stc)):
+        parser.error("--sleep-ca1-ec-gain requires --sleep-until and no STC hook (the hook would overwrite the weights)")
     if args.sleep_ec_lii_rate > 0 and not args.sleep_until:
         parser.error("--sleep-ec-lii-rate requires --sleep-until")
     if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):
@@ -6783,7 +6789,8 @@ def build_model(args, run):
                                        win_pre=args.cov_win_pre, win_post=args.cov_win_post,
                                        eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev,
                                        sleep_until=args.sleep_until,
-                                       sleep_ec_lii_rate=args.sleep_ec_lii_rate)
+                                       sleep_ec_lii_rate=args.sleep_ec_lii_rate,
+                                       sleep_ca1_ec_gain=args.sleep_ca1_ec_gain)
         print(f">>> EC LII -> EC LV: {len(run.lii_lv_hook.pre):,} silent plastic synapses")
 
     run.mpfc_assoc_hook = None
@@ -6836,6 +6843,20 @@ def run_consolidation(args, run):
             run_dg_neurogenesis_hook(run.neurogenesis_hook, run.dg_module, epoch,
                                      args.neurogenesis_rate)
             refresh_hook_conns(run)   # WORKLOG §71: the new cohort's Connect calls move cached synapses
+        if args.sleep_ca1_ec_gain != 1.0 and epoch in (0, args.sleep_until):
+            # WORKLOG 74: CA1 -> EC LII x gain during sleep epochs (low acetylcholine), back to the build weights after.
+            # Fresh lookup each time (WORKLOG §71); the second lookup must list the same synapses in the same order.
+            _c, _s, _t, _w = get_conns_between(run.net["PYR"], run.ec_module.population)
+            if epoch == 0:
+                run.sleep_gain_ref = (np.asarray(_s), np.asarray(_t), np.asarray(_w, dtype=float))
+                sim.SetStatus(_c, "weight", (run.sleep_gain_ref[2] * args.sleep_ca1_ec_gain).tolist())
+            else:
+                _s0, _t0, _w0 = run.sleep_gain_ref
+                if not (np.array_equal(np.asarray(_s), _s0) and np.array_equal(np.asarray(_t), _t0)):
+                    raise RuntimeError("--sleep-ca1-ec-gain: CA1 -> EC LII synapses changed order")
+                sim.SetStatus(_c, "weight", _w0.tolist())
+            print(f"    [sleep gain] epoch {epoch}: CA1 -> EC LII x "
+                  f"{args.sleep_ca1_ec_gain if epoch == 0 else 1.0} on {len(_s):,} synapses")
         sim.Simulate(run.SIM_MS)
 
         if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:
