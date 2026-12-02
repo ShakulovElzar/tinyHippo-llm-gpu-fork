@@ -1148,6 +1148,7 @@ def build_replay_network(
     # the direct perforant path and tonic background, distinct from DG input.
     suppress_dg_drive=False,
     swr_rev_on=True,   # WORKLOG 67: False = forward event only (--no-swr-rev)
+    ca3_sleep_epochs=0,  # WORKLOG 68: with pattern_source="ec-lii", epochs < N get the CA3 trigger + scaffold
 ):
     """
     Build Watson 2025 two-layer CA1+CA3 replay network.
@@ -1566,20 +1567,24 @@ def build_replay_network(
         # pattern_source="ec-lii": CA3 gets no direct pattern-specific
         # injection at all -- the encoding-direction drive is wired onto
         # EC LII instead, in main(), after build_ec_lii() runs.
-        if trigger_on and pattern_source in ("ca3", "both"):
+        # WORKLOG 68 sleep epochs: in ec-lii mode, CA3 gets the scaffold (and EC LII no drive)
+        ca3_here = pattern_source in ("ca3", "both") or ep < ca3_sleep_epochs
+        if trigger_on and ca3_here:
             make_replay_trigger(grp[0],  f_s, trigger_dur_ms=trigger_dur_ms,
                                 trigger_rate=trigger_rate, weight=trigger_weight)
-            make_replay_trigger(grp[-1], r_s, trigger_dur_ms=trigger_dur_ms,
-                                trigger_rate=trigger_rate, weight=trigger_weight)
-        if scaffold_on and pattern_source in ("ca3", "both"):
+            if swr_rev_on:
+                make_replay_trigger(grp[-1], r_s, trigger_dur_ms=trigger_dur_ms,
+                                    trigger_rate=trigger_rate, weight=trigger_weight)
+        if scaffold_on and ca3_here:
             make_staggered_replay_drive(
                 grp, f_s, direction="forward",
                 inter_step_ms=scaffold_step_ms, drive_rate=scaffold_rate,
                 drive_dur_ms=scaffold_dur_ms, weight=scaffold_weight)
-            make_staggered_replay_drive(
-                grp, r_s, direction="reverse",
-                inter_step_ms=scaffold_step_ms, drive_rate=scaffold_rate,
-                drive_dur_ms=scaffold_dur_ms, weight=scaffold_weight)
+            if swr_rev_on:
+                make_staggered_replay_drive(
+                    grp, r_s, direction="reverse",
+                    inter_step_ms=scaffold_step_ms, drive_rate=scaffold_rate,
+                    drive_dur_ms=scaffold_dur_ms, weight=scaffold_weight)
 
     # ---- Recorders ----------------------------------------------------------
     spk_ca1_pyr      = sim.Create("spike_recorder")
@@ -5949,6 +5954,11 @@ Dentate gyrus (Phase 6.2):
         "--lii-lv-learn-until", type=int, default=0, metavar="EPOCH",
         help="WORKLOG 67: learn on EC LII -> EC LV in the epochs before this one.")
     parser.add_argument(
+        "--sleep-until", type=int, default=0, metavar="EPOCH",
+        help="WORKLOG 68: epochs before this one are sleep: no EC LII drive, the CA3 trigger and "
+             "scaffold of the epoch's pattern instead. Needs --lii-lv-cov-eta and "
+             "--lii-lv-learn-until = this value. 0 (default) = off.")
+    parser.add_argument(
         "--lesion-at", type=int, default=0, metavar="EPOCH",
         help="WORKLOG 67: cut CA1 -> EC LII / EC LV before this epoch and switch EC LII -> EC LV on.")
     parser.add_argument(
@@ -6232,6 +6242,10 @@ def setup_run(args, parser, run):
             parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-stc-hook --no-mpfc-assoc, "
                          "--cov-win-pre/--cov-win-post, --post-lesion-arms, --lii-lv-learn-until <= "
                          "--lesion-at == --cue-from, and no --cortical-recall")
+    if args.sleep_until and not (args.pattern_source == "ec-lii" and args.lii_lv_cov_eta > 0
+                                 and args.sleep_until == args.lii_lv_learn_until):
+        parser.error("--sleep-until requires --pattern-source ec-lii, --lii-lv-cov-eta and "
+                     "--lii-lv-learn-until equal to it")
     if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):
         parser.error("--cue-fracs requires --pattern-source ec-lii or both")
     if args.lv_plant_ratio > 0 and not (args.ec_lv and args.ec_lii):
@@ -6406,6 +6420,7 @@ def build_model(args, run):
         random_replay  = args.random_replay,
         pattern_source = args.pattern_source,
         swr_rev_on     = not args.no_swr_rev,
+        ca3_sleep_epochs = args.sleep_until,
         n_epochs       = run.n_epochs,
         epoch_ms       = run.SIM_MS,
         delay_jitter   = args.delay_jitter,
@@ -6508,6 +6523,8 @@ def build_model(args, run):
             f_s, r_s = t0_ep + run.net["swr_fwd"][0], t0_ep + run.net["swr_rev"][0]
             f_dur = run.net["swr_fwd"][1] - run.net["swr_fwd"][0]
             r_dur = run.net["swr_rev"][1] - run.net["swr_rev"][0]
+            if ep < args.sleep_until:
+                continue   # WORKLOG 68: sleep epoch, the CA3 scaffold drives the hippocampus instead
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, f_s, f_dur,
@@ -6689,7 +6706,8 @@ def build_model(args, run):
         run.net["lii_lv_attrs"] = dict(arms=",".join(f"{a}:{w}" for a, w in args.arms),
                                        lesion_at=args.lesion_at, learn_until=args.lii_lv_learn_until,
                                        win_pre=args.cov_win_pre, win_post=args.cov_win_post,
-                                       eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev)
+                                       eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev,
+                                       sleep_until=args.sleep_until)
         print(f">>> EC LII -> EC LV: {len(run.lii_lv_hook.pre):,} silent plastic synapses")
 
     run.mpfc_assoc_hook = None

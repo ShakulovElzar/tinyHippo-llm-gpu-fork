@@ -29,6 +29,28 @@ def counts(f, key, win):
     return np.bincount(ep[m] * n + s[m], minlength=nb * n).reshape(nb, n).astype(float)
 
 
+def sleep_rho(path, U, y, P):
+    """§68: Spearman rho per sleep block, CA3 SUP, the block's pattern groups in drive order, forward event window."""
+    from scipy.stats import spearmanr
+    with h5py.File(path) as f:
+        if "ca3_sup" not in f:
+            return np.full(U, np.nan)
+        g, ep_ms, G = f["ca3_sup"], float(f.attrs["epoch_ms"]), int(f.attrs["n_groups"])
+        w0, w1 = float(f.attrs["swr_fwd_start"]), float(f.attrs["swr_fwd_stop"])
+        n = int(g.attrs["n_cells"])
+        t, s = g["spk_times"][:].astype(float), g["spk_senders"][:].astype(np.int64) - int(g.attrs["gid_first"])
+    grp = np.minimum(s // (n // G), G - 1)
+    ep = np.floor(t / ep_ms).astype(int)
+    rel = t - ep * ep_ms
+    out = []
+    for b in range(U):
+        groups = list(range(y[b], G, P))
+        m = (ep == b) & (rel >= w0) & (rel <= w1)
+        mt = [(k, t[m][grp[m] == gg].mean()) for k, gg in enumerate(groups) if np.any(grp[m] == gg)]
+        out.append(spearmanr(*zip(*mt))[0] if len(mt) >= 3 else np.nan)
+    return np.array(out)
+
+
 def unit(X):
     X = X - X.mean(1, keepdims=True)
     return X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-12)
@@ -42,6 +64,7 @@ def run(path, key="ec_lv", tmpl_win=(30, 50), verbose=True):
     with h5py.File(path) as f:
         a = f["lii_lv"].attrs
         L, U, W = int(a["lesion_at"]), int(a["learn_until"]), a["arms"].split(",")
+        sleep = int(a.get("sleep_until", 0)) > 0   # §68: learning blocks are sleep, EC LII is driven only in [U, L)
         y, P = np.asarray(f.attrs["epoch_pattern"]), int(f.attrs["n_patterns"])
         arm, frac = f["lii_lv/arm_of_epoch"][:], f["cue/frac"][:]
         A, B = counts(f, key, tmpl_win), counts(f, key, (0, 120))
@@ -51,7 +74,12 @@ def run(path, key="ec_lv", tmpl_win=(30, 50), verbose=True):
     T = np.stack([A[tm][y[tm] == p].mean(0) for p in range(P)])
     teacher = loo_acc(A[:L], y[:L], P)
     out = dict(teacher=teacher)
-    EC = np.stack([E[:U][y[:U] == p].mean(0) for p in range(P)])
+    ref = tm if sleep else np.arange(U)
+    EC = np.stack([E[ref][y[ref] == p].mean(0) for p in range(P)])
+    if sleep:   # descriptive: teacher in sleep, EC LII reinstated by the sleep events
+        out["sleep_teacher"] = loo_acc(A[:U], y[:U], P)
+        out["sleep_ec_lii"] = float(np.mean((unit(E[:U] - E[:U].mean(0)) @ unit(EC - EC.mean(0)).T).argmax(1) == y[:U]))
+        out["sleep_rho"] = sleep_rho(path, U, y, P)
     te = np.flatnonzero((np.arange(len(y)) >= L) & (frac == 0.5))
     out["ec_lii"] = float(np.mean((unit(E[te]) @ unit(EC - EC.mean(0)).T).argmax(1) == y[te])) if len(te) else np.nan
     for k, w in enumerate(W):
@@ -73,6 +101,9 @@ if __name__ == "__main__":
     for p in sys.argv[1:]:
         r = run(p)
         res.append(r)
+        if "sleep_rho" in r:
+            print(f"    sleep (descriptive): teacher LOO {r['sleep_teacher']:.2f}  EC LII reinstated {r['sleep_ec_lii']:.2f}  "
+                  f"CA3 rho median {np.nanmedian(r['sleep_rho']):+.2f}, >= 0.5 in {np.sum(r['sleep_rho'] >= 0.5)}/{len(r['sleep_rho'])}")
         print(f"{os.path.basename(p)}: teacher LOO {r['teacher']:.2f}  EC LII cue decode {r['ec_lii']:.2f}  " + "  ".join(
             f"{w}: {v['acc']:.2f} (shifted {v['shift']:.2f}, f0 {v['f0']:.2f}, {r[w + ' Hz f0.5']:.1f} Hz)"
             for w, v in r.items() if isinstance(v, dict)), flush=True)

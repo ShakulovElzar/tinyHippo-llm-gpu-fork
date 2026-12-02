@@ -2369,3 +2369,44 @@ A true 12% DG (143,990 granule cells, the first time in this fork) runs away on 
 12.3 GB (guard). The same 2-block run with `--dg-scale 1` is normal (GC 0.2–0.3 Hz, CA3 1.7 Hz, CA1 4.6–6.5 Hz, peak GPU 5.3 GB, host 2.8 GB). Not checked: CPU, and the
 cause (candidates: 140 basket inputs × 7 mV onto each granule cell, or the backend). So the 12% test runs with `--dg-scale 1`, as every earlier 12% run in this fork
 did; it is "12% with a 1% DG", and a true 12% remains open. Everything else as registered (W 4, same seeds, arms, readout, rules).
+
+## §68. Step D: the same test, but learning only from sleep events driven through CA3 (pre-registered 2026-12-02, before the test runs)
+
+**Why.** §67 passed at 1%, but the teacher came from EC LII drive ("wake"): the memory entered from outside in every learning block. Step D asks whether
+the same learning works when, during learning, EC LII gets no drive and only the hippocampus is active.
+**Change (opt-in, S0 digest checked).** `--sleep-until N`: in blocks < N the EC LII place-field drive is off, and CA3 gets the trigger and staggered scaffold
+of the block's pattern (the CA3-mode drive, forward event only). EC LII then fires only through CA1 → EC LII. The EC LII → EC LV rule learns in these
+blocks only (`--lii-lv-learn-until` = N), with EC LII spikes as pre and CA1-driven EC LV spikes (30–50 ms) as post, as in §67.
+**Words.** "Sleep event" = a CA3 sequence forced by the scaffold, as in Max's CA3 mode. It is not self-generated replay, and nothing is learned in the
+hippocampus in wake (the CA3 patterns are wired). Pattern p has the same groups in CA3, CA1 and EC LII (g mod 3 = p), so sleep and wake share labels.
+**Config** = §67 (`hpc/flags/p67.flags`, W 4 frozen, arms `M:4,N:4,S:4`) plus `--sleep-until 24 --lii-lv-learn-until 24`. Blocks 0–23 sleep (learning),
+24–35 wake (EC LII drive, template, no learning), cut at 36, then the §67 cue blocks. 117 blocks. 1%, Mac, seeds 606 … 1313.
+**Pilot** (seed 202, not a test seed): only to check that it runs and to report the sleep numbers. No parameter changes after it, whatever it shows.
+**Readout** `analysis/score_reinstate.py`, as §67. One change, written before the runs: the EC LII reference for the cue decode comes from the wake
+blocks 24–35 (in sleep blocks EC LII is not driven). Descriptive, per seed: sleep teacher LOO (EC LV 30–50 ms, blocks 0–23), EC LII reinstated in sleep
+(decode of sleep EC LII against the wake reference), CA3 SUP ρ per sleep block (the pattern's groups in drive order, forward window).
+**Pass, wrong-if, valid-if, stop:** the §67 rules unchanged (M − N ≥ 0.20 and M − S ≥ 0.20, each sign-flip p < 0.01; S rules; M f 0; teacher LOO on blocks
+0–35, EC LII decode ≥ 0.9, EC LV 0.5–20 Hz on ≥ 6/8). Added validity: sleep teacher LOO ≥ 0.6 and median sleep ρ ≥ 0.5, each on ≥ 6/8 seeds.
+If the sleep validity fails, the result is "no usable sleep events in this config", not a test of learning.
+**Not run unless the user decides:** the 12% GPU version.
+Prediction: pass (50%). Main risk: with `--ca3-drive-scale 0.1` the scaffold may drive CA1 less than EC LII does, so the sleep teacher is weak.
+
+## §69. H17 and its no-plasticity twin on the GPU (pre-registered 2026-12-02, before the runs)
+
+**Why.** Max's JOB H17 (`maxsci/main:RESULTS.md` §34, seed 202, MN5) passed G2 (specificity +0.035, p 0.0005) but has no no-plasticity control; §18 and
+NIGHT_2026-11-30 showed that group wiring alone can pass G1/G2 readouts.
+**Runs** (NEST GPU, 12%, one at a time): H17 = the exact flags of `maxsci/main:run.sh` JOB H17 CA3 mode (dry-run of the script), that is the S0 flag set with
+`--scale 12 --dg-scale 12 --n-swr 28 --cortical-recall`; twin = the same plus `--no-stc-hook --no-mpfc-assoc` (STC on CA1 → EC, EC LV → mPFC and
+mPFC → mPFC learning off; the mPFC recurrent synapses stay, static). Seeds 202 and 303. The GPU cut works (§67 amendment), so the lesion bug does not apply.
+**DG.** A true 12% DG ran away on NEST GPU in the §67 config (amendment 2). If the first H17 run shows the same (recorder overflow messages or the 12 GB guard),
+all four runs use `--dg-scale 1`, and this is reported as a deviation from H17.
+**Readout:** G2 specificity and its permutation p from the run's own G2 block (`g2_recall`), G1 with `analysis/decode_identity.py --n-blocks 28`, replay ρ.
+**Rules (2 seeds, so descriptive, no group test).** The learning claim for G2 holds only if on both seeds H17 specificity > twin and H17 p < 0.01 and twin
+p ≥ 0.05. **G2 is (at least partly) wiring** if the twin has p < 0.01 on either seed. Same logic for G1 in mPFC and EC LV.
+Prediction: the twin passes G2 on at least one seed (60%), because the mPFC recurrent and EC LV → mPFC synapses are grouped.
+
+### §68 pilot (2026-12-02, seed 202, before the test runs; nothing changed after it)
+
+S0 digest after the change: `8631eb29…` (unchanged). Sleep: teacher LOO 0.96, EC LII reinstated 0.96, CA3 ρ median +1.00 (24/24 blocks ≥ 0.5). Caveat found
+here: at 1% a pattern has only 3 CA3 groups, so ρ can only be ±1 or ±0.5; it shows the order of the sweep, not its quality. After the cut: M 0.61, N 0.39,
+S 0.17 (shifted 0.67), M f 0 0.44, EC LV 3.4–3.6 Hz; mPFC 0.61 / 0.22 / 0.11. One seed, not a test seed.
