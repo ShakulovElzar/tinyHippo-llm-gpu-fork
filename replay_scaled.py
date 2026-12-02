@@ -6851,10 +6851,21 @@ def run_consolidation(args, run):
                 run.sleep_gain_ref = (np.asarray(_s), np.asarray(_t), np.asarray(_w, dtype=float))
                 sim.SetStatus(_c, "weight", (run.sleep_gain_ref[2] * args.sleep_ca1_ec_gain).tolist())
             else:
+                # The lookup order can differ from epoch 0 (seen in the §74 pilot), so match each synapse by
+                # (source, target, current weight = build weight x gain) and stop if any synapse does not match.
                 _s0, _t0, _w0 = run.sleep_gain_ref
-                if not (np.array_equal(np.asarray(_s), _s0) and np.array_equal(np.asarray(_t), _t0)):
-                    raise RuntimeError("--sleep-ca1-ec-gain: CA1 -> EC LII synapses changed order")
-                sim.SetStatus(_c, "weight", _w0.tolist())
+                _s, _t, _w = np.asarray(_s), np.asarray(_t), np.asarray(_w, dtype=float)
+                _wg = _w0 * args.sleep_ca1_ec_gain
+                _on, _or = np.lexsort((_w, _t, _s)), np.lexsort((_wg, _t0, _s0))
+                if not (len(_s) == len(_s0) and np.array_equal(_s[_on], _s0[_or])
+                        and np.array_equal(_t[_on], _t0[_or]) and np.allclose(_w[_on], _wg[_or], rtol=1e-9)):
+                    raise RuntimeError("--sleep-ca1-ec-gain: CA1 -> EC LII synapses do not match the epoch-0 set")
+                _new = np.empty_like(_w)
+                _new[_on] = _w0[_or]
+                _pos = np.empty_like(_on)
+                _pos[_on] = _or   # lookup position now -> lookup position at epoch 0
+                print(f"    [sleep gain] {int((_pos != np.arange(len(_pos))).sum()):,} synapses at a new lookup position")
+                sim.SetStatus(_c, "weight", _new.tolist())
             print(f"    [sleep gain] epoch {epoch}: CA1 -> EC LII x "
                   f"{args.sleep_ca1_ec_gain if epoch == 0 else 1.0} on {len(_s):,} synapses")
         sim.Simulate(run.SIM_MS)
