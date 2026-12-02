@@ -2499,3 +2499,19 @@ the cut, so no M / N / S readout exists). Readout: `out/em/p70_overlap.py` and t
 **Test:** §68 flags plus the chosen level, the same 8 seeds, the same scorer and the same rules (M − N ≥ 0.20 and M − S ≥ 0.20, each sign-flip p < 0.01;
 S shifted − N shifted p < 0.01; M f 0 p ≥ 0.01; validity as §67). Stop case: M − N < 0.10.
 Prediction: pass, 35%. Risk: the uniform drive adds noise to the covariance rule; then M − N falls below §68.
+
+### §69 CPU pilot at 1%: result (2026-12-02). No G2 and no cortical G1 in H17 or the twin, so learning and wiring cannot be told apart at 1%
+
+S0 digest after `--lesion-fresh` and after `--sleep-ec-lii-rate`: `8631eb29…` both times (unchanged). The cut zeroed 68,000 CA1 → cortex synapses in all four runs.
+
+| run | seed | G2 specificity | G2 perm p | replay ρ fwd / rev | EC LV z (p) | mPFC z (p) | CA1 counts decode |
+|---|---|---|---|---|---|---|---|
+| H17 | 202 | −0.005 | 0.74 | +0.42 / −0.21 | −0.049 (0.56) | +0.053 (0.10) | 0.75 (p 0.0005) |
+| twin | 202 | −0.004 | 0.76 | +0.42 / −0.21 | +0.007 (0.076) | −0.012 (0.48) | not kept |
+| H17 | 303 | −0.001 | 0.51 | +0.79 / −0.71 | +0.023 (0.012) | +0.059 (0.033) | 0.75 (p 0.0005) |
+| twin | 303 | −0.021 | 1.00 | +0.79 / −0.71 | −0.004 (0.11) | +0.028 (0.25) | 0.64 (p 0.0005) |
+
+- §69 rules applied to the pilot: learning claim not met (H17 p ≥ 0.01 on both seeds); "G2 is wiring" not met (twin p ≥ 0.05 on both seeds).
+- The pattern code is present in CA3 (z +0.73 to +1.02) and CA1 (counts decode 0.64–0.79, p 0.0005) and EC LII (z +0.16 to +0.23, p ≤ 0.004) on all runs,
+  but not in EC LV or mPFC (no G1 p < 0.01). The upstream H17 at 12% passed G2 (+0.035, p 0.0005); scale, the fixed cut and the seed are not separated here.
+- 1% only, CPU only; it does not replace §69 at 12%.
