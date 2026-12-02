@@ -2025,7 +2025,7 @@ def build_dg_module(
     )
 
 
-def dg_pattern_separation_stats(dg_module, sim_ms, window=None):
+def dg_pattern_separation_stats(dg_module, sim_ms, window=None, spikes=None):
     """Sparse-coding / pattern-separation metric for the granule population.
 
     The DG hallmark is a very low active fraction (~2-4% of granule cells per
@@ -2036,8 +2036,11 @@ def dg_pattern_separation_stats(dg_module, sim_ms, window=None):
     Returns a dict: active_fraction, n_active, n_gc, mean_rate_hz,
     plus a PASS/FLAG verdict against the 2-4% sparse-coding band.
     """
-    ev = sim.GetStatus(dg_module.spk_gc, "events")[0]
-    t = np.asarray(ev["times"]);  s = np.asarray(ev["senders"])
+    if spikes is None:   # this rank's recorder only; under MPI pass the gathered (t, s) instead
+        ev = sim.GetStatus(dg_module.spk_gc, "events")[0]
+        t = np.asarray(ev["times"]);  s = np.asarray(ev["senders"])
+    else:
+        t, s = (np.asarray(x) for x in spikes)
     if window is not None:
         m = (t >= window[0]) & (t <= window[1])
         t, s = t[m], s[m]
@@ -5265,12 +5268,12 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
             # be read offline without re-deriving it from the granule rasters.
             h5["dg_gc"].attrs["K_mf_ca3_sup"]  = dg_module.K_mf_sup
             h5["dg_gc"].attrs["K_mf_ca3_deep"] = dg_module.K_mf_deep
-            overall = dg_pattern_separation_stats(dg_module, sim_ms)
+            overall = dg_pattern_separation_stats(dg_module, sim_ms, spikes=spk_cache["dg_gc"])
             h5["dg_gc"].attrs["active_fraction"] = overall["active_fraction"]
             h5["dg_gc"].attrs["n_active"]        = overall["n_active"]
             h5["dg_gc"].attrs["sparse_verdict"]  = overall["verdict"]
             for name, win in [("fwd", net["swr_fwd"]), ("rev", net["swr_rev"])]:
-                w = dg_pattern_separation_stats(dg_module, sim_ms, window=win)
+                w = dg_pattern_separation_stats(dg_module, sim_ms, window=win, spikes=spk_cache["dg_gc"])
                 h5["dg_gc"].attrs[f"active_fraction_{name}"] = w["active_fraction"]
 
         # --- sequence group membership (CA3 SUP + DEEP) ----------------------
@@ -6255,6 +6258,11 @@ def setup_run(args, parser, run):
                                  and args.sleep_until == args.lii_lv_learn_until):
         parser.error("--sleep-until requires --pattern-source ec-lii, --lii-lv-cov-eta and "
                      "--lii-lv-learn-until equal to it")
+    if args.cortical_recall and args.homeostasis:
+        # run_homeostasis runs after run_cortical_recall and rewrites the cached pre-lesion STC weights
+        # (stc.w) onto CA1 -> EC LII, which undoes the lesion (and on CPU NEST the handles may be stale).
+        parser.error("--cortical-recall and --homeostasis cannot be combined: the homeostasis "
+                     "verification epochs rewrite CA1 -> EC weights after the lesion")
     if args.sleep_ec_lii_rate > 0 and not args.sleep_until:
         parser.error("--sleep-ec-lii-rate requires --sleep-until")
     if args.cue_fracs and args.pattern_source not in ("ec-lii", "both"):

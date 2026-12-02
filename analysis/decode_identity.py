@@ -27,28 +27,45 @@ import numpy as np
 
 WINS = [(300.0, 420.0), (600.0, 720.0)]
 BIN = 10.0
-NBINS = int(sum((b - a) / BIN for a, b in WINS))
 HOME_POPS = ["ca1_pyr", "ec_lii", "ec_lv", "mpfc"]
 DECODE_POPS = ["ca1_pyr", "ec_lii", "ec_lv", "mpfc"]
 
 
-def win_bin(r):
+def wins_for(f, epoch_ms=None):
+    """SWR windows of a run file: forward always, reverse only if it fits in the block (a 500 ms block has no
+    600-720 ms window). Files without the attrs fall back to WINS. A run with --no-swr-rev and 1000 ms blocks
+    still gets the reverse window: the file does not record that flag."""
+    a = f.attrs
+    ep = float(a.get("epoch_ms", 1000.0)) if epoch_ms is None else epoch_ms
+    if "swr_fwd_start" not in a:
+        return [w for w in WINS if w[1] <= ep]
+    w = [(float(a["swr_fwd_start"]), float(a["swr_fwd_stop"])), (float(a["swr_rev_start"]), float(a["swr_rev_stop"]))]
+    return [x for x in w if x[1] <= ep]
+
+
+def win_bin(r, wins=WINS):
     out = np.full(len(r), -1)
     off = 0
-    for a, b in WINS:
+    for a, b in wins:
         m = (r >= a) & (r < b)
         out[m] = off + ((r[m] - a) // BIN).astype(int)
         off += int((b - a) / BIN)
     return out
 
 
-def binned(t, s, gid_first, n, n_blocks, epoch_ms=1000.0):
-    """(n_blocks, n, NBINS) spike counts; spikes outside [gid_first, +n) dropped."""
+def binned(t, s, gid_first, n, n_blocks, epoch_ms=1000.0, wins=None):
+    """(n_blocks, n, bins) spike counts; spikes outside [gid_first, +n) dropped. wins: from wins_for(f);
+    default WINS without the windows that do not fit in epoch_ms."""
+    if wins is None:
+        wins = [w for w in WINS if w[1] <= epoch_ms]
+    if not wins:
+        raise ValueError(f"no SWR window fits in a {epoch_ms:.0f} ms block")
+    nbins = int(sum((b - a) / BIN for a, b in wins))
     ep = (t // epoch_ms).astype(int)
-    wb = win_bin(t - ep * epoch_ms)
+    wb = win_bin(t - ep * epoch_ms, wins)
     idx = (s - gid_first).astype(int)
     m = (wb >= 0) & (ep < n_blocks) & (idx >= 0) & (idx < n)
-    X = np.zeros((n_blocks, n, NBINS), np.float32)
+    X = np.zeros((n_blocks, n, nbins), np.float32)
     np.add.at(X, (ep[m], idx[m], wb[m]), 1)
     return X, int((~((idx >= 0) & (idx < n))).sum())
 
@@ -127,7 +144,7 @@ def analyse(path, gid_override, n_blocks, n_pat, n_perm, seed):
             g0, src = int(f["ca3_sup/group_ids"][:].min()), "group_ids"
         else:
             g0, src = int(s.min()), "lowest spiking GID (UNRELIABLE)"
-        X, n_out = binned(f[f"{key}/spk_times"][:], s, g0, n, n_blocks, epoch_ms)
+        X, n_out = binned(f[f"{key}/spk_times"][:], s, g0, n, n_blocks, epoch_ms, wins_for(f, epoch_ms))
         pops[key] = X
         warn = f"  WARNING {n_out} spikes outside range" if n_out else ""
         print(f"   {key:8s} n={n:6d} gid_first={g0} [{src}]{warn}")
