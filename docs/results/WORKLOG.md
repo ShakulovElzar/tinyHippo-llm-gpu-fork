@@ -2478,3 +2478,24 @@ EC LV match to the hippocampal (wake) template after the cut, f 0.5 + 0.25 poole
   r 0.33–0.54 (other patterns −0.21 to −0.26); top-50-cell overlap 0.24–0.54; cells with > 0.5 spikes per event 13–28 in sleep against 59–74 in wake; EC LII mean
   0.2–0.3 Hz in sleep against 0.7–0.8 Hz in wake. So the sleep events reach the right EC LII cells, but only about a third as many and at a quarter of the rate,
   which fits the guess above. Not a test; no change made.
+
+### §69 CPU pilot at 1% (registered 2026-12-02, before the runs; the GPU box is offline since 04:35)
+
+Not a replacement for §69 at 12%. Same flags as §69, but `--scale 1 --dg-scale 1 --threads 3` on CPU NEST, plus the new opt-in flag `--lesion-fresh`: the
+G2 cut of `--cortical-recall` uses the fresh lookup of the §67 amendment. Without it, the CPU cut leaves most CA1 → EC LV synapses on, and G2 is invalid.
+Default path unchanged (S0 digest checked). Seeds 202 and 303, H17 and twin, CPU runs compared only with CPU runs. Same readout and rules as §69; at 1% the
+result is a pilot only.
+
+## §70. Step D again: uniform up-state drive to EC LII in sleep (pre-registered 2026-12-02, before any run)
+
+**Why.** §68 failed on M − N (+0.17, needed 0.20). The overlap check found that sleep events reach the right EC LII cells, but about a third as many as the
+wake cue, at about a quarter of the rate. Guess: EC LII is too far below threshold in sleep for the grouped CA1 input to recruit most of the pattern's cells.
+In slow-wave sleep, cortex is in depolarised up-states during ripples (Sirota et al. 2003, Battaglia et al. 2004). Model of that: in each sleep event window,
+every EC LII cell gets the same Poisson drive (`--sleep-ec-lii-rate HZ`, weight `--ec-pattern-weight` 1.5). The drive has no pattern information, so the
+pattern still comes only from CA1. Default 0 = off.
+**Pilot (seed 202, not a test seed), level choice blind to the result:** levels 20 Hz (the wake base rate), 60 Hz and 120 Hz, `--n-swr 36` (no blocks after
+the cut, so no M / N / S readout exists). Readout: `out/em/p70_overlap.py` and the scorer's sleep line. Choose the lowest level with sleep active cells
+≥ 0.5 × wake active cells, EC LII reinstated in sleep ≥ 0.9, and same-pattern sleep-vs-wake r ≥ 0.5. If no level meets all three, stop and report.
+**Test:** §68 flags plus the chosen level, the same 8 seeds, the same scorer and the same rules (M − N ≥ 0.20 and M − S ≥ 0.20, each sign-flip p < 0.01;
+S shifted − N shifted p < 0.01; M f 0 p ≥ 0.01; validity as §67). Stop case: M − N < 0.10.
+Prediction: pass, 35%. Risk: the uniform drive adds noise to the covariance rule; then M − N falls below §68.
