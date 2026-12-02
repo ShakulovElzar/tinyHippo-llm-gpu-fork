@@ -2370,6 +2370,34 @@ A true 12% DG (143,990 granule cells, the first time in this fork) runs away on 
 cause (candidates: 140 basket inputs × 7 mV onto each granule cell, or the backend). So the 12% test runs with `--dg-scale 1`, as every earlier 12% run in this fork
 did; it is "12% with a 1% DG", and a true 12% remains open. Everything else as registered (W 4, same seeds, arms, readout, rules).
 
+### §67 result at 12% (NEST GPU, 1% DG; 2026-12-02): PASS, all registered rules
+
+Same seeds, arms (`M:4,N:4,S:4`), readout and rules as at 1%; `--dg-scale 1` (amendment 2). Each run: 117/117 blocks, 0 recorder overflows, cut of
+1,200,340 CA1 → cortex synapses, 64–72 min, peak GPU 6.8–7.2 GB, host 3.8–4.2 GB.
+
+| seed | teacher LOO | M | N | S true label | S shifted label | M f 0 | mPFC M / N / S (descriptive) |
+|---|---|---|---|---|---|---|---|
+| 606 | 0.86 | 1.00 | 0.44 | 0.00 | 1.00 | 0.22 | 1.00 / 0.33 / 0.00 |
+| 707 | 0.94 | 1.00 | 0.17 | 0.00 | 1.00 | 0.78 | 1.00 / 0.28 / 0.00 |
+| 808 | 0.81 | 1.00 | 0.33 | 0.00 | 1.00 | 0.56 | 1.00 / 0.33 / 0.00 |
+| 909 | 0.94 | 1.00 | 0.44 | 0.00 | 1.00 | 0.22 | 1.00 / 0.22 / 0.00 |
+| 1010 | 0.97 | 1.00 | 0.50 | 0.00 | 1.00 | 0.44 | 0.89 / 0.39 / 0.00 |
+| 1111 | 0.92 | 1.00 | 0.22 | 0.00 | 1.00 | 0.44 | 1.00 / 0.44 / 0.00 |
+| 1212 | 0.94 | 1.00 | 0.44 | 0.00 | 1.00 | 0.33 | 1.00 / 0.44 / 0.00 |
+| 1313 | 0.83 | 1.00 | 0.44 | 0.00 | 1.00 | 0.56 | 1.00 / 0.22 / 0.00 |
+| **mean** | | **1.00** | 0.38 | 0.00 | 1.00 | 0.44 | 0.99 / 0.33 / 0.00 |
+
+- M − N +0.625 [+0.549, +0.708], 8/8, sign-flip p 0.0039. M − S +1.000, 8/8, p 0.0039. S shifted − N shifted +0.632, p 0.0039.
+- M at f 0: 32/72, binomial p 0.032. Not above the registered p < 0.01 line, but higher than at 1% (23/72). With no cue the learned path still leans to the right
+  pattern more often than chance; a likely cause is the EC LII base rate (20 Hz) that the cue mask leaves on, not checked.
+- Validity: teacher ≥ 0.6 on 8/8, EC LII decode 1.00 on 8/8, EC LV 2.7–3.1 Hz on 8/8.
+- Robustness (post hoc): without the test-mean subtraction M 0.81 / N 0.34 (p 0.0039; at 1% this failed); f 0.5 only 1.00 / 0.39; f 0.25 only 1.00 / 0.36;
+  test window 0–60 ms 1.00 / 0.34.
+- Same limits as at 1%: not replay, a silent path while it learns, teacher from `m1` group wiring, no gain over a lookup (EC LII decodes at 1.00), 1% DG.
+- Process: the Mac slept twice (19:26, 20:19); the box kept running. Full files are copied only for 606 (slow link, about 16 KB/s); for the other seeds only the
+  groups the scorer reads were copied (`out/em/p67_fetch.py`, byte ranges; identical datasets on 606). Full files and md5 sums stay in `~/th-work/out/em` on the box.
+  The GPU was idle 21:46–22:20 because the first script waited for the copy.
+
 ## §68. Step D: the same test, but learning only from sleep events driven through CA3 (pre-registered 2026-12-02, before the test runs)
 
 **Why.** §67 passed at 1%, but the teacher came from EC LII drive ("wake"): the memory entered from outside in every learning block. Step D asks whether
@@ -2410,3 +2438,12 @@ Prediction: the twin passes G2 on at least one seed (60%), because the mPFC recu
 S0 digest after the change: `8631eb29…` (unchanged). Sleep: teacher LOO 0.96, EC LII reinstated 0.96, CA3 ρ median +1.00 (24/24 blocks ≥ 0.5). Caveat found
 here: at 1% a pattern has only 3 CA3 groups, so ρ can only be ±1 or ±0.5; it shows the order of the sweep, not its quality. After the cut: M 0.61, N 0.39,
 S 0.17 (shifted 0.67), M f 0 0.44, EC LV 3.4–3.6 Hz; mPFC 0.61 / 0.22 / 0.11. One seed, not a test seed.
+
+### §69 amendment (2026-12-02, before any H17 run finished): generator pool on NEST GPU
+
+The first H17 run stopped at the build: NEST GPU "Number of neuron groups larger than limit". The backend makes one NEST GPU node group per `Create`, and CA3
+mode makes about 24 generator `Create` calls per block (trigger + scaffold), 672 in 28 blocks; EC LII mode makes about 1. Fix (opt-in, default unchanged):
+`TINYHIPPO_GPU_GEN_POOL=N` puts generators into shared groups of N rate-0 `poisson_generator` nodes. Not bit-identical (node ids move, so random streams
+change). Check, 1% `p67` config without learning, 6 blocks, seeds 202 / 303 / 404, spike counts pool on vs off: CA3 SUP +0 / +2 / −6%, CA1 +5 / −5 / −0%,
+EC LV +9 / −17 / −8%, mPFC +11 / −20 / −7%, DG −2 / +6 / −10%: no consistent direction. All four H17 runs use `TINYHIPPO_GPU_GEN_POOL=1000000`.
+The true 12% DG did not run away in CA3 mode (0 overflow messages, blocks 1–2 normal), so the H17 runs keep `--dg-scale 12`.

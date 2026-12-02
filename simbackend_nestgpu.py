@@ -58,6 +58,9 @@ CUE_SLOTS = int(os.environ.get("TINYHIPPO_GPU_CUE_SLOTS", "3"))
 CUE_DELAY = 1.0
 REC_MAX_SPIKES = int(os.environ.get("TINYHIPPO_GPU_REC_MAX", "1000"))
 DRAIN_MS = float(os.environ.get("TINYHIPPO_GPU_DRAIN_MS", "200"))
+# Opt-in: generators share NEST GPU node groups of this many nodes (0 = one group per Create, the default).
+# NEST GPU has a cap on node groups; CA3 mode makes about 24 generator Creates per block (WORKLOG 69).
+GEN_POOL = int(os.environ.get("TINYHIPPO_GPU_GEN_POOL", "0"))
 SINE_CHUNK_STEPS = 10          # 1 ms at dt = 0.1 ms; shorter pieces lose Poisson spikes
 MAX_QUERY_PAIRS = 20_000_000   # GetSeqSeqConnections scratch: 24 B per (source, target) pair (480 MB)
 CONNECT_CHUNK = 10_000_000
@@ -112,6 +115,7 @@ class _State:
         self.starts = []              # first id of each group, sorted
         self.next_device_id = DEVICE_ID_BASE
         self.n_gpu_nodes = 0
+        self.pool_i0, self.pool_left, self.pool_chunks = 0, 0, []   # GEN_POOL
         self.conns = _Registry()
         self.is_gen = None            # per GPU node: is a generator (set at build)
         self.heap = []                # (step, seq, group) generator boundaries
@@ -268,7 +272,19 @@ class _Slot:
 
 def _new_group(kind, model, n):
     ng = _lib()
-    if kind in ("neuron", "poisson", "sine"):
+    if kind in ("poisson", "sine") and GEN_POOL > 0:
+        if _S.pool_left < int(n):                # new chunk of rate-0 generators
+            size = max(GEN_POOL, int(n))
+            seq = ng.Create("poisson_generator", size)
+            _check()
+            _S.pool_i0, _S.pool_left = seq.i0, size
+            _S.pool_chunks.append((seq.i0, size))
+            _S.n_gpu_nodes = max(_S.n_gpu_nodes, seq.i0 + size)
+        i0 = _S.pool_i0
+        _S.pool_i0 += int(n)
+        _S.pool_left -= int(n)
+        g = _GenGroup(kind, model, n, i0 + 1, i0)
+    elif kind in ("neuron", "poisson", "sine"):
         gpu_model = "izhikevich_het" if kind == "neuron" else "poisson_generator"
         seq = ng.Create(gpu_model, int(n))
         _check()
@@ -1137,6 +1153,8 @@ def _build():
             pop.slots.append(_Slot(pop, seq.i0))
             _S.n_gpu_nodes = max(_S.n_gpu_nodes, seq.i0 + 1)
     _S.is_gen = np.zeros(_S.n_gpu_nodes, bool)
+    for a, size in _S.pool_chunks:
+        _S.is_gen[a:a + size] = True
     for g in _S.groups:
         if isinstance(g, _GenGroup):
             _S.is_gen[g.i0:g.i0 + g.n] = True
