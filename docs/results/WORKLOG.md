@@ -2515,3 +2515,18 @@ S0 digest after `--lesion-fresh` and after `--sleep-ec-lii-rate`: `8631eb29…` 
 - The pattern code is present in CA3 (z +0.73 to +1.02) and CA1 (counts decode 0.64–0.79, p 0.0005) and EC LII (z +0.16 to +0.23, p ≤ 0.004) on all runs,
   but not in EC LV or mPFC (no G1 p < 0.01). Max's H17 at 12% passed G2 (+0.035, p 0.0005); scale, the fixed cut and the seed are not separated here.
 - 1% only, CPU only; it does not replace §69 at 12%.
+
+### §70 pilot (2026-12-02, seed 202, 36 blocks): no level meets the rule, so §70 stops without a test
+
+| level | active EC LII cells sleep / wake (> 0.5 spikes per event) | rule ≥ 0.5 × wake | reinstated in sleep | same-pattern r | top-50 overlap | spikes / cell / event sleep / wake |
+|---|---|---|---|---|---|---|
+| 0 Hz (§68 pilot) | 21 / 71 | — | 0.96 | 0.50–0.65 | 0.44–0.48 | 0.025 / 0.092 |
+| 20 Hz | 21 / 65 | fail | 1.00 | 0.46–0.65 | 0.34–0.44 | 0.028 / 0.089 |
+| 60 Hz | 28 / 68 | fail | 1.00 | 0.54–0.62 | 0.44–0.48 | 0.037 / 0.092 |
+| 120 Hz | 31 / 65 | fail (needs 33) | 0.96 | 0.54–0.72 | 0.38–0.50 | 0.041 / 0.090 |
+
+- Per the pre-registration: no level meets all three conditions, so no test runs and no level is tuned further.
+- Reading: a uniform drive up to 120 Hz × 1.5 mV raises sleep EC LII activity by about 60% (0.025 → 0.041 spikes per cell per event), still under half of
+  wake. The pattern stays clean (reinstated 0.96–1.00, r ≥ 0.54 at 60 and 120 Hz). The gap is not only the EC LII threshold: CA1 → EC LII input in sleep
+  carries less than the wake place-field drive (peak 800 Hz). Untested options: a stronger CA1 → EC LII gain in sleep (low acetylcholine, Hasselmo 1999),
+  or more sleep blocks. Both need a new pre-registration and the user's decision.
