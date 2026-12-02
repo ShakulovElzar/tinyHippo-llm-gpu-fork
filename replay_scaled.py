@@ -2849,16 +2849,7 @@ class ECLVModule:
     K_ca1_lv    : int     # in-degree from CA1 PYR
     K_eclii_lv  : int     # in-degree from EC LII
     w_init      : float
-    # Incoming SynapseCollection + boolean mask marking the CA1-sourced
-    # entries, both captured at build time. lesion_hippocampus() needs exactly
-    # this and cannot afford to look it up later: GetConnections cost grows
-    # with total kernel size (30k incoming took 2.8 s on a bare kernel and
-    # 47.9 s once DG and the Schaffer STDP set existed), so the same scan at
-    # 12% after training is unbounded. Fetching here costs the same scan while
-    # the kernel is still small.
-    in_conns    : object = None
     ff_pv       : object = None   # nest.NodeCollection -- feedforward PV pool (--ec-lv-ff-inhib)
-    ca1_mask    : object = None
 
 
 @dataclass
@@ -3326,16 +3317,9 @@ def build_ec_lv(
     spk_lv = sim.Create("spike_recorder")
     sim.Connect(EC_LV, spk_lv)
 
-    # Cache the incoming synapses now, for lesion_hippocampus() (see the
-    # ECLVModule docstring: this scan gets dramatically more expensive once DG
-    # and the Schaffer STDP set are in the kernel).
-    # Only the CA1 -> LV synapses are ever touched (lesion zeroes them), so
-    # fetch exactly those, source-side (see get_conns_between).
-    t_c = _time.perf_counter()
-    in_conns, _src, _, _ = get_conns_between(ca1_pyr, EC_LV)
-    ca1_mask = np.ones(len(_src), dtype=bool)
-    print(f"  [ECLVModule] cached {len(_src):,} CA1->LV synapses for lesion "
-          f"in {_time.perf_counter()-t_c:.2f}s")
+    # Not used (lesion_hippocampus looks the synapses up fresh, WORKLOG §71). Kept only so that runs stay bit-identical
+    # with earlier ones: the lookup changes the connection order NEST ends up with, and so every later spike.
+    get_conns_between(ca1_pyr, EC_LV)
 
     print(f"  [ECLVModule] Total build: {_time.perf_counter()-t0:.1f}s")
 
@@ -3346,8 +3330,6 @@ def build_ec_lv(
         K_ca1_lv    = K1,
         K_eclii_lv  = K2,
         w_init      = w_ca1_lv,
-        in_conns    = in_conns,
-        ca1_mask    = ca1_mask,
     )
 
 
@@ -3838,7 +3820,7 @@ def run_schaffer_stdp_hook(hook, net, t_start, t_end,
     return rec
 
 
-def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None, fresh=False):
+def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None):
     """Silence hippocampal output to cortex — the systems-consolidation lesion.
 
     Zeroes CA1 -> EC LII and CA1 -> EC LV. Everything cortical (EC LII, EC LV,
@@ -3846,55 +3828,29 @@ def lesion_hippocampus(net, ec_module, eclv_module, stc=None, mpfc_module=None, 
     remains is exactly what a "remote" memory would have to run on
     (Frankland & Bontempi 2005: remote memory survives hippocampal lesion).
 
-    Zeroing the projection rather than deleting neurons keeps the network
-    topology and all cached synapse handles valid.
+    The synapses are looked up now, source-side (get_conns_between), never from
+    handles cached at build time. WORKLOG §67 amendment / §71: on CPU NEST a
+    SynapseCollection holds connection positions, and later Connect calls plus
+    the sort at the first Simulate move them, so build-time handles zeroed
+    CA1 -> CA1 and CA1 -> basket synapses and left most CA1 -> EC LV on.
+    After zeroing, the weights are read back and must be 0.
 
     NEVER call GetConnections(source=, target=) here: filtering on source makes
-    NEST scan the whole kernel connection table, which at 12% with the Schaffer
-    STDP set present is ~19M+ synapses and took >9 h (it is what killed the
-    first Test-3 job). GetConnections(target=) hits only that population's
-    incoming slots -- the same fast path build_stc_hook() documents -- and the
-    source filtering is then done in numpy. Better still, reuse the handles the
-    STC hook already fetched: cost zero.
+    NEST scan the whole kernel connection table (>9 h at 12%).
     """
     import simbackend as sim
     n = 0
-    ca1 = np.asarray(net["PYR"].tolist(), dtype=np.int64)
     for m in (ec_module, eclv_module):
         if m is None:
             continue
-        if fresh:   # WORKLOG 67: on CPU NEST the cached EC LV handles below are stale (later Connect
-            # calls move the synapses), so they zero other synapses and leave CA1 -> EC LV on
-            c, _, _, _ = get_conns_between(net["PYR"], m.population)
-            sim.SetStatus(c, "weight", np.zeros(len(c)))
-            if np.any(np.asarray(get_conns_between(net["PYR"], m.population)[3]) != 0):
-                raise RuntimeError("lesion: CA1 -> cortex weights are not zero")
-            n += len(c)
-            continue
-        if stc is not None and m is ec_module and getattr(stc, "conns", None) is not None:
-            c = stc.conns                       # already fetched, all CA1->EC
-            if len(c):
-                sim.SetStatus(c, "weight", np.zeros(len(c)))
-                n += len(c)
-            continue
-        if getattr(m, "in_conns", None) is not None and getattr(m, "ca1_mask", None) is not None:
-            c, keep = m.in_conns, m.ca1_mask    # cached at build time
-        else:
-            t0 = time.perf_counter()
-            c = sim.GetConnections(target=m.population)
-            src = np.asarray(c.get("source"), dtype=np.int64)
-            keep = np.isin(src, ca1)
-            print(f"  [lesion] scanned {len(src):,} incoming in "
-                  f"{time.perf_counter()-t0:.1f}s, {int(keep.sum()):,} from CA1")
-        if not keep.any():
-            continue
-        # A SynapseCollection cannot be sub-indexed by an array, so rewrite the
-        # whole weight vector with the CA1 entries zeroed and everything else
-        # left at its current value.
-        w = np.asarray(c.get("weight"), dtype=float)
-        w[keep] = 0.0
-        sim.SetStatus(c, "weight", w)
-        n += int(keep.sum())
+        c, _, _, _ = get_conns_between(net["PYR"], m.population)
+        sim.SetStatus(c, "weight", np.zeros(len(c)))
+        if np.any(np.asarray(get_conns_between(net["PYR"], m.population)[3]) != 0):
+            raise RuntimeError("lesion: CA1 -> cortex weights are not zero")
+        n += len(c)
+    # stc.w (the STC host mirror) keeps the learned weights on purpose: it is exported as stc/w_final and read as the
+    # learned trace. So no STC update may run after the cut (it would write stc.w back); setup_run forbids the one
+    # path that did (--cortical-recall with --homeostasis).
     for m in (ec_module, eclv_module):          # feedforward PV pools: all input is from CA1
         pv = getattr(m, "ff_pv", None) if m is not None else None
         if pv is not None:
@@ -6093,11 +6049,6 @@ Dentate gyrus (Phase 6.2):
              "background and drives mPFC before the cue. With this flag mPFC "
              "keeps only its recurrent weights, as the probe assumes.")
     parser.add_argument(
-        "--lesion-fresh", action="store_true",
-        help="--cortical-recall: cut with fresh synapse lookups (WORKLOG §67 amendment). "
-             "On CPU NEST the default cut uses stale CA1 -> EC LV handles and leaves most "
-             "of that path intact. Opt-in; the default is unchanged.")
-    parser.add_argument(
         "--no-mpfc-assoc", action="store_true",
         help="Disable the EC LV->mPFC associative (Hebbian) build-up that forms "
              "the cortical engram. By default --mpfc enables it; without it the "
@@ -6773,7 +6724,7 @@ def run_consolidation(args, run):
             _arm = -1
             if epoch >= args.lesion_at:
                 if epoch == args.lesion_at:
-                    lesion_hippocampus(run.net, run.ec_module, run.eclv_module, fresh=True)
+                    lesion_hippocampus(run.net, run.ec_module, run.eclv_module)
                 _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
                 _arm = _cyc // args.n_cue_fracs % len(args.arms)
                 run.lii_lv_hook.set_arm(*args.arms[_arm])
@@ -6930,8 +6881,7 @@ def run_cortical_recall(args, run):
         else:
             # 2. lesion: hippocampal output to cortex is severed
             lesion_hippocampus(run.net, run.ec_module, run.eclv_module, stc=run.stc_hook,
-                               mpfc_module=run.mpfc_module if args.lesion_eclv_mpfc else None,
-                               fresh=args.lesion_fresh)
+                               mpfc_module=run.mpfc_module if args.lesion_eclv_mpfc else None)
             # 3. tonic priming. After the lesion mPFC has NO input at all -- EC
             # LV is silent, so the only remaining excitation is the recurrent
             # collaterals, which cannot start from nothing. The CA3 completion
