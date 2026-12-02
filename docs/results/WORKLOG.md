@@ -2688,3 +2688,15 @@ recorder overflow, so no `--dg-scale 1` deviation). Runs `h17b_s*`, `tw17b_s*` o
 - Deviation: `decode_identity.py --n-perm 500` (smallest p 0.002), not 2000, to fit the night. No verdict depends on it.
 - Conclusion for RESULTS §34 (the upstream H17 PASS): the PASS is real as a measurement, but the no-plasticity twin reproduces it;
   it is not evidence of consolidation.
+
+### §73b result (2026-12-03): FAIL, delay-aware Schaffer STDP does not move the code to EC LV or mPFC
+
+| Seed | CA1 z ctrl / STDP | EC LV z ctrl / STDP (p STDP) | mPFC z ctrl / STDP (p STDP) | CA1 Hz ctrl / STDP |
+|---|---|---|---|---|
+| 202 | +0.30 / +0.45 | −0.04 / −0.07 (0.56) | +0.00 / +0.03 (0.14) | 7.9 / 7.7 |
+| 303 | +0.60 / +0.48 | +0.02 / −0.00 (0.019) | +0.05 / −0.03 (0.28) | 8.0 / 7.7 |
+| 404 | +0.50 / +0.57 | −0.05 / −0.01 (0.020) | +0.05 / +0.03 (0.034) | 8.0 / 8.1 |
+
+Delays 0.5–7.0 ms (log), so the rule had a spread to select on. EC LV higher with STDP on 1/3, mPFC on 1/3; STDP p < 0.01
+on 0/3 for both. Valid (CA1 rate within 0.5–2 ×). With the fixed hook, intact CA1 inhibition and the upstream jitter, the RESULTS
+§9 negative result now stands on valid code.
