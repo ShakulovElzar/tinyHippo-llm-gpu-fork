@@ -2540,3 +2540,16 @@ S0 digest after `--lesion-fresh` and after `--sleep-ec-lii-rate`: `8631eb29…` 
 - `analysis/decode_identity.py` and `analysis/score_chain.py` read the SWR windows from the file (`wins_for`); with 500 ms blocks only the forward window is
   used. Before, `score_chain` Hz with 500 ms blocks counted 100–220 ms of the next block. Results on 1000 ms files unchanged.
 - `dg_pattern_separation_stats` for the HDF5 attrs uses the spikes gathered from all MPI ranks (before: rank 0 only, divided by the full N).
+
+## §71. Code audit (2026-12-02): cached synapse handles, STC rule, readouts
+
+Full report: [AUDIT_2026-12-02.md](AUDIT_2026-12-02.md). Tool: `analysis/check_hooks.py` (checks every cached synapse handle
+against NEST after a run). Fixed, S0 digest `8631eb29…` unchanged:
+- Lesion: always a fresh lookup (the build-time CA1 → EC LV handles were stale in the §67 config: 0.13% of targets matched).
+- Schaffer STDP: clip only the CA3 → CA1 subset (before: every CA1 inhibitory weight became +0.001); hook built after all
+  wiring (before: 1% of targets matched). `--schaffer-stdp` with `--dg-neurogenesis` is a parser error.
+- DG neurogenesis: cohort synapses looked up again before each write (before: 0.7–1.2% of targets matched for older cohorts);
+  after each new cohort every learning hook re-looks-up its synapses (`refresh_hook_conns`; before: mPFC hooks 0% matched).
+Not fixed, decision needed (changes S0): E-LTP never decays; the structural step is clipped away on the next call.
+Affected claims: RESULTS §9 (Schaffer STDP, negative), neurogenesis Phase 8 / 10 (negative), §3 "replay ⊥ consolidation"
+(the L-LTP count is 0 by definition with capture blocked; weights still change), the structural timescale.
