@@ -6296,11 +6296,12 @@ def setup_run(args, parser, run):
     if args.lii_lv_cov_eta > 0:
         args.arms = [(a.split(":")[0], float(a.split(":")[1])) for a in args.post_lesion_arms.split(",") if a]
         args.n_cue_fracs = max(1, len([f for f in args.cue_fracs.split(",") if f]))
-        if not (args.stc and args.ec_lv and args.no_stc_hook and args.no_mpfc_assoc and args.arms
+        # WORKLOG 75: the CA1 -> EC LII STC hook may run (it stops at the cut); the CA1 -> EC LV teacher stays fixed.
+        if not (args.stc and args.ec_lv and not args.stc_ec_lv and args.no_mpfc_assoc and args.arms
                 and all(a in "MNS" for a, _ in args.arms) and args.cov_win_pre and args.cov_win_post
                 and args.lesion_at >= args.lii_lv_learn_until > 0 and args.cue_from == args.lesion_at
                 and not args.cortical_recall):
-            parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-stc-hook --no-mpfc-assoc, "
+            parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-mpfc-assoc, no --stc-ec-lv, "
                          "--cov-win-pre/--cov-win-post, --post-lesion-arms, --lii-lv-learn-until <= "
                          "--lesion-at == --cue-from, and no --cortical-recall")
     if args.sleep_until and not (args.pattern_source == "ec-lii" and args.lii_lv_cov_eta > 0
@@ -6886,7 +6887,8 @@ def run_consolidation(args, run):
                     w_max=args.dg_assoc_w_max, w_min=args.dg_assoc_w_min,
                 )
 
-        if run.stc_hook is not None:
+        if run.stc_hook is not None and not (run.lii_lv_hook is not None and epoch >= args.lesion_at):
+            # WORKLOG 75: no STC update after the cut (it would write the learned weights back onto CA1 -> EC LII)
             current_t = epoch_t0 + run.SIM_MS
             run_stc_hook(
                 run.stc_hook, run.ec_module,
