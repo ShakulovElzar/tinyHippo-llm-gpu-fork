@@ -2792,3 +2792,14 @@ Primary: D = (M − N)_C − (M − N)_B per seed; exact sign-flip test over 8 s
 - No effect shown: otherwise; "no effect, bounded" if the 95% bootstrap CI of mean D lies inside ±0.15.
 Descriptive: M − N per arm against the §68 runs (STC off, same seeds), L per arm, capture counts.
 Prediction: no effect shown (60%); capture helps (35%).
+
+### §75 pilot (2026-12-03, seed 202): passes every stop rule, the test starts
+
+| arm | runs to end | cut readback | captured synapses | L at the cut | sleep / wake EC LII spikes per cell per event | active EC LII cells sleep / wake |
+|---|---|---|---|---|---|---|
+| C (capture) | yes, 48 min | 0 (100,000 zeroed) | 6,025 of 50,000 | 0.059 | 0.033 / 0.099 (0.33×) | 24 / 77 |
+| B (blocked) | yes, 49 min | 0 | 0 | 0.001 | 0.026 / 0.094 (0.28×) | 20 / 73 |
+
+- L(C) 0.059 ≥ 0.02; no runaway. M / N / S not scored. Mean CA1 → EC LII weight at the end of sleep (block 23):
+  0.313 in C, 0.300 in B, so capture raises it by about 4% (the §74b gain was 30%).
+- Note: sleep drive to EC LII stays weak in both arms (as §68 without gain), so a large effect is not expected.
