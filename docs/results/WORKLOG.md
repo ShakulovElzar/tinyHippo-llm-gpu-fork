@@ -2768,3 +2768,27 @@ and 909, one at a time. Nothing else changes.
 (smallest possible p = 1/16 = 0.0625, so it cannot reach 0.01; descriptive). The §74c verdict stands as written whatever
 these seeds show; if either new seed fails (M − N < 0.10), the 12% status becomes "mixed, 2 of 4".
 Prediction: both replicate (75%).
+
+## §75. Does capture on CA1 → EC LII change the memory after the cut? (pre-registered 2026-12-03, before any run; user decision)
+
+**Why.** §72 showed that the weight rule for "replay ⊥ consolidation" cannot fail. Every memory test that passed (§67, §74b,
+§74c) ran with `--no-stc-hook`, so STC was off and the memory formed without capture. This test turns STC on in the sleep
+design, where EC LII fires only through CA1 → EC LII, and asks if capture changes what the cortex learns.
+**Code (opt-in).** `--lii-lv-cov-eta` no longer requires `--no-stc-hook` (it forbids `--stc-ec-lv`, so the CA1 → EC LV
+teacher stays fixed). The STC hook stops at the cut (no write onto the cut synapses). Inert when `--lii-lv-cov-eta` is 0,
+so S0 is unchanged by construction. `analysis/check_hooks.py` on this config (seed 202, 4 blocks): STC handles match
+50,000 / 50,000, weight mirror = NEST.
+**Config** = §68 (`hpc/flags/p67.flags` without `--no-stc-hook`, `--sleep-until 24 --lii-lv-learn-until 24
+--post-lesion-arms M:4,N:4,S:4`, no gain) plus `--stc-eltp-tau 2000` in both arms. Arm C: capture on (`--prp-threshold 3`,
+the default). Arm B: capture blocked (`--prp-threshold 999`). 1%, Mac, 2 runs at a time.
+**Pilot** (seed 202, not a test seed, C and B): mechanics only, M / N / S not scored. Stop without a test if any of:
+a run fails; the cut readback is not 0; arm C has no capture; arm B has any capture; sleep EC LII spikes per cell per
+event > 1.5 × wake in either arm; L(C) < 0.02, where L = mean |w − w_init| / w_init over CA1 → EC LII at the cut
+(STC then moves the weights too little to matter; §72 had 0.10–0.13).
+**Test** (seeds 606 … 1313, as §74b): readout `analysis/score_reinstate.py` as §68 / §74b, validity as §68.
+Primary: D = (M − N)_C − (M − N)_B per seed; exact sign-flip test over 8 seeds.
+- Capture helps memory: mean D ≥ 0.10 and p < 0.01.
+- Capture hurts memory: mean D ≤ −0.10 and p < 0.01.
+- No effect shown: otherwise; "no effect, bounded" if the 95% bootstrap CI of mean D lies inside ±0.15.
+Descriptive: M − N per arm against the §68 runs (STC off, same seeds), L per arm, capture counts.
+Prediction: no effect shown (60%); capture helps (35%).
