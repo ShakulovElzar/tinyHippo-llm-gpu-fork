@@ -2702,3 +2702,30 @@ on 0/3 for both. Valid (CA1 rate within 0.5–2 ×). With the fixed hook, intact
 §9 negative result now stands on valid code.
 
 **§74b test started (2026-12-03, user decision):** G = 1.3, §68 flags, seeds 606 … 1313, scorer and rules as §68 / §74.
+
+### §74b test result at 1% (2026-12-03): PASS, all §68 rules
+
+EC LV match to the wake template after the cut, f 0.5 + 0.25 pooled, chance 0.33. G = 1.3 in sleep blocks 0–23.
+
+| seed | teacher LOO | sleep teacher | EC LII reinstated in sleep | M | N | S true | S shifted | mPFC M / N / S |
+|---|---|---|---|---|---|---|---|---|
+| 606 | 0.83 | 1.00 | 0.96 | 0.67 | 0.67 | 0.44 | 0.44 | 0.72 / 0.17 / 0.28 |
+| 707 | 0.83 | 1.00 | 1.00 | 0.89 | 0.22 | 0.11 | 0.56 | 0.56 / 0.44 / 0.06 |
+| 808 | 0.89 | 0.92 | 0.83 | 0.61 | 0.44 | 0.17 | 0.78 | 0.78 / 0.61 / 0.22 |
+| 909 | 0.92 | 1.00 | 0.96 | 0.89 | 0.39 | 0.17 | 0.78 | 0.61 / 0.28 / 0.06 |
+| 1010 | 0.78 | 1.00 | 1.00 | 0.56 | 0.50 | 0.22 | 0.56 | 0.44 / 0.28 / 0.33 |
+| 1111 | 0.86 | 1.00 | 1.00 | 0.67 | 0.44 | 0.39 | 0.44 | 0.67 / 0.83 / 0.33 |
+| 1212 | 0.89 | 1.00 | 1.00 | 0.72 | 0.56 | 0.39 | 0.33 | 0.67 / 0.39 / 0.39 |
+| 1313 | 0.81 | 1.00 | 1.00 | 0.44 | 0.22 | 0.11 | 0.67 | 0.50 / 0.50 / 0.17 |
+| **mean** | | | | **0.68** | 0.43 | 0.25 | 0.57 | 0.62 / 0.44 / 0.23 |
+
+- **M − N +0.250 [+0.118, +0.403], 7/8, sign-flip p 0.0078: PASS** (≥ 0.20, p < 0.01). §68 without gain: +0.167, p 0.023.
+- M − S +0.431 [+0.306, +0.576], 8/8, p 0.0039 (pass). S shifted − N shifted +0.285, 8/8, p 0.0039 (pass). M f 0: 21/72,
+  p 0.81 (pass: no recall without a cue).
+- Validity: teacher LOO 0.78–0.92 (≥ 0.6, 8/8); EC LII cue decode 1.00 (8/8); EC LV 2.7–4.1 Hz (8/8); sleep teacher
+  0.92–1.00 and median sleep CA3 ρ +1.00 (8/8). Restore matched all 50,000 synapses on every seed.
+- **Limits.** (1) G = 1.3 was picked by a second pilot after §74 failed (disclosed in §74b before the runs); the
+  test seeds were not used in either pilot. (2) p 0.0078 is close to the 0.01 line; one seed (606) shows no effect.
+  (3) 1% only; the rule for a claim is 12% on ≥ 2 seeds. mPFC is descriptive: M − N +0.18, 6/8.
+- Reading: with CA1 → EC LII × 1.3 in sleep, learning only from hippocampal sleep events gives a cortical (EC LV) memory
+  that the wake cue recalls after the cut, about 60% of the wake-taught §67 effect at 1% (+0.25 against +0.42).
