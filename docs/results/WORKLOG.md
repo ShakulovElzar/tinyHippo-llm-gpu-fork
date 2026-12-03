@@ -2729,3 +2729,14 @@ EC LV match to the wake template after the cut, f 0.5 + 0.25 pooled, chance 0.33
   (3) 1% only; the rule for a claim is 12% on ≥ 2 seeds. mPFC is descriptive: M − N +0.18, 6/8.
 - Reading: with CA1 → EC LII × 1.3 in sleep, learning only from hippocampal sleep events gives a cortical (EC LV) memory
   that the wake cue recalls after the cut, about 60% of the wake-taught §67 effect at 1% (+0.25 against +0.42).
+
+## §74c. §74b at 12% on NEST GPU (pre-registered 2026-12-03, before any run)
+
+**Runs:** the §74b test config (§68 flags, `--sleep-ca1-ec-gain 1.3`) at `--scale 12 --dg-scale 1` (1% DG, as §67 at 12%,
+amendment 2), NEST GPU, seeds 606 and 707, one at a time. G stays 1.3: no new pilot at 12%.
+**Readout:** `analysis/score_reinstate.py` as §68 / §74b on the groups copied with `out/em/p67_fetch.py`; sleep numbers
+(active cells, reinstated, spikes per cell per event) with `out/em/p70_overlap.py`, descriptive.
+**Rules (2 seeds, so descriptive; no sign-flip test is possible).** Replicates if on both seeds M − N ≥ 0.20 and
+M − S ≥ 0.20, with the §68 validity rules (teacher LOO ≥ 0.6, EC LII decode ≥ 0.9, EC LV 0.5–20 Hz, sleep teacher ≥ 0.6).
+Invalid if sleep EC LII spikes per cell per event > 1.5 × wake (runaway on GPU). Fails if M − N < 0.10 on either seed.
+Prediction: replicates (55%); at 12% the wake-taught §67 effect was larger than at 1%.
