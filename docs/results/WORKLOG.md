@@ -2803,3 +2803,19 @@ Prediction: no effect shown (60%); capture helps (35%).
 - L(C) 0.059 ≥ 0.02; no runaway. M / N / S not scored. Mean CA1 → EC LII weight at the end of sleep (block 23):
   0.313 in C, 0.300 in B, so capture raises it by about 4% (the §74b gain was 30%).
 - Note: sleep drive to EC LII stays weak in both arms (as §68 without gain), so a large effect is not expected.
+
+### §74c extension result (2026-12-03, seeds 808 and 909): both replicate; 4 of 4 seeds at 12%
+
+| seed | teacher LOO | sleep teacher | M | N | S true | S shifted | mPFC M / N / S | sleep / wake EC LII spikes per cell per event |
+|---|---|---|---|---|---|---|---|---|
+| 808 | 1.00 | 1.00 | 1.00 | 0.28 | 0.00 | 1.00 | 0.94 / 0.28 / 0.00 | 0.108 / 0.100 (1.1×) |
+| 909 | 0.94 | 1.00 | 1.00 | 0.33 | 0.00 | 1.00 | 0.94 / 0.28 / 0.00 | 0.109 / 0.099 (1.1×) |
+
+- M − N +0.72 and +0.67; M − S +1.00 on both. Valid: EC LII decode 1.00, EC LV 2.7–3.0 Hz, no runaway, 0 recorder
+  overflows, 117/117 blocks, gain restore matched all 600,250 synapses. **Both replicate.**
+- 4 seeds (606, 707, 808, 909): M − N mean +0.58 [+0.47, +0.69], positive 4/4, sign-flip p 0.0625 (the smallest possible
+  with 4 seeds); M − S +0.99, 4/4. 12% status: replicates on 4 of 4 seeds.
+- Descriptive, as 606 / 707: sleep EC LII cells 1237–1274 against 877–895 in wake, low overlap with the wake cells
+  (same-pattern r 0.41–0.46, top-50 0.02–0.12).
+- Interruption: the box dropped off the network at 18:02 during the 808 run; the run itself finished on the box. 909 ran
+  after it came back (21:13–21:49).
