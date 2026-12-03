@@ -2759,3 +2759,12 @@ Prediction: replicates (55%); at 12% the wake-taught §67 effect was larger than
 - Effect size: M − N +0.47 at 12% against +0.25 at 1%; the wake-taught §67 gave +0.63 at 12%.
 - Status of step D: learning from hippocampal sleep events alone passes at 1% (8 seeds, p 0.0078) and replicates at 12%
   (2 seeds), with CA1 → EC LII × 1.3 in sleep. Limits as §67: teacher from `m1` group wiring, 1% DG at 12%.
+
+### §74c extension (registered 2026-12-03, after the 606 / 707 result, before these runs; user decision)
+
+**Runs:** the same §74c config and script (`out/em/p74_g12_run.sh SEED`, `TINYHIPPO_GPU_GEN_POOL=1000000`), seeds 808
+and 909, one at a time. Nothing else changes.
+**Rules:** the §74c rules on each new seed. With 4 seeds, also an exact sign-flip test of M − N over the 4 seeds
+(smallest possible p = 1/16 = 0.0625, so it cannot reach 0.01; descriptive). The §74c verdict stands as written whatever
+these seeds show; if either new seed fails (M − N < 0.10), the 12% status becomes "mixed, 2 of 4".
+Prediction: both replicate (75%).
