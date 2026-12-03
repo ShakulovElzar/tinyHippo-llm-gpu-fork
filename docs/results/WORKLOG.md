@@ -2740,3 +2740,22 @@ amendment 2), NEST GPU, seeds 606 and 707, one at a time. G stays 1.3: no new pi
 M − S ≥ 0.20, with the §68 validity rules (teacher LOO ≥ 0.6, EC LII decode ≥ 0.9, EC LV 0.5–20 Hz, sleep teacher ≥ 0.6).
 Invalid if sleep EC LII spikes per cell per event > 1.5 × wake (runaway on GPU). Fails if M − N < 0.10 on either seed.
 Prediction: replicates (55%); at 12% the wake-taught §67 effect was larger than at 1%.
+
+### §74c result at 12% (NEST GPU, 1% DG; 2026-12-03): replicates on both seeds
+
+| seed | teacher LOO | sleep teacher | M | N | S true | S shifted | mPFC M / N / S | sleep / wake EC LII spikes per cell per event |
+|---|---|---|---|---|---|---|---|---|
+| 606 | 1.00 | 1.00 | 1.00 | 0.56 | 0.00 | 1.00 | 1.00 / 0.44 / 0.00 | 0.114 / 0.103 (1.1×) |
+| 707 | 1.00 | 1.00 | 0.94 | 0.44 | 0.00 | 1.00 | 0.83 / 0.44 / 0.06 | 0.106 / 0.096 (1.1×) |
+
+- M − N +0.44 and +0.50 (rule ≥ 0.20 on both); M − S +1.00 and +0.94. Valid: EC LII decode 1.00, EC LV 2.8–3.0 Hz, no
+  runaway. **Replicates.** Each run: 117/117 blocks, 0 recorder overflows, 600,250 CA1 → EC LII synapses × 1.3 and back
+  (restore matched all), cut of 1,200,340 synapses, 38 min, peak GPU 7.3 GB.
+- Descriptive: in sleep 1217–1277 EC LII cells are active against 855–907 in wake, but the overlap with the wake cells is
+  low (same-pattern r 0.41–0.49, top-50 overlap 0.00–0.14). The cortex still learns the right mapping.
+- Not measured: CA3 sleep ρ (the CA3 group was not copied over the slow link; not in the §74c rules).
+- Setting not in the pre-registration: `TINYHIPPO_GPU_GEN_POOL=1000000` (needed for CA3-mode drive on GPU, §69). Same for
+  both seeds; the comparison is within each run (M / N / S arms).
+- Effect size: M − N +0.47 at 12% against +0.25 at 1%; the wake-taught §67 gave +0.63 at 12%.
+- Status of step D: learning from hippocampal sleep events alone passes at 1% (8 seeds, p 0.0078) and replicates at 12%
+  (2 seeds), with CA1 → EC LII × 1.3 in sleep. Limits as §67: teacher from `m1` group wiring, 1% DG at 12%.
