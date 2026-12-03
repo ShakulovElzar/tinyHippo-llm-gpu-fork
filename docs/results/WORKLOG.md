@@ -2700,3 +2700,5 @@ recorder overflow, so no `--dg-scale 1` deviation). Runs `h17b_s*`, `tw17b_s*` o
 Delays 0.5–7.0 ms (log), so the rule had a spread to select on. EC LV higher with STDP on 1/3, mPFC on 1/3; STDP p < 0.01
 on 0/3 for both. Valid (CA1 rate within 0.5–2 ×). With the fixed hook, intact CA1 inhibition and Max's jitter, the RESULTS
 §9 negative result now stands on valid code.
+
+**§74b test started (2026-12-03, user decision):** G = 1.3, §68 flags, seeds 606 … 1313, scorer and rules as §68 / §74.
