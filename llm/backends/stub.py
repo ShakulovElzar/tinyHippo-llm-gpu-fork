@@ -55,6 +55,9 @@ class KeywordBackend:
         hits.sort(key=lambda h: (-h.score, h.memory_id))
         return hits[:k]
 
+    def forget(self, memory_id: str) -> None:
+        self._tokens.pop(memory_id, None)
+
     def forget_all(self) -> None:
         self._tokens.clear()
 
@@ -108,6 +111,9 @@ class TfidfBackend:
                 hits.append(Hit(mid, min(1.0, s)))
         hits.sort(key=lambda h: (-h.score, h.memory_id))
         return hits[:k]
+
+    def forget(self, memory_id: str) -> None:
+        self._tf.pop(memory_id, None)
 
     def forget_all(self) -> None:
         self._tf.clear()

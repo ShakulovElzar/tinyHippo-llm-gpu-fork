@@ -42,6 +42,13 @@ class SlotBank:
         """The memory a decoded slot points to (None for an empty slot)."""
         return self._memory_in[slot]
 
+    def release(self, memory_id: str) -> int | None:
+        """Free memory_id's slot for a later memory; returns the slot (None if unknown)."""
+        slot = self._slot_of.pop(memory_id, None)
+        if slot is not None:
+            self._memory_in[slot] = None
+        return slot
+
     def free(self) -> int:
         return self._memory_in.count(None)
 

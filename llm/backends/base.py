@@ -46,5 +46,8 @@ class MemoryBackend(Protocol):
     def recall(self, cue: str, k: int) -> list[Hit]:
         """Return up to k hits for a partial cue, best first."""
 
+    def forget(self, memory_id: str) -> None:
+        """Drop one memory; it is no longer recalled (the model unlearns it at the next sleep)."""
+
     def forget_all(self) -> None:
         """Drop every stored memory (a fresh network on the model)."""

@@ -1,4 +1,4 @@
-"""Claude agent with episodic memory tools (remember / recall / sleep).
+"""Claude agent with episodic memory tools (remember / recall / sleep / forget).
 
 The agent decides what to store and when to look things up; the memory
 service holds the text and the backend holds the index. Interactive use:
@@ -34,7 +34,10 @@ that they would expect you to know later; skip small talk.
 When a question may depend on something said earlier, call `recall` before answering. \
 Build the cue from the user's own key words (names, objects, verbs), in the user's \
 language; if nothing comes back, try once more with other words from the question. Recall results come with a confidence score; if nothing relevant \
-comes back, say that you do not remember rather than guessing."""
+comes back, say that you do not remember rather than guessing.
+
+When the user asks you to forget something, `recall` it first, then call `forget` with \
+the id of the matching memory."""
 
 
 def build_tools(service: MemoryService) -> list:
@@ -71,7 +74,16 @@ def build_tools(service: MemoryService) -> list:
         service.sleep(max(1, int(n_blocks)))
         return f"slept {n_blocks} block(s); total {service.sleep_blocks}"
 
-    return [remember, recall, sleep]
+    @beta_tool
+    def forget(memory_id: str) -> str:
+        """Delete one stored memory. Use only when the user asks to forget something; find its id with recall first.
+
+        Args:
+            memory_id: The id in square brackets from a recall result, e.g. "3f2a9c1b7d40".
+        """
+        return f"forgot {memory_id}" if service.forget(memory_id) else f"no memory with id {memory_id}"
+
+    return [remember, recall, sleep, forget]
 
 
 class MemoryAgent:
