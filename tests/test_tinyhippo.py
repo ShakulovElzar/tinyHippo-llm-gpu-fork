@@ -81,7 +81,7 @@ def test_service_with_model_backend(tmp_path):
 
 
 def test_cortex_backend_command_matches_p74b(tmp_path):
-    """v2: 8 sleep rounds with 3 slots give the §74b schedule (sleep 0-23, template 24-35, cut at 36, 27 cue blocks)."""
+    """v2: 8 sleep rounds with 3 slots give the §74b schedule (sleep 0-23, template 24-35, cut at 36, 18 cue blocks: 50% and 25% only)."""
     from llm.backends.tinyhippo import TinyHippoCortexBackend
     cmd = TinyHippoCortexBackend(workdir=tmp_path).command(24, tmp_path / "m.json", tmp_path / "o.h5")
 
@@ -89,7 +89,8 @@ def test_cortex_backend_command_matches_p74b(tmp_path):
         return cmd[len(cmd) - 1 - cmd[::-1].index(flag) + 1]
 
     assert [last(f) for f in ("--sleep-until", "--lii-lv-learn-until", "--lesion-at", "--cue-from", "--n-swr")] == \
-        ["24", "24", "36", "36", "63"]
+        ["24", "24", "36", "36", "54"]
+    assert last("--cue-fracs") == "0.5,0.25"
     assert last("--sleep-ca1-ec-gain") == "1.3" and last("--post-lesion-arms") == "M:4"
     assert last("--n-patterns") == "3" and last("--ec-memories") == str(tmp_path / "m.json")
 

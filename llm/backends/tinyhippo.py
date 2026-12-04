@@ -194,7 +194,8 @@ class TinyHippoCortexBackend(TinyHippoBackend):
 
     ``sleep(n)``: n rounds of sleep (one block per slot): the hippocampus replays every memory and the EC LII -> EC LV
     synapses learn from it (CA1 -> EC LII x 1.3 in sleep). Then 4 rounds awake with the hippocampus intact (template),
-    the cut of CA1 -> cortex, and 9 rounds of partial cues (50% / 25% / 0% of EC LII). Tested config: 3 slots, 8 rounds.
+    the cut of CA1 -> cortex, and 6 rounds of partial cues (50% / 25% of EC LII, 3 rounds each). Tested config: 3 slots, 8
+    rounds. The 0% cue rounds of §74b are left out: ``cortex_table`` never reads them (14% less run time).
     ``recall(cue)``: the text picks slot q as in v1; the model answers with row q of ``cortex_table``.
     """
     name = "tinyhippo-cortex"
@@ -207,7 +208,7 @@ class TinyHippoCortexBackend(TinyHippoBackend):
         n = self.n_slots
         sleep_end = n_blocks                       # rounds x slots, from TinyHippoBackend.sleep
         cut = sleep_end + 4 * n
-        return [*super().command(cut + 9 * n, mem_path, h5_path),
+        return [*super().command(cut + 6 * n, mem_path, h5_path), "--cue-fracs", "0.5,0.25",
                 "--sleep-until", str(sleep_end), "--lii-lv-learn-until", str(sleep_end),
                 "--sleep-ca1-ec-gain", "1.3", "--post-lesion-arms", "M:4",
                 "--lesion-at", str(cut), "--cue-from", str(cut), "--cortex-seed", str(self.seed)]
