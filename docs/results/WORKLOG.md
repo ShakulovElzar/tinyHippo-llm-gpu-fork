@@ -2819,3 +2819,30 @@ Prediction: no effect shown (60%); capture helps (35%).
   (same-pattern r 0.41–0.46, top-50 0.02–0.12).
 - Interruption: the box dropped off the network at 18:02 during the 808 run; the run itself finished on the box. 909 ran
   after it came back (21:13–21:49).
+
+### §75 result (2026-12-04, 1%, 8 seeds): no effect of capture on memory shown; not bounded either
+
+| seed | M − N, C (capture) | M − N, B (blocked) | D = C − B | M − N, §68 (STC off) | L C / B | captured (C) |
+|---|---|---|---|---|---|---|
+| 606 | +0.39 | −0.06 | +0.44 | +0.06 | 0.069 / 0.001 | 7,026 |
+| 707 | +0.11 | +0.28 | −0.17 | +0.17 | 0.054 / 0.001 | 5,578 |
+| 808 | +0.06 | +0.06 | 0.00 | +0.22 | 0.046 / 0.001 | 4,817 |
+| 909 | +0.50 | +0.33 | +0.17 | +0.39 | 0.057 / 0.001 | 5,839 |
+| 1010 | +0.28 | +0.06 | +0.22 | +0.33 | 0.056 / 0.001 | 5,749 |
+| 1111 | +0.39 | +0.17 | +0.22 | 0.00 | 0.074 / 0.001 | 7,600 |
+| 1212 | −0.06 | +0.11 | −0.17 | −0.06 | 0.051 / 0.001 | 5,141 |
+| 1313 | +0.33 | +0.22 | +0.11 | +0.22 | 0.067 / 0.001 | 6,861 |
+
+- **Primary:** mean D +0.104 [−0.028, +0.236], positive 5/8, sign-flip p 0.117. The mean passes 0.10, but p ≥ 0.01, so
+  **"capture helps memory" is not shown**. The CI is not inside ±0.15, so "no effect" is not bounded either: the test
+  cannot tell a small benefit (about +0.1) from none with 8 seeds.
+- Valid on 8/8 in both arms: teacher LOO 0.78–0.97, sleep teacher 0.92–1.00, EC LII decode 1.00, EC LV 2.7–4.1 Hz. Cut
+  readback 0 in every run (100,000 synapses). No runaway: sleep EC LII spikes per cell per event 0.2–0.45 × wake.
+- Descriptive: M − N in C +0.25 (7/8, p 0.012), in B +0.15 (7/8, p 0.016), in §68 (STC off, same seeds) +0.17 (6/8,
+  p 0.023); §68 reproduces its earlier result. Capture makes sleep EC LII a little more active (20–36 active cells
+  against 15–28 in B; spikes per cell per event +10–45%) and raises L from 0.001 to 0.046–0.074; this goes the same way as
+  the ×1.3 gain of §74b but is smaller.
+- Meaning: in this model the memory after the cut does not need capture (§67, §74b pass with STC off), and turning
+  capture on gives at most a small benefit that 8 seeds cannot confirm. RESULTS §3 ("consolidation needs capture")
+  still has no readout that supports it.
+- Scorer `analysis/score_p75.py`; runs `out/em/p75_{C,B}_s*.h5`.
