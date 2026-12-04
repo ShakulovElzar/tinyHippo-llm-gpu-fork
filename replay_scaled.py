@@ -4228,9 +4228,20 @@ class LIILVHook:
         self.prev_y = y
         self.n_calls += 1
 
-    def set_arm(self, arm, w):
+    RESET_FRAC = 0.05   # WORKLOG 76: share of synapses set back to 1 in arms A and R
+
+    def set_arm(self, arm, w, seed=42):
         import simbackend as sim
-        rel = {"M": self.M.w, "S": self.S.w, "N": np.ones(len(self.pre))}[arm]
+        if arm in "AR":
+            # WORKLOG 76: A = M with the most-changed synapses (largest |w_M - 1|) set back to 1; R = a random set of the same size
+            if not hasattr(self, "reset_A"):
+                k = int(round(self.RESET_FRAC * len(self.M.w)))
+                self.reset_A = np.sort(np.argsort(-np.abs(self.M.w - 1.0), kind="stable")[:k])
+                self.reset_R = np.sort(np.random.default_rng(seed + 76).choice(len(self.M.w), k, replace=False))
+            rel = self.M.w.copy()
+            rel[self.reset_A if arm == "A" else self.reset_R] = 1.0
+        else:
+            rel = {"M": self.M.w, "S": self.S.w, "N": np.ones(len(self.pre))}[arm]
         sim.SetStatus(self.conns, "weight", (w * rel).tolist())
 
 
@@ -5102,6 +5113,9 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
                            ("w_S", _h.S.w.astype(np.float32)),
                            ("arm_of_epoch", np.asarray(_h.arm_of_epoch, np.int32))):
                 _g.create_dataset(_k, data=_v)
+            if hasattr(_h, "reset_A"):   # WORKLOG 76
+                _g.create_dataset("reset_A", data=_h.reset_A)
+                _g.create_dataset("reset_R", data=_h.reset_R)
             for _k, _v in net["lii_lv_attrs"].items():
                 _g.attrs[_k] = _v
         _ew = net.get("epoch_weights")
@@ -6017,7 +6031,8 @@ Dentate gyrus (Phase 6.2):
     parser.add_argument(
         "--post-lesion-arms", default="", metavar="A:W,...",
         help="WORKLOG 67: arms after the lesion, in turn (each gets one pass over --cue-fracs): "
-             "M = learned, N = no learning, S = wrong teacher; W = weight in mV at relative weight 1.")
+             "M = learned, N = no learning, S = wrong teacher, A / R = M with the 5%% most-changed / random 5%% synapses "
+             "set back to 1 (WORKLOG 76); W = weight in mV at relative weight 1.")
     parser.add_argument(
         "--no-ec-dg-loop", action="store_true",
         help="Keep the EC LII->DG perforant path as a Poisson stand-in even when "
@@ -6298,7 +6313,7 @@ def setup_run(args, parser, run):
         args.n_cue_fracs = max(1, len([f for f in args.cue_fracs.split(",") if f]))
         # WORKLOG 75: the CA1 -> EC LII STC hook may run (it stops at the cut); the CA1 -> EC LV teacher stays fixed.
         if not (args.stc and args.ec_lv and not args.stc_ec_lv and args.no_mpfc_assoc and args.arms
-                and all(a in "MNS" for a, _ in args.arms) and args.cov_win_pre and args.cov_win_post
+                and all(a in "MNSAR" for a, _ in args.arms) and args.cov_win_pre and args.cov_win_post
                 and args.lesion_at >= args.lii_lv_learn_until > 0 and args.cue_from == args.lesion_at
                 and not args.cortical_recall):
             parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-mpfc-assoc, no --stc-ec-lv, "
@@ -6834,7 +6849,7 @@ def run_consolidation(args, run):
                     lesion_hippocampus(run.net, run.ec_module, run.eclv_module)
                 _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
                 _arm = _cyc // args.n_cue_fracs % len(args.arms)
-                run.lii_lv_hook.set_arm(*args.arms[_arm])
+                run.lii_lv_hook.set_arm(*args.arms[_arm], seed=args.seed if args.seed is not None else 42)
             run.lii_lv_hook.arm_of_epoch.append(_arm)
         if run.dg_module is not None:
             # new per-cell residual rates every epoch (a fixed draw defeats
