@@ -3017,3 +3017,14 @@ whose centre is nearest (`ec_lii_home_groups`), a band 1/N = 0.05 wide, and that
 The wake cue keeps σ 0.15, so at N = 20 it drives about ±3 neighbour bands as strongly as the own band. One extra run after
 the queue: N = 20 with `--place-field-sigma 0.03` (TAG `_s03`), same seed. Compare with N = 20 at σ 0.15.
 Prediction: mean diagonal higher at σ 0.03 by ≥ 0.10 (55%); risk: fewer active EC LII cells give EC LV too little drive.
+
+### §78 speed (2026-12-05 01:30): where the v2 sleep time goes
+
+`sleep(8)` at 12% GPU = 21·N blocks × about 17.5 s (6 facts: 126 blocks, 2,234 s simulate + about 60 s build + export).
+The time per block is the same in sleep, template and test (17.3 / 17.8 / 18.1 s), so no hook dominates. cProfile of a
+short 1% GPU run (GPU shared with the capacity run, timings high): 88% in `nestgpu.Simulate`, about 500 calls per 500 ms
+block, because theta (sinusoidal drive, absent in NEST GPU) is written as 1 ms rate pieces. A bare NEST GPU bench gives
+0.2–1.5 ms overhead per call, so the pieces alone do not explain 17 s; a clean profile needs a free GPU.
+**Change now (readout only, no model change):** `TinyHippoCortexBackend` runs `--cue-fracs 0.5,0.25` and 6 test rounds
+instead of 9; `cortex_table` never read the 0% rounds. Blocks 21·N → 18·N (−14%). Not on the box yet (capacity queue uses
+the old schedule).
