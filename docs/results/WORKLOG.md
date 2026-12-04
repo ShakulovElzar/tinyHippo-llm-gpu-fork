@@ -2846,3 +2846,11 @@ Prediction: no effect shown (60%); capture helps (35%).
   capture on gives at most a small benefit that 8 seeds cannot confirm. RESULTS §3 ("consolidation needs capture")
   still has no readout that supports it.
 - Scorer `analysis/score_p75.py`; runs `out/em/p75_{C,B}_s*.h5`.
+
+### Decision after §75 (2026-12-04, user): STC is not pursued further
+
+- The memory after the cut does not need STC: §67, §74b and §74c (4/4 seeds at 12%) pass with the hook off. §75 shows
+  at most a small benefit of capture (D +0.10, p 0.12). Confirming +0.10 would need about 36 seeds and would not change
+  the main result, so no more STC runs.
+- The STC code stays (opt-in, inert by default). Whether claim 1 / RESULTS §3 should name in-cortex learning
+  (EC LII → EC LV) as the consolidation mechanism, with STC as an untested detail, is Max's decision.
