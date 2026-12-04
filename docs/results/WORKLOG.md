@@ -2969,3 +2969,13 @@ End to end on the Mac (`out/em/v2_e2e.py`, 3 facts of `mem3.json`, seed 202, `sl
 "Capital of France?" → nothing (no text match). Mean diagonal 0.72 (chance 0.33), in line with arm M of §74b.
 Limits: one seed (202, the pilot seed); 6 blocks per row; the model never sees the question text (the text picks the slot,
 the model reports how cleanly the cortex holds that slot); on a tie (m1) the lower slot is listed first.
+
+### §76 and §74e amendment (2026-12-04 13:05, before any §76 or §74e run is scored; user decision: free the Mac)
+
+- **§76 moves to NEST GPU at 1%**, all 8 seeds (606 … 1313), same flags plus `TINYHIPPO_GPU_GEN_POOL=1000000` (CA3-mode
+  sleep on GPU, §69). The Mac runs `p76_s606` (finished) and `p76_s707`, `p76_s808` (stopped) are not scored, so the test
+  does not mix backends. Runs `p76g_s*` on the box, 2 at a time; scored on the box with `analysis/score_p76.py`.
+- **§74e moves to NEST GPU at 12%** (1% DG, as §74c), seeds 606, 707, 808, 909, G 1.2 and 1.4, one run at a time.
+  Comparison: §74c (G 1.3, same seeds, same backend). With 4 seeds no p < 0.01 is possible, so the rules become the §74c
+  rules per seed: a G "works" if M − N ≥ 0.20 and M − S ≥ 0.20 on ≥ 3/4 seeds and M − N ≥ 0.10 on all 4; invalid if sleep
+  EC LII spikes per cell per event > 1.5 × wake on ≥ 2/4 seeds. Band / narrow / point as registered.
