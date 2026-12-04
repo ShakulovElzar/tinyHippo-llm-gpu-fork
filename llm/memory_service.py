@@ -1,10 +1,11 @@
 """Episodic-memory service: SQLite content store plus a pluggable index backend.
 
-The agent talks to this class through three operations:
+The agent talks to this class through four operations:
 
     remember(text)   -> memory id      (text to SQLite, index to the backend)
     sleep(n_blocks)                    (offline consolidation in the backend)
     recall(cue, k)   -> ranked records (backend ranks ids, SQLite returns text)
+    forget(id)       -> found?         (delete from SQLite and the backend)
 
 Every call is timed and logged to the ``calls`` table, so latency is measured
 the same way for every backend (stub, CPU NEST, NEST GPU).
@@ -92,6 +93,17 @@ class MemoryService:
         self.db.execute("UPDATE state SET value = value + ? WHERE key='sleep_blocks'", (n_blocks,))
         self._log("sleep", t0)
         self.db.commit()
+
+    def forget(self, memory_id: str) -> bool:
+        """Drop one memory from the store and the backend; False if the id is unknown."""
+        t0 = time.perf_counter()
+        if self.db.execute("SELECT 1 FROM memories WHERE id=?", (memory_id,)).fetchone() is None:
+            return False
+        self.backend.forget(memory_id)
+        self.db.execute("DELETE FROM memories WHERE id=?", (memory_id,))
+        self._log("forget", t0)
+        self.db.commit()
+        return True
 
     def recall(self, cue: str, k: int = 3) -> list[Recalled]:
         t0 = time.perf_counter()

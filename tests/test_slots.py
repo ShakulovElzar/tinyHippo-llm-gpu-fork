@@ -28,3 +28,11 @@ def test_clear_and_bad_size():
     assert bank.free() == 2 and bank.slot_of("a") is None
     with pytest.raises(ValueError):
         SlotBank(0)
+
+
+def test_release_frees_the_slot():
+    from llm.backends.slots import SlotBank
+    bank = SlotBank(2)
+    bank.assign("a"); bank.assign("b")
+    assert bank.release("a") == 0 and bank.release("a") is None and bank.memory_in(0) is None
+    assert bank.assign("c") == 0

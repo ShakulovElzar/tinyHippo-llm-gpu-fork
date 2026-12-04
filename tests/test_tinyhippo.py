@@ -92,3 +92,23 @@ def test_cortex_backend_command_matches_p74b(tmp_path):
         ["24", "24", "36", "36", "63"]
     assert last("--sleep-ca1-ec-gain") == "1.3" and last("--post-lesion-arms") == "M:4"
     assert last("--n-patterns") == "3" and last("--ec-memories") == str(tmp_path / "m.json")
+
+
+def test_forget_and_slot_reuse(tmp_path):
+    """forget: gone from recall at once; its slot takes a new memory, which needs a sleep before it is recalled."""
+    def run(cmd, **kw):
+        fake_h5(cmd[cmd.index("--out-hdf5") + 1])
+
+    s = MemoryService(TinyHippoBackend(n_slots=3, workdir=tmp_path, run=run))
+    a = s.remember("Glenn L. Martin Company was founded by Glenn L. Martin.")
+    b = s.remember("Ian Marter died in the city of London.")
+    s.sleep(4)
+    assert [r.memory_id for r in s.recall("Glenn Martin company", k=1)] == [a]
+    assert s.forget(a) and not s.forget(a) and s.count() == 1
+    assert s.recall("Glenn Martin company", k=3) == []
+    c = s.remember("Katniss Everdeen was created by Suzanne Collins.")
+    assert s.backend.bank.slot_of(c) == 0                     # the freed slot
+    assert s.recall("Katniss Everdeen", k=3) == []             # not slept on yet
+    assert [r.memory_id for r in s.recall("Ian Marter", k=1)] == [b]
+    s.sleep(4)
+    assert [r.memory_id for r in s.recall("Katniss Everdeen", k=1)] == [c]

@@ -19,6 +19,8 @@ def test_backend_protocol_and_ranking(cls):
     hits = b.recall("When is Alice's dentist appointment?", k=2)
     assert hits and hits[0].memory_id == "a"
     assert all(0 < h.score <= 1 for h in hits)
+    b.forget("a")
+    assert all(h.memory_id != "a" for h in b.recall("When is Alice's dentist appointment?", k=2))
     b.forget_all()
     assert b.recall("Alice dentist", k=2) == []
 
@@ -83,7 +85,7 @@ def test_bench_cli(tmp_path):
 
 def test_agent_tools_drive_service():
     s = MemoryService(TfidfBackend())
-    remember, recall, sleep = build_tools(s)
+    remember, recall, sleep, forget = build_tools(s)
     assert remember.name == "remember" and "fact" in remember.input_schema["properties"]
     out = remember.call({"fact": "Elif has a cat named Pixel."})
     assert out.startswith("stored as ")
@@ -91,3 +93,7 @@ def test_agent_tools_drive_service():
     assert "no matching" in recall.call({"cue": "zzz"})
     sleep.call({"n_blocks": 2})
     assert s.sleep_blocks == 2
+    mid = out.removeprefix("stored as ")
+    assert forget.call({"memory_id": mid}) == f"forgot {mid}"
+    assert "no matching" in recall.call({"cue": "What is the name of Elif's cat?"})
+    assert forget.call({"memory_id": mid}).startswith("no memory")

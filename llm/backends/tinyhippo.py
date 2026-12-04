@@ -93,11 +93,24 @@ class TinyHippoBackend:
         self.rounds = 0
         self.table: np.ndarray | None = None
         self.last_h5: Path | None = None
+        self.pending: set[int] = set()   # slots changed since the last sleep: the model has no trace of them yet
 
     def remember(self, memory_id: str, text: str) -> None:
-        self.bank.assign(memory_id)          # raises CapacityError when full
+        new = self.bank.slot_of(memory_id) is None
+        slot = self.bank.assign(memory_id)   # raises CapacityError when full
+        if new:
+            self.pending.add(slot)
         self.memories[memory_id] = text
         self.text.remember(memory_id, text)
+
+    def forget(self, memory_id: str) -> None:
+        """Drop the memory now. Every sleep re-runs the night with the current memories, so the next sleep leaves it out."""
+        slot = self.bank.release(memory_id)
+        if slot is None:
+            return
+        self.pending.add(slot)
+        self.memories.pop(memory_id, None)
+        self.text.forget(memory_id)
 
     def command(self, n_blocks: int, mem_path: Path, h5_path: Path) -> list[str]:
         flags = (REPO / self.flags_file).read_text().split()
@@ -124,6 +137,7 @@ class TinyHippoBackend:
         with open(self.workdir / f"model_{tag}.log", "w") as log:
             self._run(cmd, cwd=REPO, check=True, stdout=log, stderr=subprocess.STDOUT)
         self.last_h5 = h5_path
+        self.pending.clear()
         self.table = decode_table(str(h5_path), self.stage) if self.rounds >= 2 and self.stage else None
 
     def recall(self, cue: str, k: int) -> list[Hit]:
@@ -133,9 +147,11 @@ class TinyHippoBackend:
         if not matched:
             return []
         q = self.bank.slot_of(matched[0].memory_id)
+        if q in self.pending:            # not slept on since it was stored
+            return []
         row = self.table[q]
         hits = [Hit(mid, float(row[p])) for p in np.argsort(-row)
-                if row[p] > 0 and (mid := self.bank.memory_in(int(p))) is not None]
+                if row[p] > 0 and p not in self.pending and (mid := self.bank.memory_in(int(p))) is not None]
         return hits[:k]
 
     def forget_all(self) -> None:
@@ -145,6 +161,7 @@ class TinyHippoBackend:
         self.rounds = 0
         self.table = None
         self.last_h5 = None
+        self.pending.clear()
 
 
 def cortex_table(h5_path: str) -> np.ndarray:
