@@ -3001,3 +3001,19 @@ With §74c (1.3, M − N +0.58): **band**. Both predictions (1.4 passes 55%, 1.2
 every fact is ranked first for its own cue (m5 Macbeth: 0.50 against m0 0.33). Errors go mostly to neighbours on the
 input ring (m0 ↔ m5, m4 → m5, m1 ↔ m2 ↔ m3), as the overlap of the place-field bands predicts. "Capital of France?" → nothing.
 One seed, 6 blocks per row: a demonstration, not a test.
+
+### §78 capacity: 10, 15, 20 facts at 12% on NEST GPU (pre-registered 2026-12-05 00:45, before any run)
+
+**Why.** The user asks how many memories the v2 cortex path holds. **What limits it (checked in code):** each pattern p gets
+the cell groups p, p + N, … of `n_seq_groups` = 35 at 12% (`build_scale_config`), so N ≤ 35; at N = 20 patterns 0–14 get
+2 groups and 15–19 get 1. EC LII place fields keep σ 0.15 on a ring of length 1, so neighbour centres are 0.10 apart at
+N = 10 and 0.05 at N = 20: the input overlap grows with N. The model sees only the slot index; facts 11–20 are synthetic
+text (`out/nous/mem15.json`, `mem20.json`). Runs: `out/em/v2_e2e.py 202 out/nous/memN.json --backend nestgpu --scale 12
+--dg-scale 1`, one at a time (peak GPU about 7.5 GB), order 10, 20, 15; blocks = 21·N.
+**Readout (descriptive, one seed):** mean diagonal against chance 1/N, and how many facts are ranked first for their own cue.
+Prediction: N = 10 mean ≥ 0.40 and ≥ 8/10 ranked first (60%); N = 20 mean < 0.30 with most errors on ring neighbours (65%).
+**Addition (00:55, before any capacity run is read): narrow input fields at N = 20.** EC LII cells belong to the pattern
+whose centre is nearest (`ec_lii_home_groups`), a band 1/N = 0.05 wide, and that is the set the CA1 teacher drives in sleep.
+The wake cue keeps σ 0.15, so at N = 20 it drives about ±3 neighbour bands as strongly as the own band. One extra run after
+the queue: N = 20 with `--place-field-sigma 0.03` (TAG `_s03`), same seed. Compare with N = 20 at σ 0.15.
+Prediction: mean diagonal higher at σ 0.03 by ≥ 0.10 (55%); risk: fewer active EC LII cells give EC LV too little drive.
