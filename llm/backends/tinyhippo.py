@@ -124,7 +124,7 @@ class TinyHippoBackend:
         with open(self.workdir / f"model_{tag}.log", "w") as log:
             self._run(cmd, cwd=REPO, check=True, stdout=log, stderr=subprocess.STDOUT)
         self.last_h5 = h5_path
-        self.table = decode_table(str(h5_path), self.stage) if self.rounds >= 2 else None
+        self.table = decode_table(str(h5_path), self.stage) if self.rounds >= 2 and self.stage else None
 
     def recall(self, cue: str, k: int) -> list[Hit]:
         if self.table is None:
@@ -145,3 +145,61 @@ class TinyHippoBackend:
         self.rounds = 0
         self.table = None
         self.last_h5 = None
+
+
+def cortex_table(h5_path: str) -> np.ndarray:
+    """v2 (WORKLOG §74b): P[q, p] = fraction of the post-cut cue blocks of pattern q (arm M, cue fraction > 0) whose
+    EC LV response matches the template of pattern p. Template = EC LV 30-50 ms in the blocks between the end of sleep
+    and the cut (hippocampus intact); test = EC LV 0-120 ms, minus the mean over the blocks with the same cue fraction.
+    Same readout as analysis/score_reinstate.py."""
+    import h5py
+    sys.path.insert(0, str(REPO / "analysis"))
+    import score_reinstate as R
+
+    with h5py.File(h5_path, "r") as f:
+        a = f["lii_lv"].attrs
+        L, U = int(a["lesion_at"]), int(a["learn_until"])
+        m_arm = [w.split(":")[0] for w in a["arms"].split(",")].index("M")
+        y, P = np.asarray(f.attrs["epoch_pattern"]), int(f.attrs["n_patterns"])
+        arm, frac = f["lii_lv/arm_of_epoch"][:], f["cue/frac"][:]
+        A, B = R.counts(f, "ec_lv", (30, 50)), R.counts(f, "ec_lv", (0, 120))
+    tm = np.arange(U, L)
+    T = np.stack([A[tm][y[tm] == p].mean(0) for p in range(P)])
+    table = np.zeros((P, P))
+    for fr in sorted(set(frac[L:]) - {0.0}):
+        te = np.flatnonzero((np.arange(len(y)) >= L) & (arm == m_arm) & (frac == fr))
+        np.add.at(table, (y[te], R.match(B[te], T).argmax(1)), 1)
+    return table / np.maximum(table.sum(1, keepdims=True), 1)
+
+
+class TinyHippoCortexBackend(TinyHippoBackend):
+    """v2: the answer comes from the cortex alone, after the hippocampus is cut (WORKLOG §74b config).
+
+    ``sleep(n)``: n rounds of sleep (one block per slot): the hippocampus replays every memory and the EC LII -> EC LV
+    synapses learn from it (CA1 -> EC LII x 1.3 in sleep). Then 4 rounds awake with the hippocampus intact (template),
+    the cut of CA1 -> cortex, and 9 rounds of partial cues (50% / 25% / 0% of EC LII). Tested config: 3 slots, 8 rounds.
+    ``recall(cue)``: the text picks slot q as in v1; the model answers with row q of ``cortex_table``.
+    """
+    name = "tinyhippo-cortex"
+
+    def __init__(self, n_slots: int = 3, workdir: str | os.PathLike = "out/llm_cortex",
+                 flags_file: str = "hpc/flags/p67.flags", seed: int = 202, **kw) -> None:
+        super().__init__(n_slots=n_slots, workdir=workdir, flags_file=flags_file, seed=seed, **kw)
+
+    def command(self, n_blocks: int, mem_path: Path, h5_path: Path) -> list[str]:
+        n = self.n_slots
+        sleep_end = n_blocks                       # rounds x slots, from TinyHippoBackend.sleep
+        cut = sleep_end + 4 * n
+        return [*super().command(cut + 9 * n, mem_path, h5_path),
+                "--sleep-until", str(sleep_end), "--lii-lv-learn-until", str(sleep_end),
+                "--sleep-ca1-ec-gain", "1.3", "--post-lesion-arms", "M:4",
+                "--lesion-at", str(cut), "--cue-from", str(cut), "--cortex-seed", str(self.seed)]
+
+    def sleep(self, n_blocks: int) -> None:
+        stage, self.stage = self.stage, None
+        try:
+            super().sleep(n_blocks)
+        finally:
+            self.stage = stage
+        if self.last_h5 is not None:
+            self.table = cortex_table(str(self.last_h5))

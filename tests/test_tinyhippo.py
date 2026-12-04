@@ -78,3 +78,17 @@ def test_service_with_model_backend(tmp_path):
     s.sleep(4)
     got = {r.memory_id: r.score for r in s.recall("Where did Ian Marter die?", k=3)}
     assert got and set(got) <= {a, b}  # the model cannot tell the two memories apart
+
+
+def test_cortex_backend_command_matches_p74b(tmp_path):
+    """v2: 8 sleep rounds with 3 slots give the §74b schedule (sleep 0-23, template 24-35, cut at 36, 27 cue blocks)."""
+    from llm.backends.tinyhippo import TinyHippoCortexBackend
+    cmd = TinyHippoCortexBackend(workdir=tmp_path).command(24, tmp_path / "m.json", tmp_path / "o.h5")
+
+    def last(flag):   # argparse keeps the last value of a repeated flag
+        return cmd[len(cmd) - 1 - cmd[::-1].index(flag) + 1]
+
+    assert [last(f) for f in ("--sleep-until", "--lii-lv-learn-until", "--lesion-at", "--cue-from", "--n-swr")] == \
+        ["24", "24", "36", "36", "63"]
+    assert last("--sleep-ca1-ec-gain") == "1.3" and last("--post-lesion-arms") == "M:4"
+    assert last("--n-patterns") == "3" and last("--ec-memories") == str(tmp_path / "m.json")

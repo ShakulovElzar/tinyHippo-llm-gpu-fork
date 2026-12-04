@@ -2854,3 +2854,118 @@ Prediction: no effect shown (60%); capture helps (35%).
   the main result, so no more STC runs.
 - The STC code stays (opt-in, inert by default). Whether claim 1 / RESULTS §3 should name in-cortex learning
   (EC LII → EC LV) as the consolidation mechanism, with STC as an untested detail, is Max's decision.
+
+## §76. Is the learned trace necessary? Reset the most-changed EC LII → EC LV synapses (pre-registered 2026-12-04, before any run)
+
+**Why.** Engram criteria (Josselyn & Tonegawa 2020): sparse, persistent and specific are shown for the cortical memory
+(§67, §74b, §74c); "necessary" was never tested (RESULTS §13). In this model the learned trace is the EC LII → EC LV
+weight change. EC LV has no recurrent synapses and mPFC gets input only from EC LV (group wiring in `p67.flags`), so a
+test that silences EC LV cells would measure the wiring, not the memory. This test removes the trace itself.
+**Look at weights only (before this registration, no ablation run).** In the eight §74b files, the 5% of synapses with the
+largest |w_M − 1| hold 76–92% of the summed squared change; 7–19% of synapses have |w_M − 1| > 0.1. So the trace is sparse,
+and 5% is the cut-off.
+**Code (opt-in, S0 unchanged by construction).** Two new arms for `--post-lesion-arms`: **A** = M with the 5% of synapses
+with the largest |w_M − 1| set back to 1 (the no-learning value); **R** = M with a random 5% set back to 1 (RNG seed + 76).
+Same count in A and R. The index sets go to the HDF5 (`lii_lv/reset_A`, `lii_lv/reset_R`).
+**Config** = the §74b test: `hpc/flags/p67.flags --sleep-until 24 --lii-lv-learn-until 24 --sleep-ca1-ec-gain 1.3`,
+arms `M:4,N:4,A:4,R:4`, `--n-swr 144` (36 + 4 arms × 27 cue blocks), seeds 606 … 1313, `--cortex-seed` = seed, 1%, Mac,
+2 runs at a time. S is left out (shown in §67 / §74b). No pilot: arms A and R only change weights after the cut.
+**Readout** `analysis/score_reinstate.py` (unchanged) through `analysis/score_p76.py`: accuracy on f 0.5 + 0.25 pooled.
+**Primary:** R − A per seed, exact one-sided sign-flip test over 8 seeds.
+- Trace necessary: mean R − A ≥ 0.20 and p < 0.01.
+- Trace not necessary at 5%: mean R − A < 0.10.
+- Partial: otherwise.
+**Valid only if** M − N ≥ 0.20 with p < 0.01 (the §74b result repeats on these runs), plus the §68 validity rules (teacher
+LOO ≥ 0.6, EC LII decode ≥ 0.9, EC LV 0.5–20 Hz, each on ≥ 6/8 seeds).
+**Descriptive:** M − R (expected ≈ 0), A − N (does any memory stay in the other 95%), mPFC per arm, f 0 per arm.
+Prediction: trace necessary (70%); A close to N (A − N < 0.10, 55%).
+
+## §77. Why does a true 12% DG run away on NEST GPU in EC LII mode? (diagnosis, exploratory, 2026-12-04)
+
+**Why.** Every "12%" result in this fork uses a 1% DG (`--dg-scale 1`, §67 amendment 2): a 143,990-cell DG gave 5.8 M
+"maximum number of recorded spike times" messages in 2 blocks on NEST GPU. CA3 mode at 12% with `--dg-scale 12` did not
+(§69). The cause was not checked. This is a diagnosis: no claim about memory, no pass rule.
+**Steps** (`hpc/flags/p67.flags`, 2 blocks, seed 202, no change to the model):
+1. GPU, `--scale 1 --dg-scale 12`: is the DG size alone enough?
+2. GPU, `--scale 12 --dg-scale 12`: repeat the failure and record rates per population and per 50 ms.
+3. CPU (Mac, after §76), the step that fails on GPU at the smallest size: backend or model?
+**Read-outs:** overflow message count; rate per population (GC, DG basket, mossy cells, CA3 SUP, CA1, EC LII) per 50 ms;
+the share of GC spikes from the top 1% of cells (a few stuck cells against a population-wide burst).
+
+### §77 result (2026-12-04, GPU box, seed 202, 1 block of 500 ms unless stated)
+
+| run | DG GC cells | overflow messages | GC Hz | CA1 PYR Hz | EC LV Hz |
+|---|---|---|---|---|---|
+| `--scale 1 --dg-scale 12` (2 blocks) | 144,000 | 0 | 0.24 | | |
+| `--scale 12 --dg-scale 3` | 36,015 | 0 | 0.14 | 4.8 | 3.9 |
+| `--scale 12 --dg-scale 6` | 71,995 | 0 | 0.14 | 4.8 | 0.7 |
+| `--scale 12 --dg-scale 9` | 108,010 | 0 | 0.12 | 4.8 | 3.7 |
+| `--scale 12 --dg-scale 10` | 120,015 | 0 | 0.12 | 4.9 | 4.2 |
+| `--scale 12 --dg-scale 11` | 131,985 | 0 | 0.13 | 4.8 | 3.8 |
+| `--scale 12 --dg-scale 12` | 143,990 | 5.8 M (2 blocks) | 676 | 1,220 | 4,529 |
+| same, `TINYHIPPO_GPU_GEN_POOL=1000000` | 143,990 | 3.0 M | 675 | 1,219 | 4,528 |
+
+- **A cliff, not a slope.** Rates are flat from DG 3 to DG 11, then every population fires at hundreds to thousands of Hz
+  at DG 12. A model gain problem would grow with the DG size; this jumps between two sizes.
+- **DG is not first.** Spikes per 1 ms (DG 12): EC LII and EC LV rise at 10–11 ms (EC LV 98 → 1,379 Hz by 14 ms) while
+  CA1 PYR is at 0–4 Hz and DG GC at 0.3–0.5 Hz. DG GC follows at 15 ms, CA3 at 15–16 ms, CA1 at 19 ms. Nothing upstream
+  of EC drives the first burst, so the DG size does not act through the DG → CA3 → CA1 → EC loop.
+- The overflowing GPU nodes are EC LII (4,616), EC LV (4,898), mPFC, mPFC FS and the two PV groups; none in DG (`[nestgpu]
+  neuron ids` lines map GPU indexes to populations; printed by the backend from now on).
+- The generator pool (different node layout) does not change it. DG size alone (`--scale 1 --dg-scale 12`) does not cause it.
+- **Reading (not proven):** a size limit in NEST GPU or in this backend, crossed between DG 11 and DG 12 at 12%, that
+  corrupts the input of the cortical populations. It is not a DG dynamics problem. The CPU check (step 3) is not possible at
+  12% on the Mac (about 26 GB, §49 B); it needs MN5 or a weight read-back on the GPU.
+- **Practical:** `--dg-scale 11` (92% of the true 12% DG) runs normally on the GPU. It can replace `--dg-scale 1` in the 12%
+  runs now, while the cause stays open.
+
+## §74d. §74c with a 92% DG (`--dg-scale 11`) at 12% on NEST GPU (pre-registered 2026-12-04, before any run; user decision)
+
+**Why.** Every 12% result so far used a 1% DG. §77 shows `--dg-scale 11` runs normally on the GPU (DG 12 hits a size limit).
+**Runs:** the §74c config and rules, only `--dg-scale 11` in place of `--dg-scale 1`; seeds 606 and 707, one at a time
+(`out/em/p74_g12d11_run.sh SEED`). §76 part 2 (silencing EC LV cells) is dropped (user decision): with no EC LV recurrence
+and grouped EC LV → mPFC wiring its outcome is set by the wiring.
+**Rules:** as §74c on each seed (M − N ≥ 0.20 and M − S ≥ 0.20, validity, runaway). Fails if M − N < 0.10 on either seed.
+Prediction: replicates on both (70%).
+
+### §74d result (2026-12-04, seed 606): stopped by a backend check, no score
+
+- The run stopped at block 24, when the sleep gain is undone: `connection map: host and GPU connections differ`
+  (`simbackend_nestgpu._map_rows`). Before the first `Simulate` the gain is written to the host registry only, so block 24
+  is the first time CA1 → EC LII is looked up on the GPU. The GPU returns the same number of synapses onto EC LII, but their
+  (source, target, delay) do not match what the host asked for.
+- At DG 1 (§74c) the same check passed on all 600,250 synapses on 4 seeds. At DG 11 it fails. So the network on the GPU
+  already differs from the requested one at DG 11, although its rates look normal (§77). This fits the §77 reading: a size
+  limit in NEST GPU or the backend; DG 12 is where it becomes visible as a runaway.
+- Consequence: `--dg-scale 11` is **not** a valid replacement (the §77 "practical" line is withdrawn). §74c (DG 1) is not
+  affected as far as checked: its CA1 → EC LII map matched exactly. Other projections in §74c were not compared.
+- Stopped here (user priority: the LLM connection). Open: find the size at which host and GPU first differ.
+
+## §74e. Is ×1.3 a point or a band? The §74b test at G 1.2 and 1.4 (pre-registered 2026-12-04, before any run; user decision)
+
+**Why.** G 1.3 was chosen by activity rules on seed 202 (§74b pilot), and the activity curve is steep (sleep / wake EC LII
+cells: G 1.0 about 0.3×, 1.2 0.6×, 1.3 1.1×, 1.5 2.3×). The memory result could depend on the exact value.
+**Runs:** the §74b test config and seeds (606 … 1313), only `--sleep-ca1-ec-gain 1.2` and `1.4`; arms `M:4,N:4,S:4`; 1%, Mac.
+Script `out/em/p74e_run.sh G SEED`. Readout `analysis/score_reinstate.py`, rules and validity as §68 / §74b, per G.
+**Rules per G:** passes if M − N ≥ 0.20 and M − S ≥ 0.20 with p < 0.01 (8 seeds). Invalid at that G if sleep EC LII spikes
+per cell per event > 1.5 × wake on ≥ 3/8 seeds (runaway; `out/em/p70_overlap.py`).
+- **Band:** both G pass (with §74b at 1.3). **Narrow:** only one of them passes. **Point:** neither passes.
+Prediction: 1.4 passes (55%), 1.2 passes (40%).
+
+## §78. LLM ↔ model, v2: recall from the cortex after the cut (2026-12-04)
+
+`llm/backends/tinyhippo.py` `TinyHippoCortexBackend` (`--backend tinyhippo-cortex`). `sleep(n)` runs the §74b schedule:
+n rounds of sleep (CA1 → EC LII × 1.3, EC LII → EC LV learns), 4 awake rounds (template), the cut, 9 rounds of partial cues
+(f 0.5 / 0.25 / 0), arm M only. `recall(cue)`: TF-IDF picks slot q (as v1); the answer is row q of the post-cut EC LV match
+table (f 0.5 + 0.25, 6 blocks per memory). Unit test `tests/test_tinyhippo.py` (schedule = §74b); 4/4 pass.
+End to end on the Mac (`out/em/v2_e2e.py`, 3 facts of `mem3.json`, seed 202, `sleep(8)` = 63 blocks, 1,542 s):
+
+| cued memory | answer m0 / m1 / m2 |
+|---|---|
+| m0 (Glenn L. Martin) | **0.83** / 0.17 / 0 |
+| m1 (Ian Marter) | 0.50 / **0.50** / 0 |
+| m2 (Katniss Everdeen) | 0 / 0.17 / **0.83** |
+
+"Capital of France?" → nothing (no text match). Mean diagonal 0.72 (chance 0.33), in line with arm M of §74b.
+Limits: one seed (202, the pilot seed); 6 blocks per row; the model never sees the question text (the text picks the slot,
+the model reports how cleanly the cortex holds that slot); on a tie (m1) the lower slot is listed first.

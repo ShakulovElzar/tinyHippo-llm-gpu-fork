@@ -1164,6 +1164,8 @@ def _build():
     for pop in neurons:
         ng.ActivateRecSpikeTimes(ng.NodeSeq(pop.i0, pop.n), REC_MAX_SPIKES)
         _check()
+        # WORKLOG 77: NEST GPU messages name the GPU index; this maps it to the backend ids in the HDF5
+        print(f"  [nestgpu] neuron ids {pop.first_id}..{pop.first_id + pop.n - 1} = GPU {pop.i0}..{pop.i0 + pop.n - 1}")
         pop.spike_parts = []
         pop.spikes = (np.zeros(0, np.int32), np.zeros(0))
     ng.Calibrate()
