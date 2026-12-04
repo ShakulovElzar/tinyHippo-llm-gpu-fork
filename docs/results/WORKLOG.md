@@ -2979,3 +2979,10 @@ the model reports how cleanly the cortex holds that slot); on a tie (m1) the low
   Comparison: §74c (G 1.3, same seeds, same backend). With 4 seeds no p < 0.01 is possible, so the rules become the §74c
   rules per seed: a G "works" if M − N ≥ 0.20 and M − S ≥ 0.20 on ≥ 3/4 seeds and M − N ≥ 0.10 on all 4; invalid if sleep
   EC LII spikes per cell per event > 1.5 × wake on ≥ 2/4 seeds. Band / narrow / point as registered.
+
+### §78 extension: 6 facts at 12% on NEST GPU (2026-12-04, seed 202, `out/em/v2_e2e.py 202 out/nous/mem6.json --backend nestgpu --scale 12 --dg-scale 1`)
+
+`sleep(8)` = 126 blocks, 2,461 s. Diagonal per fact 0.67 / 0.67 / 0.67 / 0.83 / 0.67 / 0.50, mean 0.67 (chance 0.17);
+every fact is ranked first for its own cue (m5 Macbeth: 0.50 against m0 0.33). Errors go mostly to neighbours on the
+input ring (m0 ↔ m5, m4 → m5, m1 ↔ m2 ↔ m3), as the overlap of the place-field bands predicts. "Capital of France?" → nothing.
+One seed, 6 blocks per row: a demonstration, not a test.
