@@ -2980,6 +2980,21 @@ the model reports how cleanly the cortex holds that slot); on a tie (m1) the low
   rules per seed: a G "works" if M − N ≥ 0.20 and M − S ≥ 0.20 on ≥ 3/4 seeds and M − N ≥ 0.10 on all 4; invalid if sleep
   EC LII spikes per cell per event > 1.5 × wake on ≥ 2/4 seeds. Band / narrow / point as registered.
 
+### §76 and §74e results (2026-12-04, NEST GPU; queue ended 20:45)
+
+**§76 (1%, 8 seeds, `out/em/p76g_score.txt`).** Primary R − A +0.104 [−0.049, +0.243], 6/8 positive, sign-flip p 0.129
+→ **partial** (between 0.10 and 0.20, p not < 0.01). Valid: M − N +0.236, 7/8, p 0.0078; teacher LOO ≥ 0.6 8/8,
+EC LII decode 8/8, EC LV Hz in range 8/8. Descriptive: M − R +0.056 (p 0.24), A − N +0.076 (p 0.20); mPFC R − A +0.167,
+7/8, p 0.016. Reading: resetting the top 5% of changed synapses lowers recall more than a random 5%, but the effect is
+not strong enough for "necessary"; A stays above N, so the trace is spread wider than the top 5%. Prediction (necessary,
+70%) wrong; A − N < 0.10 (55%) right.
+
+**§74e (12%, 1% DG, seeds 606/707/808/909, `out/em/p74e_score.txt`).** Per seed M − N / M − S:
+G 1.2: +0.66/+0.94, +0.61/+0.89, +0.67/+1.00, +0.67/+1.00. G 1.4: +0.44/+0.94, +0.72/+1.00, +0.83/+0.94, +0.61/+1.00.
+Both G meet M − N ≥ 0.20 and M − S ≥ 0.20 on 4/4 seeds. Runaway check: sleep / wake EC LII spikes per cell per event
+0.094–0.096 / 0.097–0.101 at 1.2 and 0.121–0.125 / 0.098–0.101 (about 1.25×) at 1.4: below 1.5× on 4/4, valid.
+With §74c (1.3, M − N +0.58): **band**. Both predictions (1.4 passes 55%, 1.2 passes 40%) right.
+
 ### §78 extension: 6 facts at 12% on NEST GPU (2026-12-04, seed 202, `out/em/v2_e2e.py 202 out/nous/mem6.json --backend nestgpu --scale 12 --dg-scale 1`)
 
 `sleep(8)` = 126 blocks, 2,461 s. Diagonal per fact 0.67 / 0.67 / 0.67 / 0.83 / 0.67 / 0.50, mean 0.67 (chance 0.17);
