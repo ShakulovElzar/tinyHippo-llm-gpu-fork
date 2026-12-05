@@ -1839,7 +1839,7 @@ against 4.36 Hz on CPU; after it, all 21 drive tests and all population rates ma
 
 ## §56. LLM ↔ model, v1: `llm/backends/tinyhippo.py` (2026-11-29)
 
-Design chosen by the user ("slots + text"): `remember` → slot (`SlotBank`) → the memory's EC LII band
+Chosen design ("slots + text"): `remember` → slot (`SlotBank`) → the memory's EC LII band
 (`--ec-memories`); `sleep(n)` → `replay_scaled.py` with `hpc/flags/m1.flags`, all memories, n rounds of one
 block per slot (each sleep reruns the whole night from the start); `recall(cue)` → TF-IDF picks the cued
 slot q, the model answers: row q of the LOO decoder table on mPFC (fraction of q's blocks decoded as p).
@@ -2416,7 +2416,7 @@ blocks 24–35 (in sleep blocks EC LII is not driven). Descriptive, per seed: sl
 **Pass, wrong-if, valid-if, stop:** the §67 rules unchanged (M − N ≥ 0.20 and M − S ≥ 0.20, each sign-flip p < 0.01; S rules; M f 0; teacher LOO on blocks
 0–35, EC LII decode ≥ 0.9, EC LV 0.5–20 Hz on ≥ 6/8). Added validity: sleep teacher LOO ≥ 0.6 and median sleep ρ ≥ 0.5, each on ≥ 6/8 seeds.
 If the sleep validity fails, the result is "no usable sleep events in this config", not a test of learning.
-**Not run unless the user decides:** the 12% GPU version.
+**Not run without a new decision:** the 12% GPU version.
 Prediction: pass (50%). Main risk: with `--ca3-drive-scale 0.1` the scaffold may drive CA1 less than EC LII does, so the sleep teacher is weak.
 
 ## §69. H17 and its no-plasticity twin on the GPU (pre-registered 2026-12-02, before the runs)
@@ -2473,7 +2473,7 @@ EC LV match to the hippocampal (wake) template after the cut, f 0.5 + 0.25 poole
   but the effect on the wake cue is about 40% of the §67 effect at 1% (+0.17 against +0.42). The sleep events themselves are clean (teacher 1.00, EC LII 0.92–1.00).
   Untested guess for the gap: in sleep EC LII fires through the grouped CA1 → EC LII path, in wake through place fields, so the EC LII cells that learn in sleep
   overlap only in part with the cells the wake cue drives. One test would be the overlap of the two EC LII vectors per pattern (offline, existing files).
-- Per the pre-registration, the 12% version does not run without the user's decision.
+- Per the pre-registration, the 12% version does not run without a separate decision.
 - Overlap check (exploratory, after the result, existing files): EC LII per-pattern mean vectors, sleep blocks 0–23 against wake blocks 24–35, 8 seeds. Same-pattern
   r 0.33–0.54 (other patterns −0.21 to −0.26); top-50-cell overlap 0.24–0.54; cells with > 0.5 spikes per event 13–28 in sleep against 59–74 in wake; EC LII mean
   0.2–0.3 Hz in sleep against 0.7–0.8 Hz in wake. So the sleep events reach the right EC LII cells, but only about a third as many and at a quarter of the rate,
@@ -2529,7 +2529,7 @@ S0 digest after `--lesion-fresh` and after `--sleep-ec-lii-rate`: `8631eb29…` 
 - Reading: a uniform drive up to 120 Hz × 1.5 mV raises sleep EC LII activity by about 60% (0.025 → 0.041 spikes per cell per event), still under half of
   wake. The pattern stays clean (reinstated 0.96–1.00, r ≥ 0.54 at 60 and 120 Hz). The gap is not only the EC LII threshold: CA1 → EC LII input in sleep
   carries less than the wake place-field drive (peak 800 Hz). Untested options: a stronger CA1 → EC LII gain in sleep (low acetylcholine, Hasselmo 1999),
-  or more sleep blocks. Both need a new pre-registration and the user's decision.
+  or more sleep blocks. Both need a new pre-registration and a decision.
 
 ### Code fixes after the Gemini review (2026-12-02; S0 digest `8631eb29…` unchanged)
 
@@ -2648,7 +2648,7 @@ Prediction: a level passes the pilot (60%); the test passes (40%).
 ## §74b. Step D, gain between 1 and 1.5 (pre-registered 2026-12-02, after the §74 pilot, before these runs)
 
 Same pilot as §74 (seed 202, 36 blocks, `out/em/p70_overlap.py`, the same four rules) at G = 1.2 and 1.3. This is a
-second pilot chosen after seeing §74, so it counts as a new step. **No test is run from it without the user's decision.**
+second pilot chosen after seeing §74, so it counts as a new step. **No test is run from it without a separate decision.**
 Prediction: G 1.2 passes the pilot (40%).
 
 ### §74b pilot result (2026-12-02): G 1.3 passes the pilot
@@ -2658,8 +2658,8 @@ Prediction: G 1.2 passes the pilot (40%).
 | 1.2 | 44 / 67 | 0.96 | **0.48**–0.68 | 0.054 / 0.088 (0.6×) |
 | 1.3 | 79 / 69 | 0.96 | 0.52–0.66 | 0.098 / 0.089 (1.1×) |
 
-G 1.2 fails r ≥ 0.5 (lowest pattern 0.48); G 1.3 passes all four rules. One seed. The 8-seed test waits for the
-user's decision, as pre-registered. The restore matched all 50,000 synapses on both runs (33,300 and 50,000 at a new
+G 1.2 fails r ≥ 0.5 (lowest pattern 0.48); G 1.3 passes all four rules. One seed. The 8-seed test waits for a
+separate decision, as pre-registered. The restore matched all 50,000 synapses on both runs (33,300 and 50,000 at a new
 lookup position).
 
 ## §73b. Schaffer STDP with delay spread (pre-registered 2026-12-02, after §73, before these runs)
@@ -2701,7 +2701,7 @@ Delays 0.5–7.0 ms (log), so the rule had a spread to select on. EC LV higher w
 on 0/3 for both. Valid (CA1 rate within 0.5–2 ×). With the fixed hook, intact CA1 inhibition and Max's jitter, the RESULTS
 §9 negative result now stands on valid code.
 
-**§74b test started (2026-12-03, user decision):** G = 1.3, §68 flags, seeds 606 … 1313, scorer and rules as §68 / §74.
+**§74b test started (2026-12-03):** G = 1.3, §68 flags, seeds 606 … 1313, scorer and rules as §68 / §74.
 
 ### §74b test result at 1% (2026-12-03): PASS, all §68 rules
 
@@ -2760,7 +2760,7 @@ Prediction: replicates (55%); at 12% the wake-taught §67 effect was larger than
 - Status of step D: learning from hippocampal sleep events alone passes at 1% (8 seeds, p 0.0078) and replicates at 12%
   (2 seeds), with CA1 → EC LII × 1.3 in sleep. Limits as §67: teacher from `m1` group wiring, 1% DG at 12%.
 
-### §74c extension (registered 2026-12-03, after the 606 / 707 result, before these runs; user decision)
+### §74c extension (registered 2026-12-03, after the 606 / 707 result, before these runs)
 
 **Runs:** the same §74c config and script (`out/em/p74_g12_run.sh SEED`, `TINYHIPPO_GPU_GEN_POOL=1000000`), seeds 808
 and 909, one at a time. Nothing else changes.
@@ -2769,7 +2769,7 @@ and 909, one at a time. Nothing else changes.
 these seeds show; if either new seed fails (M − N < 0.10), the 12% status becomes "mixed, 2 of 4".
 Prediction: both replicate (75%).
 
-## §75. Does capture on CA1 → EC LII change the memory after the cut? (pre-registered 2026-12-03, before any run; user decision)
+## §75. Does capture on CA1 → EC LII change the memory after the cut? (pre-registered 2026-12-03, before any run)
 
 **Why.** §72 showed that the weight rule for "replay ⊥ consolidation" cannot fail. Every memory test that passed (§67, §74b,
 §74c) ran with `--no-stc-hook`, so STC was off and the memory formed without capture. This test turns STC on in the sleep
@@ -2847,7 +2847,7 @@ Prediction: no effect shown (60%); capture helps (35%).
   still has no readout that supports it.
 - Scorer `analysis/score_p75.py`; runs `out/em/p75_{C,B}_s*.h5`.
 
-### Decision after §75 (2026-12-04, user): STC is not pursued further
+### Decision after §75 (2026-12-04): STC is not pursued further
 
 - The memory after the cut does not need STC: §67, §74b and §74c (4/4 seeds at 12%) pass with the hook off. §75 shows
   at most a small benefit of capture (D +0.10, p 0.12). Confirming +0.10 would need about 36 seeds and would not change
@@ -2919,11 +2919,11 @@ the share of GC spikes from the top 1% of cells (a few stuck cells against a pop
 - **Practical:** `--dg-scale 11` (92% of the true 12% DG) runs normally on the GPU. It can replace `--dg-scale 1` in the 12%
   runs now, while the cause stays open.
 
-## §74d. §74c with a 92% DG (`--dg-scale 11`) at 12% on NEST GPU (pre-registered 2026-12-04, before any run; user decision)
+## §74d. §74c with a 92% DG (`--dg-scale 11`) at 12% on NEST GPU (pre-registered 2026-12-04, before any run)
 
 **Why.** Every 12% result so far used a 1% DG. §77 shows `--dg-scale 11` runs normally on the GPU (DG 12 hits a size limit).
 **Runs:** the §74c config and rules, only `--dg-scale 11` in place of `--dg-scale 1`; seeds 606 and 707, one at a time
-(`out/em/p74_g12d11_run.sh SEED`). §76 part 2 (silencing EC LV cells) is dropped (user decision): with no EC LV recurrence
+(`out/em/p74_g12d11_run.sh SEED`). §76 part 2 (silencing EC LV cells) is dropped: with no EC LV recurrence
 and grouped EC LV → mPFC wiring its outcome is set by the wiring.
 **Rules:** as §74c on each seed (M − N ≥ 0.20 and M − S ≥ 0.20, validity, runaway). Fails if M − N < 0.10 on either seed.
 Prediction: replicates on both (70%).
@@ -2939,9 +2939,9 @@ Prediction: replicates on both (70%).
   limit in NEST GPU or the backend; DG 12 is where it becomes visible as a runaway.
 - Consequence: `--dg-scale 11` is **not** a valid replacement (the §77 "practical" line is withdrawn). §74c (DG 1) is not
   affected as far as checked: its CA1 → EC LII map matched exactly. Other projections in §74c were not compared.
-- Stopped here (user priority: the LLM connection). Open: find the size at which host and GPU first differ.
+- Stopped here (priority: the LLM connection). Open: find the size at which host and GPU first differ.
 
-## §74e. Is ×1.3 a point or a band? The §74b test at G 1.2 and 1.4 (pre-registered 2026-12-04, before any run; user decision)
+## §74e. Is ×1.3 a point or a band? The §74b test at G 1.2 and 1.4 (pre-registered 2026-12-04, before any run)
 
 **Why.** G 1.3 was chosen by activity rules on seed 202 (§74b pilot), and the activity curve is steep (sleep / wake EC LII
 cells: G 1.0 about 0.3×, 1.2 0.6×, 1.3 1.1×, 1.5 2.3×). The memory result could depend on the exact value.
@@ -2970,7 +2970,7 @@ End to end on the Mac (`out/em/v2_e2e.py`, 3 facts of `mem3.json`, seed 202, `sl
 Limits: one seed (202, the pilot seed); 6 blocks per row; the model never sees the question text (the text picks the slot,
 the model reports how cleanly the cortex holds that slot); on a tie (m1) the lower slot is listed first.
 
-### §76 and §74e amendment (2026-12-04 13:05, before any §76 or §74e run is scored; user decision: free the Mac)
+### §76 and §74e amendment (2026-12-04 13:05, before any §76 or §74e run is scored; to free the Mac)
 
 - **§76 moves to NEST GPU at 1%**, all 8 seeds (606 … 1313), same flags plus `TINYHIPPO_GPU_GEN_POOL=1000000` (CA3-mode
   sleep on GPU, §69). The Mac runs `p76_s606` (finished) and `p76_s707`, `p76_s808` (stopped) are not scored, so the test
@@ -3004,7 +3004,7 @@ One seed, 6 blocks per row: a demonstration, not a test.
 
 ### §78 capacity: 10, 15, 20 facts at 12% on NEST GPU (pre-registered 2026-12-05 00:45, before any run)
 
-**Why.** The user asks how many memories the v2 cortex path holds. **What limits it (checked in code):** each pattern p gets
+**Why.** We test how many memories the v2 cortex path holds. **What limits it (checked in code):** each pattern p gets
 the cell groups p, p + N, … of `n_seq_groups` = 35 at 12% (`build_scale_config`), so N ≤ 35; at N = 20 patterns 0–14 get
 2 groups and 15–19 get 1. EC LII place fields keep σ 0.15 on a ring of length 1, so neighbour centres are 0.10 apart at
 N = 10 and 0.05 at N = 20: the input overlap grows with N. The model sees only the slot index; facts 11–20 are synthetic
