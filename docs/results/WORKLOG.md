@@ -3028,3 +3028,25 @@ block, because theta (sinusoidal drive, absent in NEST GPU) is written as 1 ms r
 **Change now (readout only, no model change):** `TinyHippoCortexBackend` runs `--cue-fracs 0.5,0.25` and 6 test rounds
 instead of 9; `cortex_table` never read the 0% rounds. Blocks 21·N → 18·N (−14%). Not on the box yet (capacity queue uses
 the old schedule).
+
+### §78 capacity results (2026-12-05, NEST GPU 12%, seed 202, 6 test blocks per row)
+
+| N | mean diagonal | chance | own fact ranked first | run time |
+|---|---|---|---|---|
+| 10 | 0.63 | 0.10 | 6/10 (+1 tie) | 4,567 s |
+| 15 | 0.14 | 0.07 | low (most rows spread) | 7,297 s |
+| 20, σ 0.15 | 0.12 | 0.05 | low; column 0 attracts many rows | 10,611 s |
+| 20, σ 0.03 | 0.20 | 0.05 | low; column 0 still attracts | not logged |
+
+At N = 10 the errors go to ring neighbours (0 → 1, 2 → 1, 4 → 5, 7 ↔ 6). Between 10 and 15 the readout breaks down.
+Predictions: N = 10 mean ≥ 0.40 right, ≥ 8/10 first wrong; N = 20 < 0.30 right; σ 0.03 gain ≥ 0.10 wrong (+0.08,
+one seed, 6 blocks per row = steps of 0.17). Reading: with this config the cortex path holds about 10 facts; narrowing
+the input alone does not fix 20.
+
+### §78 speed, clean profile (2026-12-05, free GPU, 12%, 8 blocks)
+
+17 s per block, as in the runs. `nestgpu.Simulate` 102 s of 185 s simulate (about 500 calls of 25 ms per block);
+`_gpu_conns` 49 s (4 calls of 12 s: cut and arm switch, once per run); Python rate updates about 20 s.
+Bench (bare NEST GPU, 50 k neurons): 1.1 ms per 1 ms call, and 0.9 M idle generators add only 0.4 ms. So the 25 ms per
+1 ms is the model's own network load (about 1.13 M GPU nodes, saturated CA3 / CA1), not call overhead or the generator
+pool. A large speed-up needs a model change (an upstream decision) or fewer blocks (fewer sleep rounds: needs a test).
