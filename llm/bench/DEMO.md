@@ -1,18 +1,53 @@
 # Демо: память LLM на модели гиппокампа
 
 ## Что делает
-1. Запоминаем 3 факта. Каждый получает номер (индекс). Текст лежит в таблице.
+1. Запоминаем N фактов. Каждый получает номер (индекс). Текст лежит в таблице.
 2. Сон: гиппокамп проигрывает факты, кора (EC LV) учится от него.
 3. Отключаем гиппокамп от коры.
-4. Задаём вопрос. Кора отвечает активностью, декодер превращает её в индекс, по индексу берём текст.
+4. Спрашиваем факт. Кора отвечает активностью, декодер превращает её в индекс, по индексу берём текст.
 
-## Запуск
+Число в таблицах = доля проб, в которых кора ответила этим фактом. Seed 202, WORKLOG §78.
+
+## Сколько фактов держит
+| Фактов | Масштаб | Верно | Случайно | Свой факт на 1-м месте |
+|---|---|---|---|---|
+| 20 | 12%, GPU | 0.12 | 0.05 | почти нет |
+| 15 | 12%, GPU | 0.14 | 0.07 | почти нет |
+| 10 | 12%, GPU | 0.63 | 0.10 | 6 из 10 (+1 ничья) |
+| 6 | 12%, GPU | 0.67 | 0.17 | 6 из 6 |
+| 3 | 1%, CPU | 0.72 | 0.33 | 2 из 3 (+1 ничья) |
+
+Держит около 10. Ошибки уходят в соседние факты на входе (слоты стоят рядом на кольце), не в случайные.
+
+## 10 фактов (два лучших ответа коры)
+| Спрашиваем факт | Ответ коры | |
+|---|---|---|
+| m0 Glenn L. Martin Company was founded by Glenn L. Martin. | m1 0.50, m9 0.33 | ✗ |
+| m1 Ian Marter died in the city of London. | m1 1.00 | ✓ |
+| m2 Katniss Everdeen was created by Suzanne Collins. | m1 0.67, m3 0.17 | ✗ |
+| m3 Princess Alice, Duchess of Gloucester is affiliated with the religion of Anglicanism. | m3 0.83, m5 0.17 | ✓ |
+| m4 Edward Cullen was performed by Robert Pattinson. | m5 0.67, m4 0.33 | ✗ |
+| m5 Macbeth was created by William Shakespeare. | m5 1.00 | ✓ |
+| m6 Shawn Bradley plays the position of center. | m6 0.83, m7 0.17 | ✓ |
+| m7 The author of Red Storm Rising is Tom Clancy. | m6 0.50, m7 0.50 | ничья |
+| m8 Meilen Tu is a citizen of the United States of America. | m8 0.83, m7 0.17 | ✓ |
+| m9 The author of Rising is Tom Clancy. | m9 0.83, m8 0.17 | ✓ |
+
+## 6 фактов
+| Спрашиваем факт | Ответ коры | |
+|---|---|---|
+| m0 Glenn L. Martin Company was founded by Glenn L. Martin. | m0 0.67, m5 0.33 | ✓ |
+| m1 Ian Marter died in the city of London. | m1 0.67, m2 0.17 | ✓ |
+| m2 Katniss Everdeen was created by Suzanne Collins. | m2 0.67, m1 0.17 | ✓ |
+| m3 Princess Alice, Duchess of Gloucester is affiliated with the religion of Anglicanism. | m3 0.83, m2 0.17 | ✓ |
+| m4 Edward Cullen was performed by Robert Pattinson. | m4 0.67, m5 0.33 | ✓ |
+| m5 Macbeth was created by William Shakespeare. | m5 0.50, m0 0.33 | ✓ |
+
+## 3 факта, с вопросами текстом
 ```
 python llm/bench/v2_e2e.py 202
 ```
-Mac, CPU, около 25 мин. Факты и вопросы: [demo_facts.json](demo_facts.json).
-
-## Вывод (seed 202)
+Mac, CPU, около 25 мин. Факты и вопросы: [demo_facts.json](demo_facts.json). Вывод:
 ```
 cortex table (rows = cued memory, cols = answer):
  [[0.83 0.17 0.  ]
@@ -23,36 +58,6 @@ cortex table (rows = cued memory, cols = answer):
 'Who created Katniss Everdeen?' -> [('m2', 0.83), ('m1', 0.17)]
 'Capital of France?' -> []
 ```
-Число = доля проб, в которых кора ответила этим фактом. Правильный факт: 2 из 3 явно, 1 ничья. Случайно было бы 0.33.
-
-## Сколько фактов держит (12%, NEST GPU, seed 202, WORKLOG §78)
-Та же схема, больше фактов. Число = доля проб, где кора ответила правильным фактом.
-
-| Фактов | Верно | Случайно | Свой факт на 1-м месте |
-|---|---|---|---|
-| 6 | 0.67 | 0.17 | 6 из 6 |
-| 10 | 0.63 | 0.10 | 6 из 10 (+1 ничья) |
-| 15 | 0.14 | 0.07 | почти нет |
-| 20 | 0.12 | 0.05 | почти нет |
-
-Держит около 10. Ошибки уходят в соседние факты на входе (слоты стоят рядом на кольце), не в случайные.
-
-### 10 фактов: что кора отвечает на каждый (два лучших ответа)
-| Спрашиваем факт | Ответ коры | |
-|---|---|---|
-| m0 Glenn L. Martin Company was founded by Glenn L. Martin. | m1 0.50, m9 0.33 | ✗ |
-| m1 Ian Marter died in the city of London. | m1 1.00 | ✓ |
-| m2 Katniss Everdeen was created by Suzanne Collins. | m1 0.67, m3 0.17 | ✗ |
-| m3 Princess Alice, Duchess of Gloucester … Anglicanism. | m3 0.83, m5 0.17 | ✓ |
-| m4 Edward Cullen was performed by Robert Pattinson. | m5 0.67, m4 0.33 | ✗ |
-| m5 Macbeth was created by William Shakespeare. | m5 1.00 | ✓ |
-| m6 Shawn Bradley plays the position of center. | m6 0.83, m7 0.17 | ✓ |
-| m7 The author of Red Storm Rising is Tom Clancy. | m6 0.50, m7 0.50 | ничья |
-| m8 Meilen Tu is a citizen of the United States of America. | m8 0.83, m7 0.17 | ✓ |
-| m9 The author of Rising is Tom Clancy. | m9 0.83, m8 0.17 | ✓ |
-
-### 6 фактов: все 6 правильные (0.50–0.83 на свой факт)
-Таблицы целиком: `out/box/llm_capacity/tables_s202.json` (локально), посчитаны тем же `cortex_table`.
 
 ## Почему это память, а не проводка (WORKLOG §74b, §74c)
 Сравнение: кора училась во сне (M) против той же сети без обучения (N), обе после отключения гиппокампа.
