@@ -3138,3 +3138,43 @@ box; full output and logs in `out/box/p80/` (`p80_score.txt`).
 **Consequence for the plan (task 3).** Step 1 rule: "if capture still has no effect, the modulator has nothing to
 amplify; record it." A per-pattern modulator on PRP gain (step 2) scales a mechanism that does not change the readout
 here. Steps 2–4 are not started; the next step is the user's decision.
+
+## §81. Task 3, steps 1b and 2: capture on the memory synapse (EC LII → EC LV), gated by a per-pattern modulator (pre-registered 2026-12-11, before any run)
+
+**Why.** §80: capture on CA1 → EC LII does not change the memory after the cut. Three reasons, read from the code and
+§80: (a) after the cut the answer comes from EC LII → EC LV, and capture was not on that path; (b) the sleep teacher is
+at its ceiling (EC LII reinstated 0.96–1.00), so a louder CA1 → EC LII volley cannot carry more identity; (c) the EC LII →
+EC LV weights never decay, so capture has nothing to protect. Step 1b puts STC on EC LII → EC LV; step 2 is the plan's
+task-3 test: a fact with a high modulator level is remembered better after the cut, and the difference goes away when
+capture is blocked.
+
+**Code (opt-in, S0 unchanged).** `--lii-lv-eltp-tau MS` (`LIILVHook.setup_stc`): each covariance step on the learned
+weights M is E-LTP; the change of a non-captured synapse decays back to 1 with this time constant, also from the last
+learning event to the cut. Tag = the synapse grew in an event where its pre and post cell both fired; a tag lives 2000 ms.
+PRP: each EC LV cell that fires in the event's post window gains the level of the event's pattern
+(`--lii-lv-neuromod L0,L1,L2`). Capture (tag alive and PRP ≥ `--lii-lv-prp-threshold`; 0 = blocked) makes the synapse
+permanent. Saved: `lii_lv/ltp_M`, `lii_lv/prp`, `lii_lv/cap_hist` (pattern, tagged, new, total per learning event).
+
+**Config.** `hpc/flags/p67.flags` (CA1 → EC LII STC hook off, as written there) + `--sleep-until 24 --lii-lv-learn-until 24
+--post-lesion-arms M:4,N:4 --cue-fracs 0.5,0.25 --n-swr 120` (7 cue blocks per arm, fraction and pattern; S is dropped: its
+wrong teacher has no decay or capture) + `--lii-lv-eltp-tau 2000`. Arm C: `--lii-lv-prp-threshold 3`. Arm B:
+threshold 0 (blocked). Both arms: levels 1 for the "high" pattern h and 0.25 for the other two. 1%, NEST GPU (box),
+`TINYHIPPO_GPU_GEN_POOL=1000000`. With 8 events per pattern, a cell that fires only in low events reaches PRP 2 < 3.
+Without capture the learned change at the cut is about e^(−6000/2000) ≈ 5% of its value 12 blocks earlier: in arm B the
+memory goes by construction. B is the control for the readout (same decay, same levels, no capture), not a test of decay.
+
+**Pilot = step 1b** (seed 202, h = 0, C and B). Stop without a test if: a run fails; B has any capture; C has no capture;
+in C the captured share of synapses onto EC LV cells labelled h (label = cell index % n_groups % n_patterns) is not above
+the share onto the other cells (the modulator does not reach capture); mean |w_M − 1| at the cut in B is not below
+0.2 × that in C (no forgetting to protect against); the teacher (§68 validity) is below 0.7. M − N in the pilot is
+descriptive.
+
+**Test = step 2** (seeds 606 … 1313; h = seed position % 3, so 606 → 0, 707 → 1, 808 → 2, …). Readout
+`analysis/score_p81.py`: the §67 match (`score_reinstate`), accuracy per true pattern on cue fractions 0.5 + 0.25. Per seed
+and arm: Δ = [acc_M(h) − mean acc_M(low)] − [acc_N(h) − mean acc_N(low)] (N removes wiring bias between patterns).
+D = Δ_C − Δ_B. Exact one-sided sign-flip test over 8 seeds, 95% bootstrap CI.
+- **The modulator gates memory through capture:** mean Δ_C ≥ 0.15 with p < 0.01, and mean D ≥ 0.15 with p < 0.01.
+- **The high fact is better, link to capture not shown:** Δ_C passes, D does not.
+- **No effect shown:** otherwise; "bounded" if the CI of mean Δ_C lies inside ±0.15.
+Descriptive: captures per pattern label, M − N per arm (all patterns), EC LV Hz per arm.
+Prediction: gate shown 35%; no effect shown 50%; partial 15%.

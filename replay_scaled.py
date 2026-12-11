@@ -4219,10 +4219,42 @@ class LIILVHook:
         self.M, self.S = [types.SimpleNamespace(w=np.ones(len(w)), cov_mx=None, cov_my=None) for _ in range(2)]
         self.prev_y, self.n_calls = None, 0
 
-    def learn(self, t0, win_pre, win_post, eta):
+    def setup_stc(self, eltp_tau, prp_threshold, levels, tag_tau=2000.0):
+        """WORKLOG 81 (opt-in, --lii-lv-eltp-tau): STC on the learned weights M. Each covariance step is E-LTP: the
+        change of a non-captured synapse decays back to 1 with time constant eltp_tau (ms). Tag = the synapse grew in an
+        event where both its pre and post cell fired; it lives tag_tau ms. PRP: each EC LV cell that fires in an event
+        gains levels[pattern of the event]. Capture (tag alive and PRP >= prp_threshold; 0 = never) makes the synapse
+        permanent: it no longer decays."""
+        n = len(self.pre)
+        self.eltp_tau, self.prp_thr, self.levels, self.tag_tau = eltp_tau, prp_threshold, levels, tag_tau
+        self.M.done, self.M.tag_t = np.zeros(n, dtype=bool), np.full(n, -1e18)
+        self.prp, self.t_last, self.cap_hist = np.zeros(len(self.post_g)), None, []
+
+    def decay_to(self, t):
+        """WORKLOG 81: E-LTP decay of the non-captured M weights up to time t (ms)."""
+        if self.t_last is not None:
+            f = np.exp(-max(t - self.t_last, 0.0) / self.eltp_tau)
+            nd = ~self.M.done
+            self.M.w[nd] = 1.0 + (self.M.w[nd] - 1.0) * f
+        self.t_last = t
+
+    def learn(self, t0, win_pre, win_post, eta, pattern=0):
         x = _cov_counts(self.pre_rec, self.pre_g, t0 + win_pre[0], t0 + win_pre[1])
         y = _cov_counts(self.post_rec, self.post_g, t0 + win_post[0], t0 + win_post[1])
+        stc = getattr(self, "eltp_tau", 0) > 0
+        if stc:
+            self.decay_to(t0)
+            w_before = self.M.w.copy()
         _cov_step(self.M, x, y, self.pre_i, self.post_i, 1.0, eta, 0.1, 0.1, 1.9, True)
+        if stc:
+            tag = (self.M.w > w_before) & (x[self.pre_i] > 0) & (y[self.post_i] > 0)
+            self.M.tag_t[tag] = t0
+            self.prp[y > 0] += self.levels[pattern]
+            new = np.zeros(len(tag), dtype=bool)
+            if self.prp_thr > 0:
+                new = (t0 - self.M.tag_t <= self.tag_tau) & (self.prp[self.post_i] >= self.prp_thr) & ~self.M.done
+                self.M.done |= new
+            self.cap_hist.append((pattern, int(tag.sum()), int(new.sum()), int(self.M.done.sum())))
         if self.prev_y is not None:
             _cov_step(self.S, x, self.prev_y, self.pre_i, self.post_i, 1.0, eta, 0.1, 0.1, 1.9, True)
         self.prev_y = y
@@ -5113,6 +5145,10 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
                            ("w_S", _h.S.w.astype(np.float32)),
                            ("arm_of_epoch", np.asarray(_h.arm_of_epoch, np.int32))):
                 _g.create_dataset(_k, data=_v)
+            if getattr(_h, "eltp_tau", 0) > 0:   # WORKLOG 81
+                _g.create_dataset("ltp_M", data=_h.M.done.astype(np.uint8))
+                _g.create_dataset("prp", data=_h.prp.astype(np.float32))
+                _g.create_dataset("cap_hist", data=np.asarray(_h.cap_hist, np.int64))   # pattern, tagged, new, total
             if hasattr(_h, "reset_A"):   # WORKLOG 76
                 _g.create_dataset("reset_A", data=_h.reset_A)
                 _g.create_dataset("reset_R", data=_h.reset_R)
@@ -6010,6 +6046,17 @@ Dentate gyrus (Phase 6.2):
         help="WORKLOG 67: covariance learning on a random, silent EC LII -> EC LV path (see LIILVHook). "
              "0 (default) = off.")
     parser.add_argument(
+        "--lii-lv-eltp-tau", type=float, default=0.0, metavar="MS",
+        help="WORKLOG 81: STC on the learned EC LII -> EC LV weights: non-captured changes decay with this time "
+             "constant (see LIILVHook.setup_stc). 0 (default) = off.")
+    parser.add_argument(
+        "--lii-lv-prp-threshold", type=float, default=0.0, metavar="X",
+        help="WORKLOG 81: PRP needed for capture on EC LII -> EC LV. 0 (default) = capture blocked.")
+    parser.add_argument(
+        "--lii-lv-neuromod", default="", metavar="L0,L1,...",
+        help="WORKLOG 81: neuromodulator level per pattern; it scales the PRP gain of an event of that pattern. "
+             "Default: 1 for every pattern.")
+    parser.add_argument(
         "--lii-lv-learn-until", type=int, default=0, metavar="EPOCH",
         help="WORKLOG 67: learn on EC LII -> EC LV in the epochs before this one.")
     parser.add_argument(
@@ -6319,6 +6366,13 @@ def setup_run(args, parser, run):
             parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-mpfc-assoc, no --stc-ec-lv, "
                          "--cov-win-pre/--cov-win-post, --post-lesion-arms, --lii-lv-learn-until <= "
                          "--lesion-at == --cue-from, and no --cortical-recall")
+    args.lii_lv_neuromod = ([float(v) for v in args.lii_lv_neuromod.split(",") if v] if args.lii_lv_neuromod
+                            else [1.0] * args.n_patterns)
+    if (args.lii_lv_eltp_tau > 0 or args.lii_lv_prp_threshold > 0 or len(args.lii_lv_neuromod) != args.n_patterns
+            or any(v != 1.0 for v in args.lii_lv_neuromod)):
+        if not (args.lii_lv_cov_eta > 0 and args.lii_lv_eltp_tau > 0 and len(args.lii_lv_neuromod) == args.n_patterns):
+            parser.error("--lii-lv-prp-threshold / --lii-lv-neuromod need --lii-lv-cov-eta and --lii-lv-eltp-tau, "
+                         "and --lii-lv-neuromod needs one level per pattern")
     if args.sleep_until and not (args.pattern_source == "ec-lii" and args.lii_lv_cov_eta > 0
                                  and args.sleep_until == args.lii_lv_learn_until):
         parser.error("--sleep-until requires --pattern-source ec-lii, --lii-lv-cov-eta and "
@@ -6800,13 +6854,17 @@ def build_model(args, run):
     if args.lii_lv_cov_eta > 0:
         run.lii_lv_hook = run.net["lii_lv"] = LIILVHook(run.ec_module, run.eclv_module)
         run.lii_lv_hook.arm_of_epoch = []
+        if args.lii_lv_eltp_tau > 0:   # WORKLOG 81
+            run.lii_lv_hook.setup_stc(args.lii_lv_eltp_tau, args.lii_lv_prp_threshold, args.lii_lv_neuromod)
         run.net["lii_lv_attrs"] = dict(arms=",".join(f"{a}:{w}" for a, w in args.arms),
                                        lesion_at=args.lesion_at, learn_until=args.lii_lv_learn_until,
                                        win_pre=args.cov_win_pre, win_post=args.cov_win_post,
                                        eta=args.lii_lv_cov_eta, swr_rev=not args.no_swr_rev,
                                        sleep_until=args.sleep_until,
                                        sleep_ec_lii_rate=args.sleep_ec_lii_rate,
-                                       sleep_ca1_ec_gain=args.sleep_ca1_ec_gain)
+                                       sleep_ca1_ec_gain=args.sleep_ca1_ec_gain,
+                                       eltp_tau=args.lii_lv_eltp_tau, prp_threshold=args.lii_lv_prp_threshold,
+                                       neuromod=",".join(str(v) for v in args.lii_lv_neuromod))
         print(f">>> EC LII -> EC LV: {len(run.lii_lv_hook.pre):,} silent plastic synapses")
 
     run.mpfc_assoc_hook = None
@@ -6847,6 +6905,8 @@ def run_consolidation(args, run):
             if epoch >= args.lesion_at:
                 if epoch == args.lesion_at:
                     lesion_hippocampus(run.net, run.ec_module, run.eclv_module)
+                    if args.lii_lv_eltp_tau > 0:   # WORKLOG 81: E-LTP decays from the last learning event to the cut
+                        run.lii_lv_hook.decay_to(epoch_t0)
                 _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
                 _arm = _cyc // args.n_cue_fracs % len(args.arms)
                 run.lii_lv_hook.set_arm(*args.arms[_arm], seed=args.seed if args.seed is not None else 42)
@@ -6888,7 +6948,7 @@ def run_consolidation(args, run):
 
         if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:
             run.lii_lv_hook.learn(epoch_t0 + run.swr_fwd[0], args.cov_win_pre, args.cov_win_post,
-                                  args.lii_lv_cov_eta)
+                                  args.lii_lv_cov_eta, pattern=run.net["epoch_pattern"][epoch])
 
         # DG perforant-path Hebbian learning (--dg-perforant-stdp): only the
         # neurogenesis cohorts learn, young ones faster.
