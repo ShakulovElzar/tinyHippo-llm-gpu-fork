@@ -3195,3 +3195,22 @@ Descriptive: recall@1 by plain cosine on the embeddings (the vector-search basel
 facts) separately, and the AUC of "best fact overlap" between fact questions and off-topic questions (an upper bound
 for a model-side "do not remember").
 Prediction: PASS 70% (a random projection keeps cosine order roughly; top-k adds noise), weak 25%, FAIL 5%.
+
+### §82 result (2026-12-11 20:40): PASS; also step 2 (baselines) on the same set
+
+`out/emb_venv/bin/python analysis/t4_codes.py` (8 projection seeds):
+
+| k | recall@1 (code overlap) | own > best other | own overlap | best other | m7/m9 | off-topic AUC |
+|---|---|---|---|---|---|---|
+| 50 | 1.000 (min 1.000) | 1.000 | 0.49 | 0.17 | 1.000 | 1.000 |
+| 100 | 1.000 (min 1.000) | 1.000 | 0.56 | 0.24 | 1.000 | 1.000 |
+| 200 | 1.000 (min 1.000) | 1.000 | 0.64 | 0.35 | 1.000 | 1.000 |
+
+- Verdict at k = 100: **PASS**. Variant A goes on.
+- Baselines (task 4, step 2): vector search (cosine on the same embeddings) recall@1 1.000, off-topic AUC 1.000;
+  TF-IDF recall@1 0.929 (2 of 28 wrong: "Which author invented the character Katniss?" and "Which playwright is the
+  author of Macbeth?" both → m9), off-topic AUC 1.000.
+- Limit: every question names the fact's entity, so this set is easy; the vector baseline is at ceiling. The SNN cannot
+  beat it here; a comparison that can show a difference is task 5 (sleep-only), not recall@1 on this set.
+- The code keeps a gap of about 0.3 between own and best other overlap at k = 50–100: that is the margin the model's
+  EC LII → EC LV readout has to keep.
