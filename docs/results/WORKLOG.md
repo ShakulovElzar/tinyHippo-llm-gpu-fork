@@ -3227,3 +3227,22 @@ code-derived positions, step 5 compares only the input. **Decision D3 changes:**
 Codes are written by `analysis/make_ec_codes.py` (random, or text as §82). S0 digest `8631eb29…` unchanged. Smoke test
 (1% CPU, 6 blocks, random codes k 100): EC LII spikes per cell in the event window 0.27–0.37 in code cells, 0.00–0.02 in
 the others; codes saved in `ec_codes/`.
+
+## §84. Task 4, steps 3 and 5: calibration of k, then random codes vs the ring (pre-registered 2026-12-11, before the step-5 runs)
+
+**Step 3, calibration (done, CPU, 1%, seed 42, 3 wake blocks each, random codes, p67 config).** EC LII spikes in the
+event window (total per event / share of cells active) against the ring (wake blocks 24–35 of `p80cpu_C_s606`):
+ring 106 / 0.098; codes k 100: 41 / 0.034; k 200: 72 / 0.055; k 300: 103 / 0.079. **k = 300 is used** (matches the ring's
+EC LII drive). EC LV is noisy over 3 blocks (ring 311; k 100 209, k 200 373, k 300 140) and is checked again in step 5.
+At k = 300 the §82 text check still passes (own overlap 0.70 vs best other 0.44, recall@1 1.000, 8 projection seeds).
+Peak rate and weight are unchanged.
+
+**Step 5, test.** Do random codes (no text) carry the memory as well as the ring? §74b design: `hpc/flags/p67.flags` +
+`--sleep-until 24 --post-lesion-arms M:4,N:4,S:4 --sleep-ca1-ec-gain 1.3`, 1%, NEST GPU, seeds 606, 707, 808, 909. Arm R
+(ring): no other flag. Arm K (codes): `--ec-codes`, 3 random codes of 300 cells, code seed = run seed
+(`analysis/make_ec_codes.py random 3 300 SEED`). Readout `analysis/score_reinstate.py`; per seed M − N per arm.
+- **PASS (codes not worse):** mean (M − N)_K ≥ mean (M − N)_R − 0.10, and (M − N)_K > 0 on ≥ 3 of 4 seeds.
+- **FAIL:** otherwise. Then the memory depends on the ring, and text codes (task 4, step 6) wait for a decision.
+Validity as §68 (teacher ≥ 0.7) in both arms; EC LII and EC LV Hz per arm descriptive.
+Note: with 4 seeds an exact sign-flip test cannot reach p < 0.01; this is a non-inferiority check, not a claim.
+Prediction: PASS 55%.
