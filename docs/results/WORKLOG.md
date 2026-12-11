@@ -3264,3 +3264,29 @@ Seed 202, h = 0, NEST GPU, both runs finished (2,072 s / 2,084 s). Score `out/bo
   capture only weakly, so the test may well show no effect.
 - Night queue on the box (`out/em/box_queue81.sh`, jobs `out/em/box_jobs81.txt`, 4 at a time, started 21:10): §81 test
   (16 runs), then §84 (8 runs).
+
+## §85. Task 4, steps 6–7: recall from the cortex cued by question codes (pre-registered 2026-12-11, before any run; runs only if §84 passes)
+
+**Code (opt-in).** `--ec-cue-codes FILE` (`analysis/make_ec_codes.py probes`): after the cut each block's cue is the next
+probe code at full drive (questions of the stored facts, label = fact; off-topic questions, label −1); the arms take turns
+per full pass over the probes. Saved in `ec_cue_codes/`. `--save-epoch-weights` now also saves the learned EC LII → EC LV
+weights after each learning block (`epoch_weights/lii_lv_M`, plan task 7.1). Scorer `analysis/score_t4.py`.
+**Config.** `hpc/flags/p67.flags` + `--sleep-ca1-ec-gain 1.3`, `--ec-codes` = text codes of the facts (k 300, projection
+seed = run seed), `--ec-cue-codes` = their questions (`llm/bench/t4_questions.json`) + the first N_off off-topic questions,
+N_off = number of questions capped at 20. Schedule as the v2 backend: sleep 8 rounds × F blocks (`--sleep-until`
+= `--lii-lv-learn-until` = 8F), 4 wake rounds (template), cut, then one pass over the probes per arm, arms M:4, N:4.
+F = 3, 6, 10 facts (`out/nous/mem{3,6,10}.json`, `--n-patterns F`). 1%, NEST GPU. Seed 202 = calibration (threshold
+only); test seeds 606, 707, 808, 909.
+**Readout.** Answer = fact with the best template match; confidence = best − second correlation. Recall@1 over question
+probes; false recall = share of off-topic probes answered. The "do not remember" threshold = the confidence that
+maximises (recall at threshold − false recall) on seed 202, per F, fixed before the test seeds are scored.
+- **Recall from the model works (per F):** mean recall@1 (M) − recall@1 (N) ≥ 0.20 and M > N on ≥ 3 of 4 seeds.
+- **"Do not remember" from the model works (per F):** mean AUC of confidence (question vs off-topic, arm M) ≥ 0.70 and
+  > 0.5 on ≥ 3 of 4 seeds.
+- Otherwise not shown for that F. Baselines on the same questions (§82): vector search recall@1 1.00, TF-IDF 0.93,
+  off-topic AUC 1.00 for both. The SNN is not expected to beat them on this set; the point is that the answer and the
+  "do not remember" come from the model itself.
+Prediction: recall works at F = 3 (65%), F = 6 (45%), F = 10 (25%); "do not remember" works at F = 3 (35%).
+Code check (2026-12-11 21:35): S0 digest `8631eb29…` unchanged. Smoke test (1% CPU, 3 facts, text codes k 300, 15
+probes, 33 blocks): probes in turn, arm M on the first pass and N on the second; EC LII spikes per cell 0.30–0.34 in the
+probe's cells, 0.00 in the others; `epoch_weights/lii_lv_M` has one row per learning block.

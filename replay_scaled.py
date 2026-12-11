@@ -5169,6 +5169,14 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
             gc_ = h5.create_group("ec_codes")
             for _p, _c in enumerate(net["ec_codes"]):
                 gc_.create_dataset(str(_p), data=np.asarray(_c, dtype=np.int32))
+        if net.get("ec_cue_data") is not None:   # WORKLOG 85
+            gq = h5.create_group("ec_cue_codes")
+            gq.create_dataset("label", data=np.asarray(net["ec_cue_data"]["labels"], dtype=np.int32))
+            gq.create_dataset("probe_of_epoch", data=np.asarray(net["cue_probe"], dtype=np.int32))
+            gq.create_dataset("text", data=net["ec_cue_data"].get("text", [""] * len(net["ec_cue_data"]["labels"])),
+                              dtype=h5py.string_dtype("utf-8"))
+            for _k, _c in enumerate(net["ec_cue_data"]["codes"]):
+                gq.create_dataset(f"code_{_k}", data=np.asarray(_c, dtype=np.int32))
         _em = net.get("ec_memories")
         if _em:
             gm = h5.create_group("ec_memories")
@@ -5788,7 +5796,8 @@ Dentate gyrus (Phase 6.2):
         "--save-epoch-weights", action="store_true",
         help="Export the mPFC recurrent and EC LV->mPFC weight vectors after "
              "every epoch (epoch_weights/), indexed like mpfc_recurrent/pre_idx "
-             "and post_idx, plus mpfc_rec_pre (before any learning). Default: "
+             "and post_idx, plus mpfc_rec_pre (before any learning); with --lii-lv-cov-eta also the learned "
+             "EC LII -> EC LV weights after each learning epoch (lii_lv_M, indexed like lii_lv/pre_gid). Default: "
              "final weights only.")
     parser.add_argument(
         "--cr-prime-rate", type=float, default=250.0, metavar="HZ",
@@ -6020,6 +6029,11 @@ Dentate gyrus (Phase 6.2):
         "--ec-codes", default=None, metavar="JSON",
         help="WORKLOG 83 (plan task 4): JSON list, one list of EC LII cell indices per pattern; the pattern drive goes "
              "to these cells instead of a ring location. Needs --pattern-source ec-lii.")
+    parser.add_argument(
+        "--ec-cue-codes", default=None, metavar="JSON",
+        help="WORKLOG 85 (plan task 4, step 6): JSON {codes: [[cells], ...], labels: [fact or -1], text: [...]}. After "
+             "--cue-from each block's cue is the next probe code (full drive), and the arms take turns per full pass "
+             "over the probes. Needs --ec-codes and --lii-lv-cov-eta.")
     parser.add_argument(
         "--ec-memories", default=None, metavar="JSON",
         help="LLM step 3a, option A. A memory file from llm/nous_export.py: "
@@ -6415,6 +6429,13 @@ def setup_run(args, parser, run):
             args.ec_codes_data = _json.load(_f)
         if args.pattern_source != "ec-lii" or len(args.ec_codes_data) != args.n_patterns:
             parser.error("--ec-codes needs --pattern-source ec-lii and one code per pattern (--n-patterns)")
+    if args.ec_cue_codes is not None:
+        import json as _json
+        with open(args.ec_cue_codes, encoding="utf-8") as _f:
+            args.ec_cue_data = _json.load(_f)
+        if args.ec_codes is None or args.lii_lv_cov_eta <= 0 or len(args.ec_cue_data["codes"]) != len(
+                args.ec_cue_data["labels"]):
+            parser.error("--ec-cue-codes needs --ec-codes, --lii-lv-cov-eta and one label per probe code")
     if args.ec_memories is not None:
         if args.pattern_source not in ("ec-lii", "both"):
             parser.error("--ec-memories requires --pattern-source ec-lii or both")
@@ -6650,6 +6671,8 @@ def build_model(args, run):
             ec_field_centers[_c] = _p / _P
             run.ec_code_gain[_p, _c] = 1.0
         run.net["ec_codes"] = args.ec_codes_data
+        if args.ec_cue_codes is not None:
+            run.net["ec_cue_data"] = args.ec_cue_data
         print(f">>> EC LII codes (--ec-codes): {_P} patterns, "
               f"{', '.join(str(len(c)) for c in args.ec_codes_data)} cells; ring drive off")
     if args.ec_lii:
@@ -6684,17 +6707,25 @@ def build_model(args, run):
         run.net["cue_on"] = bool(cue_fracs)
         run.net["cue_frac"] = np.ones(max(1, run.n_epochs))
         run.net["cue_mask"] = np.ones((max(1, run.n_epochs), N_ec_lii), dtype=np.uint8)
+        run.net["cue_probe"] = np.full(max(1, run.n_epochs), -1, dtype=np.int32)
         for ep in range(max(1, run.n_epochs)):
             mask = None
-            if cue_fracs and ep >= args.cue_from:
+            pat_idx = (run.net["epoch_pattern"][ep] if ep < len(run.net["epoch_pattern"])
+                       else ep % n_pat)
+            _gain = None if run.ec_code_gain is None else run.ec_code_gain[pat_idx]
+            if args.ec_cue_codes is not None and ep >= args.cue_from:
+                # WORKLOG 85: after the cut the cue is a probe code (a question), in turn; full drive, no mask
+                _k = (ep - args.cue_from) % len(args.ec_cue_data["codes"])
+                _gain = np.zeros(N_ec_lii)
+                _gain[np.asarray(args.ec_cue_data["codes"][_k], dtype=int)] = 1.0
+                run.net["cue_probe"][ep] = _k
+            elif cue_fracs and ep >= args.cue_from:
                 # one fraction per cycle of n_pat epochs, fractions in turn
                 frac = cue_fracs[(ep - args.cue_from) // n_pat % len(cue_fracs)]
                 mask = np.zeros(N_ec_lii)
                 mask[cue_rng.choice(N_ec_lii, int(round(frac * N_ec_lii)), replace=False)] = 1
                 run.net["cue_frac"][ep], run.net["cue_mask"][ep] = frac, mask
             t0_ep = ep * run.SIM_MS
-            pat_idx = (run.net["epoch_pattern"][ep] if ep < len(run.net["epoch_pattern"])
-                       else ep % n_pat)
             pattern_center = pat_idx / n_pat
             f_s, r_s = t0_ep + run.net["swr_fwd"][0], t0_ep + run.net["swr_rev"][0]
             f_dur = run.net["swr_fwd"][1] - run.net["swr_fwd"][0]
@@ -6711,16 +6742,14 @@ def build_model(args, run):
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, f_s, f_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight, mask=mask,
-                gain=None if run.ec_code_gain is None else run.ec_code_gain[pat_idx])
+                weight=args.ec_pattern_weight, mask=mask, gain=_gain)
             if args.no_swr_rev:
                 continue
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, r_s, r_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight, mask=mask,
-                gain=None if run.ec_code_gain is None else run.ec_code_gain[pat_idx])
+                weight=args.ec_pattern_weight, mask=mask, gain=_gain)
         print(f"    {n_pat} pattern(s) as ring locations, sigma="
               f"{args.place_field_sigma}, base={args.ec_pattern_base_rate} Hz, "
               f"peak={args.ec_pattern_peak_rate} Hz  ** "
@@ -6943,6 +6972,8 @@ def run_consolidation(args, run):
                         run.lii_lv_hook.decay_to(epoch_t0)
                 _cyc = (epoch - args.lesion_at) // run.net["n_patterns"]
                 _arm = _cyc // args.n_cue_fracs % len(args.arms)
+                if args.ec_cue_codes is not None:   # WORKLOG 85: every probe once per arm, arms in turn
+                    _arm = (epoch - args.lesion_at) // len(args.ec_cue_data["codes"]) % len(args.arms)
                 run.lii_lv_hook.set_arm(*args.arms[_arm], seed=args.seed if args.seed is not None else 42)
             run.lii_lv_hook.arm_of_epoch.append(_arm)
         if run.dg_module is not None:
@@ -7088,6 +7119,8 @@ def run_consolidation(args, run):
                 _ew["mpfc_rec"].append(np.asarray(run.mpfc_rec_hook.w, np.float32).copy())
             if run.mpfc_assoc_hook is not None:
                 _ew["eclv_mpfc"].append(np.asarray(run.mpfc_assoc_hook.w, np.float32).copy())
+            if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:   # plan task 7.1: EC LII -> EC LV, M arm
+                _ew.setdefault("lii_lv_M", []).append(np.asarray(run.lii_lv_hook.M.w, np.float32).copy())
 
         if run.n_epochs > 1:
             print(f"    Epoch {epoch+1}/{run.n_epochs} done "
