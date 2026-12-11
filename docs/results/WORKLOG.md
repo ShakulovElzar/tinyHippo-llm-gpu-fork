@@ -3246,3 +3246,21 @@ Peak rate and weight are unchanged.
 Validity as §68 (teacher ≥ 0.7) in both arms; EC LII and EC LV Hz per arm descriptive.
 Note: with 4 seeds an exact sign-flip test cannot reach p < 0.01; this is a non-inferiority check, not a claim.
 Prediction: PASS 55%.
+
+### §81 pilot (step 1b) result (2026-12-11 21:10): every stop rule passes, but the captured trace is small
+
+Seed 202, h = 0, NEST GPU, both runs finished (2,072 s / 2,084 s). Score `out/box/p81/p81_pilot_score.txt`.
+
+| arm | teacher | M per pattern (0 = h) | N per pattern | M − N | Δ | mean abs(w_M − 1) at the cut | captures | capture share per label 0 / 1 / 2 |
+|---|---|---|---|---|---|---|---|---|
+| C | 0.89 | 0.14 / 0.36 / 0.57 | 0.14 / 0.43 / 0.36 | +0.05 | −0.07 | 0.004 | 2,633 | 0.025 / 0.024 / 0.016 |
+| B | 0.89 | 0.07 / 0.43 / 0.36 | 0.14 / 0.43 / 0.36 | −0.02 | −0.07 | 0.000 | 0 | 0 |
+
+- Stop rules: no failure; B 0 captures; C 2,633; h-share 0.025 above the other labels (mean 0.020, but only 0.001 above
+  label 1); B weight change 0.000 < 0.2 × 0.004; teacher 0.89. **The test runs, as pre-registered.**
+- Weak points, seen before the test: (1) the trace C keeps at the cut is small: mean abs(w_M − 1) 0.004 against 0.021
+  without decay (§80 runs, seed 606); (2) PRP does not stay with one pattern: 198 EC LV cells reach PRP ≥ 3, and the
+  maximum, 12 = 8 × 1 + 16 × 0.25, means some cells fire in every event of every pattern. The modulator therefore reaches
+  capture only weakly, so the test may well show no effect.
+- Night queue on the box (`out/em/box_queue81.sh`, jobs `out/em/box_jobs81.txt`, 4 at a time, started 21:10): §81 test
+  (16 runs), then §84 (8 runs).
