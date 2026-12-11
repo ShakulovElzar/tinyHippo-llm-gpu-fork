@@ -3312,3 +3312,35 @@ Rule 3 of the plan: every 12% result carries its DG size. Read from the flag fil
   the DG delays were wrong in both arms. Its reading ("G2 and G1 at 12% are wiring") needs a rerun at DG 1 or on CPU before
   it is used. Marked here; the §69 text is not changed.
 - RESULTS.md is the upstream file and is not edited here.
+
+## §87. Plan task 7.2: why the sleep gain works in a band around ×1.3 (analysis, 2026-12-11, no new runs; one seed)
+
+Data: the §68 / §74 / §74b pilots on seed 202 (1% CPU, same config, G = 1, 1.2, 1.3, 1.5, 2, 3), EC LII spikes in the
+event window, 24 sleep blocks and the 12 wake blocks after them. "Wake set" = cells that fire in any wake block of the
+same pattern.
+
+| G | sleep cells per event | own-pattern share (home group) | wake set covered per event | sleep cells outside the wake set | spikes per cell, sleep : wake |
+|---|---|---|---|---|---|
+| 1.0 | 24 | 0.84 | 0.18 | 0.06 | 0.27 |
+| 1.2 | 53 | 0.81 | 0.31 | 0.29 | 0.61 |
+| 1.3 | 97 | 0.81 | 0.44 | 0.36 | 1.10 |
+| 1.5 | 178 | 0.83 | 0.61 | 0.47 | 1.97 |
+| 2 | 317 | 0.80 | 0.80 | 0.65 | 3.75 |
+| 3 | 659 | 0.57 | 0.90 | 0.79 | 11.59 |
+
+Cells active at a lower G are still active at the next G: 0.99, 0.98, 0.96, 1.00, 1.00.
+
+**Reading (mechanism, descriptive).**
+1. The gain recruits EC LII cells by a threshold: the same cells stay on, and new ones are added from the tail of the
+   CA1 → EC LII input distribution (nesting ≥ 0.96). The tail is steep: each +0.2 to +0.3 in G about doubles the active cells.
+2. Pattern identity in sleep does not depend on G up to 2 (own-pattern share 0.80–0.84); it breaks only at 3 (0.57).
+   So the low end is not a problem of the wrong cells, and the high end is not first a loss of identity.
+3. The low end (G 1): sleep activates only 18% of the wake set, at 0.27 × the wake rate. EC LII → EC LV learns on
+   few of the cells that a cue will drive after the cut, so the learned trace is weak (§68 FAIL).
+4. The high end (G ≥ 1.5): sleep activity is 2–12 × wake, and half or more of the sleep cells are outside the wake set.
+   The covariance rule then puts much of the change on cells the cue does not drive, and EC LII fires far more than in
+   wake (the §74 pilot rule called this runaway).
+5. The working band (§74b, §74c, §74e: 1.2–1.4) is where sleep EC LII activity is near the wake level (0.6–1.25 ×).
+   **The gain works by matching sleep EC LII activity to wake.** A gain-free version would set the gain per run to hit
+   this match (a homeostatic target), not use a fixed ×1.3.
+Limits: one seed, CPU, no causal test (the band itself is from §74b–§74e).
