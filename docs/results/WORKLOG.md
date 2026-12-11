@@ -3344,3 +3344,11 @@ Cells active at a lower G are still active at the next G: 0.99, 0.98, 0.96, 1.00
    **The gain works by matching sleep EC LII activity to wake.** A gain-free version would set the gain per run to hit
    this match (a homeostatic target), not use a fixed ×1.3.
 Limits: one seed, CPU, no causal test (the band itself is from §74b–§74e).
+
+### §84 amendment (2026-12-11 22:20, before any §84 run finished): the GPU box went offline about 22:10
+
+The box dropped off Tailscale during the first round of the night queue (§81 test runs, none finished; no §84 run had
+started). §84 moves to CPU NEST on the Mac, both arms (R and K) on CPU, so the comparison does not mix backends: 2 runs
+at a time (`--threads 3`, one seed pair per run, `out/em/p84cpu_pair.sh SEED`), runs `out/em/p84cpu_{R,K}_sSEED`.
+Seeds, flags, codes and rules unchanged. If the box comes back, it runs only the §81 test; §84 box runs, if any, are
+not scored. §81 stays on the GPU (its pilot is GPU).
