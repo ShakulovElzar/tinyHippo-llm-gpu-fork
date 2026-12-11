@@ -3352,3 +3352,6 @@ started). §84 moves to CPU NEST on the Mac, both arms (R and K) on CPU, so the 
 at a time (`--threads 3`, one seed pair per run, `out/em/p84cpu_pair.sh SEED`), runs `out/em/p84cpu_{R,K}_sSEED`.
 Seeds, flags, codes and rules unchanged. If the box comes back, it runs only the §81 test; §84 box runs, if any, are
 not scored. §81 stays on the GPU (its pilot is GPU).
+- 2026-12-11 23:57: the box is back (rebooted about 23:28 Mac time). The first round of the §81 test (seeds 606, 707, C and
+  B) had finished at 22:10, just before it went down. The other 12 §81 runs restart on the box
+  (`out/em/box_queue81b.sh`); §84 stays on the Mac as amended (606 and 707 done, 808 running); no §84 run goes on the box.
