@@ -3050,3 +3050,91 @@ the input alone does not fix 20.
 Bench (bare NEST GPU, 50 k neurons): 1.1 ms per 1 ms call, and 0.9 M idle generators add only 0.4 ms. So the 25 ms per
 1 ms is the model's own network load (about 1.13 M GPU nodes, saturated CA3 / CA1), not call overhead or the generator
 pool. A large speed-up needs a model change (an upstream decision) or fewer blocks (fewer sleep rounds: needs a test).
+
+## §79. NEST GPU repro: delays are wrong beyond 2^24 connections (diagnosis, 2026-12-11)
+
+**Why.** §74d: at 12% with `--dg-scale 11` the host and GPU connection maps differ; §77: `--dg-scale 12` runs away.
+The cause was open (NEST GPU or this backend). This is a diagnosis: no memory claim, no pass rule.
+**Minimal repro** (`gpu_spike/conn_readback_repro.py`, bare NEST GPU 2.0.0, no model code): N izhikevich nodes,
+M random connections with random delays via `ConnectGroupGroup` one_to_one arrays (10 M per call), read back after
+`Calibrate`. M ≤ 2^24 = 16,777,216: all correct. M = 16,777,217: 1 wrong delay. M = 20 M: 15.8% wrong; 60 M: 31.6%.
+Independent of N (0.1 M … 3.3 M nodes), of `conn_struct_type` (0 and 1), and of how ids are read. Sources and targets
+are right; a wrong delay does not match the connection's own source (error inside the stored key).
+**On the model** (`gpu_spike/check_model_conns.py`, 12%, seed 606, `hpc/flags/p67.flags`, build only): DG 1:
+59.4 M connections, 73,779 wrong delays (0.12%), all onto CA1 PYR. DG 11: 83.8 M connections, CA1 PYR 425,090,
+DG granule cells 3,597,500 (14% of their inputs), one more population 271,066 wrong. Errors are visible only where
+delays differ between connections (heterogeneity, `--dg-delay-jitter 4`).
+**Reading.** §74d is this bug. Every 12% GPU result (DG 1) ran with 0.12% wrong delays onto CA1 PYR; likely small,
+not tested. Not checked: whether the simulation uses the wrong delays (only the read-back is tested), and whether DG 12
+runs away for this reason. Write-up for the NEST GPU developers: `gpu_spike/NEST_GPU_delay_bug_repro.md`.
+
+## §80. §75 again with both STC repairs: E-LTP decay and a structural step that is not clipped away (pre-registered 2026-12-11, before any run)
+
+**Why.** In §75 capture gave at most a small benefit (D +0.10, p 0.12). One of the two STC defects (§71 finding 5)
+was still active there: the structural step is clipped back on the next call, so the third timescale did nothing.
+This test repeats §75 with both repairs on, as the first step to a working capture mechanism (and later
+neuromodulation of capture).
+**Config** = §75 (`hpc/flags/p67.flags` without `--no-stc-hook`, `--sleep-until 24 --lii-lv-learn-until 24
+--post-lesion-arms M:4,N:4,S:4`, `--stc-eltp-tau 2000`) plus `--stc-struct-rel` in both arms. Arm C: capture on
+(`--prp-threshold 3`). Arm B: capture blocked (`--prp-threshold 999`). 1%, NEST GPU (box),
+`TINYHIPPO_GPU_GEN_POOL=1000000` (CA3-mode sleep, §69). Both arms on the GPU; §75 (CPU) is not compared in any rule.
+**Pilot** (seed 202, C and B): stop without a test if any of the §75 pilot rules fails (run fails; cut readback not 0;
+no capture in C; any capture in B; sleep EC LII spikes per cell per event > 1.5 × wake; L(C) < 0.02), or if C has no
+structural synapse at the cut, or no CA1 → EC LII weight above 1.5 × w_init at the cut (the structural step would
+still do nothing). Also checked: the 1% model has fewer than 2^24 connections (§79 bug).
+**Test** (seeds 606 … 1313): readout `analysis/score_reinstate.py`, validity as §68. Primary: D = (M − N)_C − (M − N)_B
+per seed, exact sign-flip test over 8 seeds.
+- Capture helps memory: mean D ≥ 0.10 and p < 0.01.
+- Capture hurts memory: mean D ≤ −0.10 and p < 0.01.
+- No effect shown: otherwise; "no effect, bounded" if the 95% bootstrap CI of mean D lies inside ±0.15.
+Descriptive: structural synapse count and share of weights above 1.5 × w_init in C; L per arm; M − N per arm.
+Prediction: no effect shown (55%); capture helps (40%).
+
+### §80 amendment (2026-12-11 12:20, before any test run is scored): the test moves to the Mac (CPU NEST)
+
+The GPU box went offline about 10:00 during the first test round; no box test run finished. The whole test moves to CPU
+NEST on the Mac, 2 runs at a time (`--threads 3`). A first start with 3 at a time (12:20) swapped: one run grows to
+about 5 GB after the first blocks, not 2.5 GB; the 3 runs stopped at 12:57 before block 1 ended and were restarted 2 at a time at 13:45. Box runs `p80_*` are not scored, so the
+test does not mix backends. The GPU pilot (seed 202) passed every stop rule, but a pilot does not carry over across
+backends: seed 202 runs again on CPU first (`p80cpu_C_s202`, `p80cpu_B_s202`), with the same stop rules, and is not part of
+the test. Test seeds, arms, flags and PASS/FAIL rules are unchanged. Runs `out/em/p80cpu_{C,B}_sSEED`, queue
+`out/em/p80cpu_queue.sh`; score with `analysis/score_p75.py --prefix p80cpu`. Same backend as §75 (also CPU).
+- 15:05: the CPU pilot runs `p80cpu_{C,B}_s202` stopped together at 13:40 at block ~6 with no error in the log (cause not
+  known). Instead of rerunning them, the stop rules were checked on the first test seed, 606, without reading D: capture C
+  6,982 / B 0, structural C 6,640 / B 0, w > 1.5 w_init in C 13%, L(C) 0.088, EC LV 2.7–2.9 Hz in both arms, cut 100,000
+  synapses in both. All stop rules pass; the test continues. Seed 202 is not rerun.
+- 15:35: the GPU box is back. The test moves back to NEST GPU, as first registered: all 8 seeds (606 … 1313) on the box,
+  2 pairs at a time (`out/em/p80_queue.sh`), with the GPU pilot (seed 202) as its pilot. The CPU runs `p80cpu_*` (606, 707
+  finished) are not part of the test. Score: `analysis/score_p75.py --prefix p80` on the box.
+
+### §80 result (2026-12-11 20:10): no effect shown, not bounded; capture works mechanically but does not add to memory
+
+All 16 test runs (8 seeds × C, B; NEST GPU, 1%) finished without error. Score: `analysis/score_p75.py --prefix p80` on the
+box; full output and logs in `out/box/p80/` (`p80_score.txt`).
+
+| seed | M − N, C (capture) | M − N, B (blocked) | D | L(C) | captured / structural in C | w > 1.5 w_init in C |
+|---|---|---|---|---|---|---|
+| 606 | +0.28 | +0.39 | −0.11 | 0.081 | 6359 / 5957 | 11.8% |
+| 707 | −0.06 | +0.17 | −0.22 | 0.094 | 7417 / 7122 | 14.1% |
+| 808 | +0.00 | +0.33 | −0.33 | 0.067 | 5400 / 5042 | 10.0% |
+| 909 | +0.56 | +0.00 | +0.56 | 0.082 | 6402 / 6195 | 12.3% |
+| 1010 | +0.17 | +0.44 | −0.28 | 0.073 | 5510 / 5306 | 10.5% |
+| 1111 | +0.33 | +0.44 | −0.11 | 0.083 | 6626 / 6431 | 12.8% |
+| 1212 | −0.06 | +0.22 | −0.28 | 0.059 | 4812 / 4258 | 8.5% |
+| 1313 | +0.39 | +0.28 | +0.11 | 0.093 | 7234 / 6923 | 13.7% |
+
+- **Primary:** mean D −0.083, 95% bootstrap CI [−0.243, +0.125], positive 2/8, sign-flip p 0.80.
+  Verdict: **no effect shown**. The CI is wider than ±0.15, so the result is **not bounded**.
+- M − N per arm: C +0.20 (5/8 positive, p 0.031); B +0.29 (7/8, p 0.0078). Memory after the cut forms with capture
+  blocked, as in §75.
+- Validity (§68): teacher 0.75–0.89, sleep teacher 0.96–1.00, EC LII 1.00 in every run. EC LV 2.6–4.1 Hz, the same in
+  both arms of a seed. B has 0 captures, 0 structural synapses and L 0.001 in every seed.
+- Mechanism check: with both repairs, capture is active in C on every seed (4,812–7,417 captures, 4,258–7,122
+  structural synapses, 8–14% of CA1 → EC LII weights above 1.5 × w_init, L 0.06–0.09). The structural step now survives
+  to the cut. It does not improve the cortical memory.
+- Prediction was "no effect shown" (55%). The point estimate is negative (6 of 8 seeds below 0), but p 0.80 does not
+  support "capture hurts" either.
+
+**Consequence for the plan (task 3).** Step 1 rule: "if capture still has no effect, the modulator has nothing to
+amplify; record it." A per-pattern modulator on PRP gain (step 2) scales a mechanism that does not change the readout
+here. Steps 2–4 are not started; the next step is the user's decision.
