@@ -30,7 +30,7 @@ class CapacityError(RuntimeError):
 @dataclass(frozen=True)
 class Hit:
     memory_id: str
-    score: float  # confidence in [0, 1]; 1 = certain
+    score: float  # in [0, 1], higher = better; meaning depends on the backend (cosine for TF-IDF, cortex share for the model)
 
 
 @runtime_checkable

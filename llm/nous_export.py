@@ -7,7 +7,8 @@ come from the database; their text does not shape the spikes.
 Read-only: the connection runs with ``default_transaction_read_only=on``. Needs
 ``psql`` and a dotenv file with DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD
 (the Nous kit's ``eval-db.env``). The output holds database text: keep it in ``out/``,
-which is not committed.
+which is not committed. Exception: ``out/nous/mem3.json`` and ``mem6.json`` are in git on purpose (the hpc flag
+files need them): public MemoryAgentBench trivia, agent name redacted, no credentials.
 
     python -m llm.nous_export --env-file ../nous/eval-db.env \
         --agent mab-eval-prod_memory-8f18622a --n 3 --out out/nous/mem3.json

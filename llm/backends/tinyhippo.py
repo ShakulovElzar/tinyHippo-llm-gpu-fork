@@ -74,7 +74,7 @@ def decode_table(h5_path: str, stage: str = "mpfc") -> np.ndarray:
 
 class TinyHippoBackend:
     name = "tinyhippo"
-    min_score = 0.0   # not tuned yet (benchmark, LLM plan L5)
+    min_score = 0.0   # on the cortex share; not tuned yet (benchmark, LLM plan L5). The question must first pass the TF-IDF threshold.
 
     def __init__(self, n_slots: int = 3, workdir: str | os.PathLike = "out/llm_model",
                  flags_file: str = "hpc/flags/m1.flags", seed: int = 202,
@@ -144,7 +144,7 @@ class TinyHippoBackend:
         if self.table is None:
             return []
         matched = self.text.recall(cue, k=1)
-        if not matched:
+        if not matched or matched[0].score < self.text.min_score:   # no stored fact matches the question
             return []
         q = self.bank.slot_of(matched[0].memory_id)
         if q in self.pending:            # not slept on since it was stored

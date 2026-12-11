@@ -33,7 +33,7 @@ that they would expect you to know later; skip small talk.
 
 When a question may depend on something said earlier, call `recall` before answering. \
 Build the cue from the user's own key words (names, objects, verbs), in the user's \
-language; if nothing comes back, try once more with other words from the question. Recall results come with a confidence score; if nothing relevant \
+language; if nothing comes back, try once more with other words from the question. Recall results come with a score (for the model backend: the share of test trials in which the cortex gave this memory); if nothing relevant \
 comes back, say that you do not remember rather than guessing.
 
 When the user asks you to forget something, `recall` it first, then call `forget` with \
@@ -62,7 +62,7 @@ def build_tools(service: MemoryService) -> list:
         hits = service.recall(cue, k=max(1, min(int(k), 10)))
         if not hits:
             return "no matching memories"
-        return "\n".join(f"[{h.memory_id}] (confidence {h.score:.2f}) {h.text}" for h in hits)
+        return "\n".join(f"[{h.memory_id}] (score {h.score:.2f}) {h.text}" for h in hits)
 
     @beta_tool
     def sleep(n_blocks: int = 1) -> str:

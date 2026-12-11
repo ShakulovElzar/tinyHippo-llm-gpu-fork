@@ -113,3 +113,16 @@ def test_forget_and_slot_reuse(tmp_path):
     assert [r.memory_id for r in s.recall("Ian Marter", k=1)] == [b]
     s.sleep(4)
     assert [r.memory_id for r in s.recall("Katniss Everdeen", k=1)] == [c]
+
+
+def test_unrelated_question_is_not_recalled(tmp_path):
+    """A question that shares a word with a fact but is about something else ("Who founded Apple?") gets no answer:
+    the TF-IDF match must pass the same threshold as the TF-IDF baseline before the cortex row is read."""
+    b = TinyHippoBackend(n_slots=3, workdir=tmp_path, run=lambda cmd, **kw: fake_h5(cmd[cmd.index("--out-hdf5") + 1]))
+    b.remember("a", "Glenn L. Martin Company was founded by Glenn L. Martin.")
+    b.remember("b", "Ian Marter died in the city of London.")
+    b.remember("c", "Katniss Everdeen was created by Suzanne Collins.")
+    b.sleep(4)
+    assert b.recall("Who founded the Glenn L. Martin Company?", k=1)[0].memory_id == "a"
+    assert b.recall("Who founded Apple?", k=1) == []
+    assert b.recall("Who created the iPhone?", k=1) == []
