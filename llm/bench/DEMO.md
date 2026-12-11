@@ -35,8 +35,24 @@ cortex table (rows = cued memory, cols = answer):
 | 15 | 0.14 | 0.07 | почти нет |
 | 20 | 0.12 | 0.05 | почти нет |
 
-Держит около 10. Ошибки при 10 уходят в соседние факты на входе (0 → 1, 2 → 1, 4 → 5, 7 ↔ 6).
-Вывод по каждому вопросу для 6–20 фактов будет здесь, когда вернётся GPU-сервер.
+Держит около 10. Ошибки уходят в соседние факты на входе (слоты стоят рядом на кольце), не в случайные.
+
+### 10 фактов: что кора отвечает на каждый (два лучших ответа)
+| Спрашиваем факт | Ответ коры | |
+|---|---|---|
+| m0 Glenn L. Martin Company was founded by Glenn L. Martin. | m1 0.50, m9 0.33 | ✗ |
+| m1 Ian Marter died in the city of London. | m1 1.00 | ✓ |
+| m2 Katniss Everdeen was created by Suzanne Collins. | m1 0.67, m3 0.17 | ✗ |
+| m3 Princess Alice, Duchess of Gloucester … Anglicanism. | m3 0.83, m5 0.17 | ✓ |
+| m4 Edward Cullen was performed by Robert Pattinson. | m5 0.67, m4 0.33 | ✗ |
+| m5 Macbeth was created by William Shakespeare. | m5 1.00 | ✓ |
+| m6 Shawn Bradley plays the position of center. | m6 0.83, m7 0.17 | ✓ |
+| m7 The author of Red Storm Rising is Tom Clancy. | m6 0.50, m7 0.50 | ничья |
+| m8 Meilen Tu is a citizen of the United States of America. | m8 0.83, m7 0.17 | ✓ |
+| m9 The author of Rising is Tom Clancy. | m9 0.83, m8 0.17 | ✓ |
+
+### 6 фактов: все 6 правильные (0.50–0.83 на свой факт)
+Таблицы целиком: `out/box/llm_capacity/tables_s202.json` (локально), посчитаны тем же `cortex_table`.
 
 ## Почему это память, а не проводка (WORKLOG §74b, §74c)
 Сравнение: кора училась во сне (M) против той же сети без обучения (N), обе после отключения гиппокампа.
