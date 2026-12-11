@@ -1,0 +1,24 @@
+{
+  "source": "out/nous/mem10.json (facts m0..m9, slot order); questions written 2026-12-11 for plan task 4, step 1",
+  "questions": {
+    "0": ["Who founded the Glenn L. Martin Company?", "Which person started the aircraft maker Glenn L. Martin Company?", "Who was the founder of the Martin company?"],
+    "1": ["Where did Ian Marter die?", "In which city did the actor Ian Marter pass away?", "What is the place of death of Ian Marter?"],
+    "2": ["Who created Katniss Everdeen?", "Which author invented the character Katniss?", "Who is the creator of the Hunger Games heroine Katniss Everdeen?"],
+    "3": ["What religion is Princess Alice, Duchess of Gloucester affiliated with?", "Which church did the Duchess of Gloucester belong to?", "What was Princess Alice's faith?"],
+    "4": ["Who played Edward Cullen?", "Which actor portrayed Edward Cullen in the films?", "Who performed the role of the vampire Edward Cullen?"],
+    "5": ["Who created Macbeth?", "Who wrote the play Macbeth?", "Which playwright is the author of Macbeth?"],
+    "6": ["What position does Shawn Bradley play?", "Which basketball position did Shawn Bradley play?", "What was Shawn Bradley's role on the court?"],
+    "7": ["Who is the author of Red Storm Rising?", "Who wrote the novel Red Storm Rising?"],
+    "8": ["What country is Meilen Tu a citizen of?", "Which nationality does Meilen Tu have?", "Where is the tennis player Meilen Tu a citizen?"],
+    "9": ["Who is the author of Rising?", "Who wrote the book Rising?"]
+  },
+  "off_topic": [
+    "What is the capital of France?", "How many legs does a spider have?", "What is the boiling point of water?",
+    "Who painted the Mona Lisa?", "When did the Second World War end?", "What is the largest planet in the solar system?",
+    "How do I bake sourdough bread?", "What is the speed of light?", "Which language is spoken in Brazil?",
+    "What is the tallest mountain on Earth?", "How many players are on a football team?", "What does DNA stand for?",
+    "Who discovered penicillin?", "What is the currency of Japan?", "How long is a marathon?",
+    "What is photosynthesis?", "Which ocean is the largest?", "Who composed the Moonlight Sonata?",
+    "What year did humans land on the Moon?", "How many bones are in the human body?"
+  ]
+}

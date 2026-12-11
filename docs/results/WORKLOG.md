@@ -3178,3 +3178,20 @@ D = Δ_C − Δ_B. Exact one-sided sign-flip test over 8 seeds, 95% bootstrap CI
 - **No effect shown:** otherwise; "bounded" if the CI of mean Δ_C lies inside ±0.15.
 Descriptive: captures per pattern label, M − N per arm (all patterns), EC LV Hz per arm.
 Prediction: gate shown 35%; no effect shown 50%; partial 15%.
+
+## §82. Task 4, step 1: do text codes on EC LII separate facts? (no simulation; pre-registered 2026-12-11, before any run)
+
+**Why.** Variant A of task 4 feeds a text code to EC LII instead of a ring slot. Before any model code, check that the
+code of a question overlaps the code of its own fact more than the codes of the other facts.
+**Method.** Facts m0–m9 (`out/nous/mem10.json`); 2–3 questions per fact in other words and 20 off-topic questions
+(`llm/bench/t4_questions.json`, written before the run). Embedding `all-MiniLM-L6-v2` (384 d, normalised) → Gaussian
+random projection to the 1,000 EC LII cells (1% model) → top-k cells. Overlap = shared cells / k. Primary k = 100;
+k = 50 and 200 descriptive. 8 projection seeds; results are means over them. Script `analysis/t4_codes.py`.
+- **PASS:** at k = 100, recall@1 by code overlap ≥ 0.80 over all 27 fact questions, and the own-fact overlap is above
+  the best other-fact overlap for ≥ 90% of them.
+- **FAIL (stop variant A, as in the plan):** the own-fact overlap is not above the best other-fact overlap on average.
+- Otherwise **weak**: go on, but report it as a limit.
+Descriptive: recall@1 by plain cosine on the embeddings (the vector-search baseline), the m7/m9 pair (near-identical
+facts) separately, and the AUC of "best fact overlap" between fact questions and off-topic questions (an upper bound
+for a model-side "do not remember").
+Prediction: PASS 70% (a random projection keeps cosine order roughly; top-k adds noise), weak 25%, FAIL 5%.
