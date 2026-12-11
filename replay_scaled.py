@@ -952,7 +952,7 @@ def place_field_gain(field_centers, pattern_center, sigma):
 
 def make_place_field_drive(population, field_centers, pattern_center, sigma,
                             t0_ms, dur_ms, base_rate, peak_rate,
-                            weight, delay=1.0, mask=None):
+                            weight, delay=1.0, mask=None, gain=None):
     """Per-cell poisson_generator batch, rate = base_rate + gain*peak_rate.
 
     Same mechanics as make_replay_trigger/make_staggered_replay_drive (fixed
@@ -961,7 +961,8 @@ def make_place_field_drive(population, field_centers, pattern_center, sigma,
     peak_rate need the same empirical bracketing every other DG/EC parameter
     in this model has needed; there is no principled a-priori value.
     """
-    gain  = place_field_gain(field_centers, pattern_center, sigma)
+    if gain is None:   # WORKLOG 83 (--ec-codes): a given gain per cell replaces the ring tuning curve
+        gain = place_field_gain(field_centers, pattern_center, sigma)
     if mask is not None:            # WORKLOG 64: partial cue, only these cells get the pattern drive
         gain = gain * mask
     rates = base_rate + gain * peak_rate
@@ -5164,6 +5165,10 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
                 gw.create_dataset(_k, data=_v, **compress)
 
         # --ec-memories: which database memory each pattern stands for
+        if net.get("ec_codes") is not None:   # WORKLOG 83
+            gc_ = h5.create_group("ec_codes")
+            for _p, _c in enumerate(net["ec_codes"]):
+                gc_.create_dataset(str(_p), data=np.asarray(_c, dtype=np.int32))
         _em = net.get("ec_memories")
         if _em:
             gm = h5.create_group("ec_memories")
@@ -6012,6 +6017,10 @@ Dentate gyrus (Phase 6.2):
              "resumes cycling normally through all patterns. Unset (default) "
              "= no change, all patterns cycle evenly from epoch 0.")
     parser.add_argument(
+        "--ec-codes", default=None, metavar="JSON",
+        help="WORKLOG 83 (plan task 4): JSON list, one list of EC LII cell indices per pattern; the pattern drive goes "
+             "to these cells instead of a ring location. Needs --pattern-source ec-lii.")
+    parser.add_argument(
         "--ec-memories", default=None, metavar="JSON",
         help="LLM step 3a, option A. A memory file from llm/nous_export.py: "
              "memory slot s is EC LII pattern s (the place-field drive of "
@@ -6400,6 +6409,12 @@ def setup_run(args, parser, run):
         parser.error(f"--lv-pool-k must be larger than the {LV_POOL_ACTIVE_K} active inputs")
     if args.lv_rewire_frac > 0 and args.lv_pool_k <= 0:
         parser.error("--lv-rewire-frac requires --lv-pool-k")
+    if args.ec_codes is not None:
+        import json as _json
+        with open(args.ec_codes, encoding="utf-8") as _f:
+            args.ec_codes_data = _json.load(_f)
+        if args.pattern_source != "ec-lii" or len(args.ec_codes_data) != args.n_patterns:
+            parser.error("--ec-codes needs --pattern-source ec-lii and one code per pattern (--n-patterns)")
     if args.ec_memories is not None:
         if args.pattern_source not in ("ec-lii", "both"):
             parser.error("--ec-memories requires --pattern-source ec-lii or both")
@@ -6620,6 +6635,23 @@ def build_model(args, run):
         _pf_rng = np.random.default_rng(
             (args.seed if args.seed is not None else 42) + 13)
         ec_field_centers = assign_place_fields(N_ec_lii, _pf_rng)
+    run.ec_code_gain = None
+    if args.ec_codes is not None:
+        # WORKLOG 83 (plan task 4, step 4): the drive of pattern p = its code cells (gain 1), not a ring location.
+        # The hippocampal index stays: a code cell of p gets the ring position p / n_patterns, so the EC LII group
+        # labels, the clustered EC LII -> DG path and the mossy-fibre grouping follow the code; a cell in several
+        # codes takes the first; other cells keep their random position.
+        _P = max(1, run.net["n_patterns"])
+        run.ec_code_gain = np.zeros((_P, N_ec_lii))
+        for _p in reversed(range(_P)):
+            _c = np.asarray(args.ec_codes_data[_p], dtype=int)
+            if _c.min() < 0 or _c.max() >= N_ec_lii:
+                raise ValueError(f"--ec-codes: pattern {_p} has a cell outside 0..{N_ec_lii - 1}")
+            ec_field_centers[_c] = _p / _P
+            run.ec_code_gain[_p, _c] = 1.0
+        run.net["ec_codes"] = args.ec_codes_data
+        print(f">>> EC LII codes (--ec-codes): {_P} patterns, "
+              f"{', '.join(str(len(c)) for c in args.ec_codes_data)} cells; ring drive off")
     if args.ec_lii:
         ec_group_of = ec_lii_group_labels(N_ec_lii, run.net["n_seq_groups"],
                                           max(1, run.net["n_patterns"]), ec_field_centers)
@@ -6679,14 +6711,16 @@ def build_model(args, run):
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, f_s, f_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight, mask=mask)
+                weight=args.ec_pattern_weight, mask=mask,
+                gain=None if run.ec_code_gain is None else run.ec_code_gain[pat_idx])
             if args.no_swr_rev:
                 continue
             make_place_field_drive(
                 run.ec_module.population, ec_field_centers, pattern_center,
                 args.place_field_sigma, r_s, r_dur,
                 args.ec_pattern_base_rate, args.ec_pattern_peak_rate,
-                weight=args.ec_pattern_weight, mask=mask)
+                weight=args.ec_pattern_weight, mask=mask,
+                gain=None if run.ec_code_gain is None else run.ec_code_gain[pat_idx])
         print(f"    {n_pat} pattern(s) as ring locations, sigma="
               f"{args.place_field_sigma}, base={args.ec_pattern_base_rate} Hz, "
               f"peak={args.ec_pattern_peak_rate} Hz  ** "

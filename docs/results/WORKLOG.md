@@ -3198,7 +3198,7 @@ Prediction: PASS 70% (a random projection keeps cosine order roughly; top-k adds
 
 ### §82 result (2026-12-11 20:40): PASS; also step 2 (baselines) on the same set
 
-`out/emb_venv/bin/python analysis/t4_codes.py` (8 projection seeds):
+`out/emb_venv/bin/python analysis/t4_codes.py` (8 projection seeds; 28 fact questions — the pre-registration says 27, a counting slip that does not change the rule):
 
 | k | recall@1 (code overlap) | own > best other | own overlap | best other | m7/m9 | off-topic AUC |
 |---|---|---|---|---|---|---|
@@ -3214,3 +3214,16 @@ Prediction: PASS 70% (a random projection keeps cosine order roughly; top-k adds
   beat it here; a comparison that can show a difference is task 5 (sleep-only), not recall@1 on this set.
 - The code keeps a gap of about 0.3 between own and best other overlap at k = 50–100: that is the margin the model's
   EC LII → EC LV readout has to keep.
+
+## §83. Task 4, step 4: `--ec-codes` (code, 2026-12-11)
+
+`--ec-codes FILE` (JSON: one list of EC LII cell indices per pattern) replaces the ring drive: the pattern drive goes to
+the code cells (gain 1), the others get the base rate. The hippocampal index stays: a code cell of pattern p gets the ring
+position p / n_patterns, so the EC LII group labels, the clustered EC LII → DG path and the mossy-fibre grouping follow
+the code (a cell in several codes takes the first; other cells keep their random position).
+**Deviation from the plan text (step 4 said "clustering off with codes").** With clustering off, `--mf-group-frac` (needed
+by the §74b config) is not allowed, so the codes-vs-ring comparison (step 5) would also change the DG → CA3 wiring. With the
+code-derived positions, step 5 compares only the input. **Decision D3 changes:** the input is no longer a slot (a).
+Codes are written by `analysis/make_ec_codes.py` (random, or text as §82). S0 digest `8631eb29…` unchanged. Smoke test
+(1% CPU, 6 blocks, random codes k 100): EC LII spikes per cell in the event window 0.27–0.37 in code cells, 0.00–0.02 in
+the others; codes saved in `ec_codes/`.
