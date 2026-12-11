@@ -3290,3 +3290,25 @@ Prediction: recall works at F = 3 (65%), F = 6 (45%), F = 10 (25%); "do not reme
 Code check (2026-12-11 21:35): S0 digest `8631eb29…` unchanged. Smoke test (1% CPU, 3 facts, text codes k 300, 15
 probes, 33 blocks): probes in turn, arm M on the first pass and N on the second; EC LII spikes per cell 0.30–0.34 in the
 probe's cells, 0.00 in the others; `epoch_weights/lii_lv_M` has one row per learning block.
+
+## §86. Plan task 7.3: DG size of every 12% result (audit, 2026-12-11, no new runs)
+
+Rule 3 of the plan: every 12% result carries its DG size. Read from the flag files each section names (`m1.flags`,
+`L48.flags`, `p67.flags` all set `--dg-scale 1`; `h17.flags` sets `--dg-scale 12`) and from the section text.
+
+| Section | 12% result | DG | NEST GPU delay bug (§79) |
+|---|---|---|---|
+| §59, §60, §61, §62, §63, §64, §65 | `m1` / `L48` wiring, GPU | **DG 1%** | 0.12% wrong delays onto CA1 PYR |
+| §67 (12% GPU replication) | EC LII → EC LV after the cut | **DG 1%** | same |
+| §74c, §74e | sleep gain ×1.3 test, 4 seeds | **DG 1%** | same |
+| §78 | v2 LLM, 6–20 facts | **DG 1%** | same |
+| §69 | H17 and its twin | **true 12% DG** (`h17.flags`) | DG 11 already has 14% wrong delays onto granule cells; DG 12 has more connections. **§69 ran inside the bug** |
+| §74d | `--dg-scale 11` | 92% DG | the bug itself (§79) |
+| §77 | DG 3 … 12 diagnosis | per run | DG ≥ 11 affected |
+
+- Every 12% result in this log except §69 and the diagnoses is **DG 1%**: the hippocampal input stage is 1/12 of its
+  12% size. None of them is a full 12% model.
+- **§69 is not valid as written:** H17 and its twin ran at DG 12 on NEST GPU, above the 2^24-connection limit, so part of
+  the DG delays were wrong in both arms. Its reading ("G2 and G1 at 12% are wiring") needs a rerun at DG 1 or on CPU before
+  it is used. Marked here; the §69 text is not changed.
+- RESULTS.md is the upstream file and is not edited here.
