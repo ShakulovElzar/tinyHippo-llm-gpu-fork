@@ -3747,3 +3747,31 @@ Prediction: F 3 60%, F 10 40% (12 test blocks at F 3, so one seed can miss by ch
 - Open point: CA1. The population burst at 20–70 ms drives most CA1 cells whatever the fact is (§97).
 - F 10 runs go on to the end (40 test blocks per seed, more exact than 12), but they do not change this verdict.
 - Prediction (60%) wrong.
+
+### §99, F 10 (2026-12-12): FAIL, descriptive
+
+Path accuracy 0.28 (seed 1414, shuffled 0.23) and 0.30 (2222, shuffled 0.05); rule ≥ 0.50. CA1 decoding 0.40 and 0.66. The F 3 verdict stays.
+
+### §91, calibration seed 202, F 10 at 12% (DG 1%) (2026-12-12): gate PASS
+
+- Decoding in sleep: CA3 0.97, CA1 0.99, EC LII 0.99, **EC LV 1.00** (gate ≥ 0.80).
+- Questions after the cut: **recall@1 M 0.79, N 0.00** (28 questions, chance 0.10); AUC question against off-topic 0.88 (N 0.38). Threshold 0.0200.
+- With the fixed baseline of §98 (one question at a time): recall 0.79, AUC of the best correlation 0.91.
+- This is the calibration seed, not the test. The test runs on 2222, 2323, 2424, 2525 (`out/em/box_queue91.sh`, 2 at a time).
+
+### §94, interim (2026-12-12): F 10 at 1% with the repaired replay, 2 of 5 seeds
+
+| seed | EC LV decoding in sleep | recall@1 M / N | AUC M | mean of the 2–3 questions of a fact, M |
+|---|---|---|---|---|
+| 202 (calibration) | 0.96 | 0.21 / 0.07 | 0.53 | 0.40 |
+| 2222 | 0.97 | 0.46 / 0.07 | 0.65 | 0.70 |
+
+- Replay is repaired, and recall rises from 0.09 (§89) but stays far below 12%.
+- Exploratory cause (`analysis/diag_p89.py`, `probe_average.py`): the learned weights are right. The mean wake pattern of a fact through the weights
+  points to the right fact in 1.00 of cases; a single question in 0.64–0.71 (12%: 0.96). An answer has about 500 EC LV spikes at 1% and 6,000 at 12%.
+  So the third loss at 1% is the noise of one short presentation in a small network, not the memory.
+
+### §89 B, amendment (2026-12-12 13:50, before any run of part B is scored): CPU instead of GPU
+
+The GPU goes to §91. The first 4 GPU runs of part B were stopped unfinished and are not used. Both arms, all 8 seeds run on the Mac with
+CPU NEST (`out/em/p89b_mac.sh ARM SEED`, files `p89bc_*`), so the comparison does not mix backends. Flags, seeds and rule stay.
