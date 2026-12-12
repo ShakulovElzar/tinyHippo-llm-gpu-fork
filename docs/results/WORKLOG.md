@@ -3775,3 +3775,9 @@ Path accuracy 0.28 (seed 1414, shuffled 0.23) and 0.30 (2222, shuffled 0.05); ru
 
 The GPU goes to §91. The first 4 GPU runs of part B were stopped unfinished and are not used. Both arms, all 8 seeds run on the Mac with
 CPU NEST (`out/em/p89b_mac.sh ARM SEED`, files `p89bc_*`), so the comparison does not mix backends. Flags, seeds and rule stay.
+
+### LLM v2 readout moved to the sleep reference (2026-12-12, after the §89 A pass at 3 facts)
+
+`cortex_table` (`llm/backends/tinyhippo.py`) now takes the template from the sleep blocks. No change to the run or the model.
+Saved run of §78 (3 facts, seed 202, 1% CPU): mean diagonal 0.72 → **0.94** (1.00 / 0.83 / 1.00). Same data, one seed: a check, not a test.
+`tests/test_tinyhippo.py`: 6 pass. Still open in v2: the text picks the slot (TF-IDF); the question code is not fed to the model there.

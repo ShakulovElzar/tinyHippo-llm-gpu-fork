@@ -166,9 +166,9 @@ class TinyHippoBackend:
 
 def cortex_table(h5_path: str) -> np.ndarray:
     """v2 (WORKLOG §74b): P[q, p] = fraction of the post-cut cue blocks of pattern q (arm M, cue fraction > 0) whose
-    EC LV response matches the template of pattern p. Template = EC LV 30-50 ms in the blocks between the end of sleep
-    and the cut (hippocampus intact); test = EC LV 0-120 ms, minus the mean over the blocks with the same cue fraction.
-    Same readout as analysis/score_reinstate.py."""
+    EC LV response matches the template of pattern p. Template = EC LV 30-50 ms in the sleep blocks, the activity that
+    taught the synapses (WORKLOG §88, §89; the wake blocks were used until then); test = EC LV 0-120 ms, minus the mean
+    over the blocks with the same cue fraction. Same readout as "sleep" in analysis/score_sleep_template.py."""
     import h5py
     sys.path.insert(0, str(REPO / "analysis"))
     import score_reinstate as R
@@ -180,7 +180,7 @@ def cortex_table(h5_path: str) -> np.ndarray:
         y, P = np.asarray(f.attrs["epoch_pattern"]), int(f.attrs["n_patterns"])
         arm, frac = f["lii_lv/arm_of_epoch"][:], f["cue/frac"][:]
         A, B = R.counts(f, "ec_lv", (30, 50)), R.counts(f, "ec_lv", (0, 120))
-    tm = np.arange(U, L)
+    tm = np.arange(U)
     T = np.stack([A[tm][y[tm] == p].mean(0) for p in range(P)])
     table = np.zeros((P, P))
     for fr in sorted(set(frac[L:]) - {0.0}):
@@ -193,7 +193,7 @@ class TinyHippoCortexBackend(TinyHippoBackend):
     """v2: the answer comes from the cortex alone, after the hippocampus is cut (WORKLOG §74b config).
 
     ``sleep(n)``: n rounds of sleep (one block per slot): the hippocampus replays every memory and the EC LII -> EC LV
-    synapses learn from it (CA1 -> EC LII x 1.3 in sleep). Then 4 rounds awake with the hippocampus intact (template),
+    synapses learn from it (CA1 -> EC LII x 1.3 in sleep). Then 4 rounds awake with the hippocampus intact (as tested),
     the cut of CA1 -> cortex, and 6 rounds of partial cues (50% / 25% of EC LII, 3 rounds each). Tested config: 3 slots, 8
     rounds. The 0% cue rounds of §74b are left out: ``cortex_table`` never reads them (14% less run time).
     ``recall(cue)``: the text picks slot q as in v1; the model answers with row q of ``cortex_table``.
