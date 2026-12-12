@@ -1,6 +1,6 @@
 #!/bin/bash
 # §91 one run on the GPU box, 12% (DG 1%): p91_one.sh F SEED
-cd ~/th-work; export TINYHIPPO_GPU_GEN_POOL=1000000
+cd ~/th-work; export TINYHIPPO_GPU_GEN_POOL=1000000 TINYHIPPO_GPU_CUE_SLOTS=0
 F=$1; s=$2; o=out/em/p91_f${F}_s$s
 np=$(python3 -c "import json; print(len(json.load(open('out/em/p91_probes_f${F}_s$s.json'))['codes']))")
 U=$((8*F)); L=$((12*F)); N=$((L + 2*np))

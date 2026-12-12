@@ -1,0 +1,81 @@
+== prof1
+PROF groups: {'multimeter': 1, 'sine': 13, 'poisson': 137, 'recorder': 15, 'neuron': 17} neurons 22754 generator nodes used 169870 GPU nodes 1022805 connections 6508670
+PROF generator connections 169410 max per generator 1
+PROF backend Simulate 50 ms: 89.51 ms per model ms
+PROF bare, 1 ms calls: 50 x 1.0 ms: 93.49 ms per model ms
+PROF bare, 10 ms calls: 5 x 10.0 ms: 87.59 ms per model ms
+PROF bare, 50 ms call: 1 x 50.0 ms: 86.77 ms per model ms
+PROF bare, 0.1 ms calls: 50 x 0.1 ms: 81.64 ms per model ms
+  poisson_generator_time: 8.98157
+  neuron_Update_time: 12.5453
+  DeliverSpikesToInputBuffers_time: 82.9243
+  GetSpike_time: 3.06588
+  SpikeReset_time: 0.189889
+  CUDA_global_memory_allocation_time: 0.0552023
+  CUDA_global_memory_deallocation_time: 0.0768175
+Simulation time: 117.935
+PROF all generators 0 Hz, 1 ms calls: 50 x 1.0 ms: 87.06 ms per model ms
+PROF all generators 0 Hz, 50 ms call: 1 x 50.0 ms: 86.07 ms per model ms
+PROF 0 Hz and all cells silent, 1 ms calls: 50 x 1.0 ms: 95.62 ms per model ms
+PROF 0 Hz and all cells silent, 50 ms call: 1 x 50.0 ms: 76.52 ms per model ms
+== prof_solo
+PROF groups: {'sine': 13, 'recorder': 15, 'poisson': 137, 'multimeter': 1, 'neuron': 17} neurons 22754 generator nodes used 169870 GPU nodes 1022805 connections 6508670
+PROF generator connections 169410 max per generator 1
+PROF backend Simulate 50 ms: 28.69 ms per model ms
+PROF bare, 1 ms calls: 50 x 1.0 ms: 25.42 ms per model ms
+PROF bare, 10 ms calls: 5 x 10.0 ms: 25.65 ms per model ms
+PROF bare, 50 ms call: 1 x 50.0 ms: 21.26 ms per model ms
+PROF bare, 0.1 ms calls: 50 x 0.1 ms: 18.12 ms per model ms
+  poisson_generator_time: 7.45404
+  neuron_Update_time: 10.2439
+  DeliverSpikesToInputBuffers_time: 8.71944
+  GetSpike_time: 2.41444
+  SpikeReset_time: 0.150225
+  CUDA_global_memory_allocation_time: 0.0307097
+  CUDA_global_memory_deallocation_time: 0.0164519
+Simulation time: 30.7287
+PROF all generators 0 Hz, 1 ms calls: 50 x 1.0 ms: 20.95 ms per model ms
+PROF all generators 0 Hz, 50 ms call: 1 x 50.0 ms: 18.40 ms per model ms
+PROF 0 Hz and all cells silent, 1 ms calls: 50 x 1.0 ms: 13.91 ms per model ms
+PROF 0 Hz and all cells silent, 50 ms call: 1 x 50.0 ms: 23.95 ms per model ms
+== prof_solo0
+PROF groups: {'poisson': 137, 'multimeter': 1, 'neuron': 17, 'sine': 13, 'recorder': 15} neurons 22754 generator nodes used 169870 GPU nodes 1022754 connections 6508670
+PROF generator connections 169410 max per generator 1
+PROF backend Simulate 50 ms: 5.64 ms per model ms
+PROF bare, 1 ms calls: 50 x 1.0 ms: 4.60 ms per model ms
+PROF bare, 10 ms calls: 5 x 10.0 ms: 4.26 ms per model ms
+PROF bare, 50 ms call: 1 x 50.0 ms: 4.28 ms per model ms
+PROF bare, 0.1 ms calls: 50 x 0.1 ms: 4.39 ms per model ms
+  poisson_generator_time: 0.172052
+  neuron_Update_time: 3.01618
+  DeliverSpikesToInputBuffers_time: 2.63038
+  GetSpike_time: 2.63232
+  SpikeReset_time: 0.159192
+  CUDA_global_memory_allocation_time: 0.027428
+  CUDA_global_memory_deallocation_time: 0.0145706
+Simulation time: 10.1599
+PROF all generators 0 Hz, 1 ms calls: 50 x 1.0 ms: 13.61 ms per model ms
+PROF all generators 0 Hz, 50 ms call: 1 x 50.0 ms: 10.36 ms per model ms
+PROF 0 Hz and all cells silent, 1 ms calls: 50 x 1.0 ms: 4.74 ms per model ms
+PROF 0 Hz and all cells silent, 50 ms call: 1 x 50.0 ms: 3.95 ms per model ms
+== slots 3 vs 0, seed 202, 21 blocks
+paused:  8616 8653 8690 9018 18:10:54
+slots 0 exit 0 18:12:28     Epoch 21/21 done (85.5s elapsed)
+slots 3 exit 0 18:20:24     Epoch 21/21 done (468.2s elapsed)
+resumed 18:20:24
+ca1_basket        58805    58805  IDENTICAL
+ca1_olm           26089    26089  IDENTICAL
+ca1_pyr          249155   249155  IDENTICAL
+ca3_deep          36626    36626  IDENTICAL
+ca3_int_deep      17540    17540  IDENTICAL
+ca3_int_sup       51281    51281  IDENTICAL
+ca3_sup           56348    56348  IDENTICAL
+dg_basket          3973     3973  IDENTICAL
+dg_gc             35650    35650  IDENTICAL
+dg_mc_high            0        0  IDENTICAL
+dg_mc_low          2777     2777  IDENTICAL
+ec_lii             1911     1911  IDENTICAL
+ec_lv             16684    16684  IDENTICAL
+mpfc               4757     4757  IDENTICAL
+mpfc_int           2233     2233  IDENTICAL
+w_M identical: True max diff 0.0

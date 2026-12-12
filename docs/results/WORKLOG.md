@@ -3989,3 +3989,48 @@ Fresh seeds 2626, 2727, 2828, 2929. Script `out/em/p100_one.sh SEED`. Starts aft
 Reported without a rule: the full curve, D1 − N, AUC per arm.
 **Limit of the claim.** A PASS shows that more replay gives better recall. It does not show that sleep is better than the same number of wake repeats.
 Prediction: D1 0.45, D2 0.70, D4 0.85, M 0.92; PASS 80%.
+
+### §100, amendment (2026-12-12 19:20, before any run): the wake blocks stay
+
+The cut directly after the last sleep block stops the run: `--sleep-ca1-ec-gain` restores the CA1 → EC LII build weights in that block, after the cut
+has set them to 0, and its check fails (seen in a 21-block trial at 1%). The check works as intended: without it the cut would be undone.
+So the blocks between sleep and the cut stay as in §91 (80 sleep, cut at 120). Arms, seeds and the rule do not change.
+
+### §5.2 / §5.3 of the plan, offline check (2026-12-12, `analysis/forget_offline.py`, `s101_offline_forget.txt`)
+
+Recorded sleep events of three 12% runs (DG 1%, 10 facts), put in a new order, through the learning rule. Linear, no spiking cortex, so an upper estimate.
+
+| recall of facts A | after night 1 | night 2 without A | without A, B 4 times over | night 2 with A |
+|---|---|---|---|---|
+| 202 / 2222 / 2323 | 0.93 / 0.98 / 1.00 | 0.88 / 0.85 / 0.95 | 0.69 / 0.64 / 0.78 | 0.93 / 1.00 / 1.00 |
+
+Facts that are not replayed lose recall, replayed ones keep it. With an equal night 2 the loss is small (0.05–0.13); with 4 times more new events it is
+0.22–0.34. So the 5.2 test needs a strong night 2. Similar facts: the set of 10 holds one close pair (7 and 9, code overlap 0.74, others ≤ 0.43), 4 questions
+per run. The cortex mixes them up (own fact 7 of 12, partner 4), a search on the codes gets 12 of 12. One pair is too few for test 5.3: it needs a fact set with more pairs.
+
+## §101. NEST GPU speed: the time went into unused generators (2026-12-12)
+
+**Why.** A block took the same time at 1% and 12%, and published networks of this size run near real time on an older GPU, while this model was about 34 times
+slower than real time. So §78 ("the 25 ms per 1 ms is the model's own network load") had to be checked again.
+
+**Measured** (`gpu_spike/prof_gpu.py`, 1%, own other runs paused for the solo rows; `s101_gpu_speed.txt`):
+
+| state of the GPU | wall ms per model ms |
+|---|---|
+| 5 processes at once | 87–93 |
+| one process | 18–25 |
+| one process, all generators at 0 Hz and all cells silent | 14–24 |
+| **one process, `TINYHIPPO_GPU_CUE_SLOTS=0`** | **4.3–4.6** |
+
+**Reading.**
+- The time does not depend on spikes. **The §78 conclusion is wrong** for 1%: it is a fixed cost per step, not network load.
+- The backend makes 3 spare cue generators per population (51 NEST GPU node groups). NEST GPU starts separate kernels for each group in every 0.1 ms step.
+  They have weight 0 and serve only cues that are created during a run (`--cortical-recall`, G2). The runs of §67–§100 do not use them; a run that needs one stops with an error.
+- Processes that share the GPU wait for each other in every step. Four at once finish about the same work per hour as one after another.
+
+**Same result?** 1%, seed 202, 21 blocks with learning, the cut and 4 arms, 3 spare generators against 0: **every spike of all 15 recorded populations and all learned weights are
+identical.** Simulation time 85 s without; the run with them took 468 s, part of it with the GPU shared, so the ratio of 3–5 comes from the table, not from this pair.
+**12%:** two runs at once now take 21 s per block each, against 50 s each before (then with two 1% runs beside them).
+**Change:** run scripts set `TINYHIPPO_GPU_CUE_SLOTS=0`. Model code and backend code are unchanged. The unfinished runs of §91 (F 10, 2424 and 2525) and §94 (F 6, 2323 and 2424)
+were stopped and started again from block 0 with this setting (`out/em/box_queue_fast.sh`), same flags and seeds.
+**Open:** a profile at 12%, where the rest of the time is not explained yet.

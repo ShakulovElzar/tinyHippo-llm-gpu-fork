@@ -1,6 +1,6 @@
 #!/bin/bash
 # §94 one run on the GPU box: p94_one.sh F SEED  (p89a_one.sh plus 40 CA3 groups and Schaffer in-degree 94)
-cd ~/th-work; export TINYHIPPO_GPU_GEN_POOL=1000000
+cd ~/th-work; export TINYHIPPO_GPU_GEN_POOL=1000000 TINYHIPPO_GPU_CUE_SLOTS=0
 F=$1; s=$2; o=out/em/p94_f${F}_s$s
 np=$(python3 -c "import json; print(len(json.load(open('out/em/p85_probes_f${F}_s$s.json'))['codes']))")
 U=$((8*F)); L=$((12*F)); N=$((L + 2*np))

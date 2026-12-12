@@ -1,0 +1,9 @@
+p91_f10_s202.h5 fact 7: own 1, partner 9 1, other 0; own - partner corr -0.001
+p91_f10_s202.h5 fact 9: own 0, partner 7 1, other 1; own - partner corr +0.000
+p91_f10_s202.h5 recall of A: after night 1 0.93 | night 2 without A 0.88 | without A, B x4 0.69 | with A 0.93
+p91_f10_s2222.h5 fact 7: own 2, partner 9 0, other 0; own - partner corr +0.060
+p91_f10_s2222.h5 fact 9: own 1, partner 7 1, other 0; own - partner corr +0.014
+p91_f10_s2222.h5 recall of A: after night 1 0.98 | night 2 without A 0.85 | without A, B x4 0.64 | with A 1.00
+p91_f10_s2323.h5 fact 7: own 1, partner 9 1, other 0; own - partner corr +0.001
+p91_f10_s2323.h5 fact 9: own 2, partner 7 0, other 0; own - partner corr +0.024
+p91_f10_s2323.h5 recall of A: after night 1 1.00 | night 2 without A 0.95 | without A, B x4 0.78 | with A 1.00
