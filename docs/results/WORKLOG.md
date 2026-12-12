@@ -3614,6 +3614,10 @@ Sleep decoding, F 10, seed 202: CA3 1.00, **CA1 1.00, EC LII 0.99, EC LV 1.00** 
 Only the Schaffer in-degree changed, so the low own-group share was the second loss. Both changes are needed: groups (CA3)
 and in-degree (CA1). EC LII gives 0.09 spikes per cell, as in the 3-fact runs. Prediction (55%) right. G 20 / K 188 still runs.
 
+**G 20 / K 188 (added 12:11): gate FAIL.** CA3 0.97, CA1 0.96, EC LII 0.90, EC LV 0.25. The in-degree repairs CA1 and EC LII here too,
+but EC LV does not decode the fact in 30–50 ms: the second impulse comes at 51 ms, after the window. As predicted (35%).
+So the cortex needs a correct impulse inside its learning window; G 40 (step 25.5 ms) gives it.
+
 ### §93 result (2026-12-12): F 3 FAIL; step 8 stops with this wiring
 
 | seed | CA3 decoding (chance 0.33) | held-out contrast, own set | set of another fact |
@@ -3656,9 +3660,9 @@ F 3, seed 202, no slot labels, wake, CA3 counts 0–120 ms (rule: decoding ≥ 0
 | 8 | 0.46 | 1.18 | 1.11 | 0.30 |
 | 16 | **1.00** | 1.26 | 0.91 | 0.47 |
 
-w 4 lies between two failing values and still runs. Verdict: **FAIL by the contrast rule** at every w, so §95 stops.
+w 4 (added 12:11): decoding 0.08, contrast 1.17 / 1.19, active 0.27. Verdict: **FAIL by the contrast rule** at every w, so §95 stops.
 Exploratory, first 30 ms only (before the population burst of 20–60 ms), own set = 264 cells (10%): at w 16 the own set is
-3.35 times more active than the rest, the set of another fact 1.31 times. At w 1 there is no such difference (1.73 / 1.56).
+3.33 times more active than the rest, the set of another fact 1.30 times. At w 1 there is almost no such difference (1.73 / 1.54).
 So at w 16 the fact does select CA3 cells, in the first 30 ms.
 
 ## §96. The early CA3 index on fresh seeds (pre-registered 2026-12-12, before any run)
