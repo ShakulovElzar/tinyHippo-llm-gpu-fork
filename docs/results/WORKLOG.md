@@ -3549,3 +3549,28 @@ the §78 run used the ring, and codes of different facts share cells.
 **Test.** Seeds 2222, 2323, 2424, 2525; F 10, then 6, then 3; threshold per F from seed 202. Readout and rules as §89 A
 (sleep reference primary): mean recall@1 (M − N) ≥ 0.20 and M > N on ≥ 3/4; mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4.
 Prediction: gate 75%; recall F 10 55%, F 6 70%, F 3 85%; "do not remember" F 10 35%, F 6 45%, F 3 50%.
+
+## §92. The second loss at 1%: CA3 → CA1 wiring (analysis and pilot, pre-registered 2026-12-12 before the pilot)
+
+**Code.** `grouped_fixed_connect` gives each CA1 cell `k_home = min(0.7 · K, group size)` inputs from its own CA3 group
+(K = 500). At 1% a group is smaller than 350 cells, so the 0.7 is never reached. The rest of the 500 comes from other groups.
+**Data** (`analysis/own_contrast.py`, seed 202, sleep): spikes per cell in cells of the replayed fact / in the other cells.
+
+| run | own inputs of 500 | drive of one group impulse (w) | CA3 | CA1 | EC LII |
+|---|---|---|---|---|---|
+| F 3, G 10, 1% (works) | 264 (53%) | 1,394 | 2.40 | 1.74 | 16.4 |
+| F 10, G 10, 1% | 264 (53%) | 1,394 | 1.54 | 0.81 | 0.81 |
+| F 10, G 20, 1% | 132 (26%) | 697 | 2.15 | **1.25** | 1.97 |
+| F 10, G 40, 1% | 66 (13%) | 348 | 2.04 | **1.15** | 1.83 |
+| F 10, G 35, 12% ring (works) | 350 (70%) | 2,100 | 4.69 | 3.86 | 32.7 |
+| F 20, G 35, 12% ring (fails) | 350 (70%) | 2,100 | 1.26 | 0.84 | 0.61 |
+
+- With G 20 and 40 CA3 has the same contrast as the working 3-fact run, but CA1 loses most of it. EC LII has a high
+  threshold: it answers only when the CA1 contrast is large.
+- With one group per fact (first impulse only) the fact's own CA1 cells fire less than the others.
+**Causal pilot.** Lower the Schaffer in-degree so that the own share is 70% again: G 40 with K 94 (66 own), G 20 with K 188
+(132 own). The code scales the weight by 1/K, so the mean drive stays; one group impulse becomes 1,853 w. Same seed, codes,
+gate as §90: decoding in sleep ≥ 0.80 in CA1 **and** EC LV (30–50 ms). Script `out/em/p92_pilot.sh F G K`. No code change.
+It can fail: the CA3 contrast (about 2) is still half of the 12% value, and fewer, stronger synapses add noise.
+Prediction: G 40 / K 94 passes 55%; G 20 / K 188 passes 35% (its second impulse comes at 51 ms, after the learning window).
+One seed: a pass is a reason for a test, not a result.
