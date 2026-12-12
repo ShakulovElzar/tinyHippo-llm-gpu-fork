@@ -3645,3 +3645,28 @@ Sleep scaffold pulses that fire CA3 cells bring about 8 spikes of weight 2.5, so
 **Calibration:** F 3, seed 202. Rule of §93: CA3 decoding ≥ 0.80 and held-out contrast ≥ 2.0; also the share of active CA3 cells ≤ 0.50
 (no runaway). The smallest passing w goes to the test: F 3 on seed 1414, then F 10 on both seeds, same rule.
 If no w passes, stop and look at DG. Prediction: some w passes 55%; the common burst can hide the input at every w.
+
+### §95 result (2026-12-12): no weight passes the rule; the input helps but the burst hides it
+
+F 3, seed 202, no slot labels, wake, CA3 counts 0–120 ms (rule: decoding ≥ 0.80, contrast ≥ 2.0):
+
+| w | CA3 decoding | contrast, own set | set of another fact | active cells |
+|---|---|---|---|---|
+| 1 (§93) | 0.08 | 1.19 | 1.19 | 0.25 |
+| 8 | 0.46 | 1.18 | 1.11 | 0.30 |
+| 16 | **1.00** | 1.26 | 0.91 | 0.47 |
+
+w 4 lies between two failing values and still runs. Verdict: **FAIL by the contrast rule** at every w, so §95 stops.
+Exploratory, first 30 ms only (before the population burst of 20–60 ms), own set = 264 cells (10%): at w 16 the own set is
+3.35 times more active than the rest, the set of another fact 1.31 times. At w 1 there is no such difference (1.73 / 1.56).
+So at w 16 the fact does select CA3 cells, in the first 30 ms.
+
+## §96. The early CA3 index on fresh seeds (pre-registered 2026-12-12, before any run)
+
+**Why.** The window and the set size of §95 were chosen after the result on seed 202. This is the test on other seeds.
+**Runs.** As §95 with `--ec-ca3-w 16`: F 3 and F 10, seeds 1414 and 2222 (`out/em/p95_one.sh F SEED 16`, Mac, CPU).
+**Rule per F, both seeds** (`analysis/ca3_index.py --early`): CA3 decoding in 0–30 ms ≥ 0.80; own-set contrast ≥ 2.0 (held out); and
+own contrast ≥ 1.5 × the contrast of another fact's set.
+PASS for F 3: write step 8b (sleep replays the set of cells recorded in wake, not an assigned group). F 10 decides the fact count.
+FAIL for F 3: stop, and look at the DG path.
+Prediction: F 3 80%, F 10 55% (10 codes share more cells, so the sets overlap more).
