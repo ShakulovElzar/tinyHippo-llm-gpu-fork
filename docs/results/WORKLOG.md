@@ -3522,3 +3522,30 @@ Readout: `analysis/sleep_loo.py`. A value of G goes on if decoding is ≥ 0.80 i
 If both pass, the smaller G is used. If none passes, stop: F 10 then needs 12%.
 **Test, only if the pilot passes.** §89 A again with this G for all F (3, 6, 10), same rules, fresh seeds 2222, 2323, 2424, 2525,
 threshold from seed 202. Prediction: G 40 passes the pilot 60%, G 20 35%.
+
+### §90 result (2026-12-12): pilot FAIL, no test run
+
+Decoding of the replayed fact in sleep, F 10, seed 202, chance 0.10 (`analysis/sleep_loo.py`):
+
+| G (groups per fact) | CA3 | CA1 | EC LII | EC LV 30–50 ms |
+|---|---|---|---|---|
+| 10 (1), §89 | 0.31 | 0.24 | 0.15 | 0.10 |
+| 20 (2) | **1.00** | 0.76 | 0.36 | 0.20 |
+| 40 (4) | **1.00** | 0.35 | 0.35 | 0.55 |
+| 35 (3–4) at 12%, §78 run, ring | 1.00 | 1.00 | 1.00 | 1.00 |
+
+- The rule needs ≥ 0.80 in CA1 and EC LV: neither G passes. The favoured prediction (G 40 passes, 60%) was wrong.
+- More groups repair CA3. So the diagnosis of §89 holds for CA3, but it is not the whole cause at 1%.
+- The next loss is in CA1 and EC LII. EC LII gives 0.02 spikes per cell per sleep block, against 0.09 in a 3-fact run.
+- By the rule, 10 facts at 1% stop here and go to 12%.
+
+## §91. Questions as cues at 12% (DG 1%) (pre-registered 2026-12-12, before any run)
+
+**Question.** Same as §89 A, at the scale where the hippocampus replays 10 facts.
+**Config.** §89 A with `--scale 12 --dg-scale 1` (35 CA3 groups, the default). EC LII has 12,005 cells; codes have k = 3,600
+(the same 30% as 300 of 1,000), made by `out/em/p91_codes.sh`. Run script `out/em/p91_one.sh F SEED`. Model code unchanged.
+**Gate (seed 202, F 10):** decoding in sleep ≥ 0.80 in EC LV. If it fails, stop: codes do not replay at 12%. This can fail:
+the §78 run used the ring, and codes of different facts share cells.
+**Test.** Seeds 2222, 2323, 2424, 2525; F 10, then 6, then 3; threshold per F from seed 202. Readout and rules as §89 A
+(sleep reference primary): mean recall@1 (M − N) ≥ 0.20 and M > N on ≥ 3/4; mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4.
+Prediction: gate 75%; recall F 10 55%, F 6 70%, F 3 85%; "do not remember" F 10 35%, F 6 45%, F 3 50%.

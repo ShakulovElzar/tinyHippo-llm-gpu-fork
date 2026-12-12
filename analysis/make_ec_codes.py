@@ -7,11 +7,12 @@
           questions (label -1), with the same projection as `text` for the same K and SEED.
 Text codes: all-MiniLM-L6-v2 embedding -> Gaussian projection to the 1,000 EC LII cells (1%) -> top k (as §82)."""
 import json
+import os
 import sys
 
 import numpy as np
 
-N_EC = 1000
+N_EC = int(os.environ.get("N_EC", 1000))   # EC LII cells: 1,000 at 1%, 12,005 at 12% (WORKLOG 91)
 mode, src, k, seed, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]
 rng = np.random.default_rng(seed)
 if mode == "random":
