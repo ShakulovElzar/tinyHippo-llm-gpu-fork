@@ -2,7 +2,7 @@
 """WORKLOG §81: does a per-pattern modulator on EC LII -> EC LV capture make the high pattern better remembered after the
 cut? Files out/em/{PREFIX}_{C,B}_sSEED.h5. Per seed and arm: accuracy per true pattern (cue fractions > 0, the §67 match),
 Delta = [M(h) - mean M(low)] - [N(h) - mean N(low)], D = Delta_C - Delta_B; captures per EC LV cell label.
-Usage: score_p81.py [--prefix P] [--pilot] [SEED ...]   (h = seed position % 3 in the default list; --pilot: seed 202, h 0)"""
+Usage: score_p81.py [--sleep-ref] [--prefix P] [--pilot] [SEED ...]   (h = seed position % 3 in the default list; --pilot: seed 202, h 0)"""
 import os
 import sys
 
@@ -27,7 +27,7 @@ def per_pattern(path):
         w = f["lii_lv/w_M"][:].astype(float)
         post = f["lii_lv/post_gid"][:] - int(f["ec_lv"].attrs["gid_first"])
         cap = f["lii_lv/ltp_M"][:].astype(bool) if "ltp_M" in f["lii_lv"] else np.zeros(len(w), bool)
-    tm = np.arange(U, L)
+    tm = np.arange(U) if SLEEP_REF else np.arange(U, L)   # --sleep-ref: template from the sleep (teaching) blocks, §88
     T = np.stack([A[tm][y[tm] == p].mean(0) for p in range(P)])
     out = dict(teacher=loo_acc(A[:L], y[:L], P), L=float(np.mean(np.abs(w - 1))))
     lab = post % G % P
@@ -48,6 +48,8 @@ def delta(r, h):
 
 args = sys.argv[1:]
 prefix, pilot = "p81", False
+SLEEP_REF = "--sleep-ref" in args
+args = [a for a in args if a != "--sleep-ref"]
 if args[:1] == ["--prefix"]:
     prefix, args = args[1], args[2:]
 if args[:1] == ["--pilot"]:

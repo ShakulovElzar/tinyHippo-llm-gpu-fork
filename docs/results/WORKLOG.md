@@ -3427,3 +3427,46 @@ so it cannot be given to the modulator. The plan's task-3 criterion is not met. 
 **Decision (plan).** Task 3 stops here as a negative result. Steps 3 and 4 (novelty, importance from the LLM) set the
 level of a modulator that does not reach the memory, so they are not started. A later attempt needs PRP that is local to
 a part of the cell (dendritic branch), not more seeds of this version.
+
+### §88 result (2026-12-12 05:30, NEST GPU, 4 fresh seeds): FAIL by the rule; the diagnosis finds the readout, not the codes
+
+M − N: ring +0.39 / +0.56 / −0.06 / +0.83, mean **+0.431**; codes +0.11 / +0.11 / +0.17 / 0.00, mean **+0.097**. Limit −0.10: **FAIL.**
+(K 1010 also misses the validity limit: teacher 0.69.) Balanced labels are not the fix. Prediction (PASS 45%) wrong.
+
+**Diagnosis (exploratory, existing files; `analysis/diag_codes.py`, `analysis/score_sleep_template.py`,
+`out/box/p88/`).** The §67 readout compares the answer after the cut with the EC LV pattern of the WAKE blocks. The synapses
+were taught by the EC LV pattern of the SLEEP blocks. These two differ: same-pattern correlation over cells +0.23 (ring) and
++0.08 (codes). Scored against the sleep blocks, which never overlap with the test blocks:
+
+| run set | M − N, wake reference | M − N, sleep reference | M − S, sleep reference |
+|---|---|---|---|
+| §84 ring / codes (4 seeds) | +0.33 / +0.13 | +0.63 / +0.56 | +0.88 / +0.88 |
+| §88 ring / codes (4 seeds) | +0.43 / +0.10 | +0.57 / +0.63 | +0.97 / +0.93 |
+| §80 capture on / blocked (8) | +0.20 / +0.29 | +0.54 / +0.59 (8/8) | +0.88 / +0.88 |
+| §81 capture on / blocked, with decay (8) | +0.09 / +0.03 | **+0.41 (8/8) / +0.00 (3/8)** | — |
+
+Accuracy of M against sleep is 0.89–1.00 in §84 and §88 (chance 0.33).
+- Controls that could fail and do not: no learning (N) 0.11–0.67, near chance on average; wrong teacher (S) answers the
+  pattern it was taught (p − 1) in 0.72–1.00; a decayed trace (§81 B) gives +0.00.
+- Reading: learning in sleep works almost fully, and the codes carry it as well as the ring. The loss in §68–§88 scores is
+  the step from the sleep pattern to the wake pattern. **This is also a real limit of the model:** after the cut, the cortex
+  recalls what it replayed in sleep, which is not what EC LV did in wake.
+- §81 again with this reference (`score_p81.py --sleep-ref`): the modulator still has no effect (Δ_C +0.03, p 0.28).
+  Capture with decay does keep the memory (+0.41 against 0.00). §80 stays as it is: without decay capture is not needed.
+- All of this was found after the results, so it needs a registered test on fresh seeds. Old verdicts are not changed.
+
+## §89. Task 4, steps 6–7 (replaces §85) and the capture test, with the sleep reference (pre-registered 2026-12-12, before any run)
+
+**Why go on after two FAILs at step 5.** The gate asked if the codes carry the memory; its readout measured mostly the
+sleep–wake difference. This is a decision made after seeing the data; part A tests it on fresh seeds.
+**Readout (primary in both parts).** Reference = mean EC LV count 30–50 ms per fact over the sleep blocks (the replayed fact
+is known to the hippocampal index). Wake reference is reported as secondary, never swapped in.
+**Part A, questions as cues.** Config, schedule, probes and facts (F = 3, 6, 10) as §85, code version of §88.
+Calibration seed 202 (threshold only); test seeds 1414, 1515, 1616, 1717. Rules per F as §85:
+- recall works: mean recall@1 (M − N) ≥ 0.20 and M > N on ≥ 3/4 seeds;
+- "do not remember" works: mean confidence AUC (question vs off-topic, M) ≥ 0.70 and > 0.5 on ≥ 3/4 seeds.
+Reported: recall and false recall at the threshold that maximises their difference on seed 202.
+Prediction: recall F 3 85%, F 6 70%, F 10 50%; "do not remember" F 3 50%, F 6 45%, F 10 40%.
+**Part B, capture (after A).** §81 arms C and B with level 1 for every fact, seeds 1414 … 2121 (8). D = (M − N)_C − (M − N)_B.
+Capture keeps the memory under decay: mean D ≥ 0.15 and exact sign-flip p < 0.01. B forgets by construction; what can
+fail is C (captured synapses need not carry the fact). Prediction: passes 85%.
