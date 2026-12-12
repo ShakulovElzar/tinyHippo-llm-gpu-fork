@@ -3592,3 +3592,18 @@ Test seeds 1414, 1515, 1616, 1717; threshold from seed 202. Tables: `out/box/p89
 - Wake reference (secondary): F 3 M 0.62, N 0.33.
 - Baselines on the 10-fact set (§82): TF-IDF recall@1 0.93, vector search 1.00, off-topic AUC 1.00 for both. The SNN is below both.
 - Predictions: F 3 right; F 6 and F 10 recall (70%, 50%) wrong.
+
+## §93. Task 4 step 8a: does a fact select its own CA3 cells without slots? (pre-registered 2026-12-12, before any run)
+
+**Why.** The input has no ring, but the place of a fact in the hippocampus is still assigned: the pattern number sets its CA3
+groups, and EC LII labels taken from the codes set the wiring. To remove this, CA3 must select a distinct cell set for each
+fact from the input alone. If it does not, there is nothing to replay in sleep.
+**Runs.** CPU NEST (Mac), 1%, `out/em/p93_one.sh F SEED`: §89 flags, but every group fraction 0 (Schaffer, CA1 → EC LII,
+cortex including EC LV → CA3, mossy fibres, EC LII → CA3) and `--dg-ec-cluster-sigma 0`. Wake blocks only, 8 per fact, text codes.
+F 3 and F 10, seeds 202 and 1414. Model code unchanged.
+**Readout** (`analysis/ca3_index.py`): leave-one-out decoding in CA3; contrast of the fact's own CA3 set (N/F cells), chosen on
+the odd presentations and measured on the even ones. Null: the set of another fact.
+**PASS for an F:** on both seeds decoding ≥ 0.80 and contrast ≥ 2.0. 2.0 is the CA3 contrast in sleep of the runs of §92.
+F 10 fails and F 3 passes: go on with 3 facts. F 3 fails: stop step 8 with this wiring.
+Prediction: F 3 passes 60%, F 10 40%. Decoding alone is likely (the input differs); the contrast can fail, because random
+convergent wiring mixes the codes, and codes share about 30% of their cells.
