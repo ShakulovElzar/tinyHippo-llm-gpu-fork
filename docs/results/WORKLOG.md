@@ -3964,3 +3964,28 @@ The verdict waits for seeds 2424 and 2525 (rule: M > N on ≥ 3/4, mean M − N 
 so far at 12%. The threshold of seed 202 (0.1018) is so high that the model at 1% almost never answers (recall 0.00–0.04).
 
 F 6, calibration seed 202: recall 0.50 / 0.39, AUC 0.62, threshold **0.0940**. The test seeds of F 6 run now.
+
+## §100. Recall against the amount of sleep (plan task 5.1; pre-registered 2026-12-12 18:30, before any run)
+
+**Question.** Does the cortex answer better after more sleep? Zero sleep gives zero recall by construction (the path learns only in sleep), so
+the test compares amounts of sleep: 1, 2, 4 and 8 rounds. One round = every fact replayed once.
+
+**Offline check first** (`analysis/sleep_dose_replay.py`, `s100_offline_dose.txt`). The covariance rule is replayed on the saved sleep spikes;
+the final weights match the saved ones exactly (max difference 0.0000). Recall of the question spikes through the weights after r rounds, linear, no spiking cortex:
+
+| run, 10 facts | 0 | 1 | 2 | 4 | 8 rounds |
+|---|---|---|---|---|---|
+| 12% (DG 1%), 202 / 2222 / 2323 | 0.11 / 0.11 / 0.11 | 0.71 / 0.71 / 0.86 | 0.82 / 0.89 / 1.00 | 0.89 / 0.89 / 0.96 | 0.93 / 0.96 / 1.00 |
+| 1%, 2222 / 2525 | 0.11 / 0.11 | 0.11 / 0.18 | 0.14 / 0.25 | 0.46 / 0.50 | 0.61 / 0.57 |
+
+The linear estimate at 12% is near its ceiling after 2 rounds. The weight change after 1 round is about a quarter of the change after 8, and the
+spiking cortex adds noise, so the real curve can be steeper. The offline numbers do not decide the result.
+
+**Config.** §91 F 10 (12%, DG 1%), without wake blocks before the cut. Arms after the cut, on the same network and the same 48 probes:
+D1, D2, D4 (weights after 1, 2, 4 rounds), M (8 rounds), N (no learning). New opt-in arm `Dr` of `--post-lesion-arms`.
+Fresh seeds 2626, 2727, 2828, 2929. Script `out/em/p100_one.sh SEED`. Starts after the §91 queue and the S0 check of the new code.
+
+**Rule.** PASS: mean recall@1 M − D1 ≥ 0.15 and M > D1 on ≥ 3/4 seeds. Readout as §91 (sleep templates of all 8 rounds, for every arm).
+Reported without a rule: the full curve, D1 − N, AUC per arm.
+**Limit of the claim.** A PASS shows that more replay gives better recall. It does not show that sleep is better than the same number of wake repeats.
+Prediction: D1 0.45, D2 0.70, D4 0.85, M 0.92; PASS 80%.
