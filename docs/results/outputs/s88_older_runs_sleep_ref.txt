@@ -1,0 +1,22 @@
+== n6
+model_s202_r8.h5 wake M 0.67/0.14 | sleep M 0.94/0.06
+== n10
+model_s202_r8.h5 wake M 0.63/0.18 | sleep M 0.75/0.10
+== n15
+model_s202_r8.h5 wake M 0.14/0.12 | sleep M 0.20/0.17
+== n20
+model_s202_r8.h5 wake M 0.12/0.11 | sleep M 0.00/0.03
+== n20_s03
+model_s202_r8.h5 wake M 0.20/0.05 | sleep M 0.00/0.02
+== 12% G1.2
+(accuracy / shifted)
+wake: M - N +0.653, positive 4/4, p 0.0625
+wake: M - S +0.958, positive 4/4, p 0.0625
+sleep: M - N +0.681, positive 4/4, p 0.0625
+sleep: M - S +1.000, positive 4/4, p 0.0625
+== p76 1%
+p76g_s1212.h5 wake M 0.39/0.39 | wake N 0.11/0.61 | wake A 0.28/0.50 | wake R 0.11/0.39 | sleep M 0.89/0.06 | sleep N 0.61/0.11 | sleep A 0.67/0.17 | sleep R 0.89/0.06
+p76g_s1313.h5 wake M 0.33/0.22 | wake N 0.06/0.78 | wake A 0.50/0.33 | wake R 0.22/0.39 | sleep M 1.00/0.00 | sleep N 0.44/0.33 | sleep A 0.94/0.06 | sleep R 1.00/0.00
+(accuracy / shifted)
+wake: M - N +0.236, positive 7/8, p 0.0078
+sleep: M - N +0.660, positive 8/8, p 0.0039

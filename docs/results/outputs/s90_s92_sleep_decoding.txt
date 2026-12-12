@@ -1,0 +1,5 @@
+p89_f10_s202.h5  F 10  G 10  chance 0.10 | CA3 0.31 (0.26 sp/cell) | CA1 0.24 (0.65 sp/cell) | EC LII 0.15 (0.02 sp/cell) | EC LV 0.10 (0.21 sp/cell)
+p90_f10_g20_s202.h5  F 10  G 20  chance 0.10 | CA3 1.00 (0.29 sp/cell) | CA1 0.76 (0.69 sp/cell) | EC LII 0.36 (0.02 sp/cell) | EC LV 0.20 (0.25 sp/cell)
+p90_f10_g40_s202.h5  F 10  G 40  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 0.35 (0.63 sp/cell) | EC LII 0.35 (0.02 sp/cell) | EC LV 0.55 (0.20 sp/cell)
+p92_f10_g20_k188_s202.h5  F 10  G 20  chance 0.10 | CA3 0.97 (0.35 sp/cell) | CA1 0.96 (0.88 sp/cell) | EC LII 0.90 (0.07 sp/cell) | EC LV 0.25 (0.33 sp/cell)
+p92_f10_g40_k94_s202.h5  F 10  G 40  chance 0.10 | CA3 1.00 (0.33 sp/cell) | CA1 1.00 (0.91 sp/cell) | EC LII 0.99 (0.09 sp/cell) | EC LV 1.00 (0.34 sp/cell)

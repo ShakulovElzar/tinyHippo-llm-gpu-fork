@@ -1,0 +1,28 @@
+p94_f10_s202.h5  F 10  G 40  chance 0.10 | CA3 1.00 (0.31 sp/cell) | CA1 1.00 (0.89 sp/cell) | EC LII 0.99 (0.08 sp/cell) | EC LV 0.96 (0.32 sp/cell)
+p94_f10_s202.h5 M: recall@1 0.21 (28 probes), confidence AUC question vs off-topic 0.53 (gap 0.029 / 0.028), EC LV 7.0 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s202.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.53 (gap 0.023 / 0.020), EC LV 7.0 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s202.h5 M: recall@1 batch 0.21 single 0.11 fixed 0.25 | AUC gap_batch 0.53, gap 0.59, best 0.51, best_batch 0.48, gap_fix 0.51, best_fix 0.44, rate 0.40, in_best 0.49
+p94_f10_s202.h5 N: recall@1 batch 0.07 single 0.11 fixed 0.11 | AUC gap_batch 0.53, gap 0.59, best 0.49, best_batch 0.55, gap_fix 0.58, best_fix 0.60, rate 0.44, in_best 0.53
+p94_f10_s202.h5 M one question 0.21 | mean over the 2-3 questions of a fact 0.40 | EC LV spikes per probe 503
+p94_f10_s202.h5 N one question 0.07 | mean over the 2-3 questions of a fact 0.10 | EC LV spikes per probe 505
+p94_f10_s2222.h5  F 10  G 40  chance 0.10 | CA3 0.97 (0.29 sp/cell) | CA1 0.99 (0.92 sp/cell) | EC LII 0.96 (0.09 sp/cell) | EC LV 0.97 (0.30 sp/cell)
+p94_f10_s2222.h5 M: recall@1 0.46 (28 probes), confidence AUC question vs off-topic 0.65 (gap 0.036 / 0.022), EC LV 7.2 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2222.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.55 (gap 0.022 / 0.015), EC LV 7.1 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2222.h5 M: recall@1 batch 0.46 single 0.18 fixed 0.46 | AUC gap_batch 0.65, gap 0.36, best 0.42, best_batch 0.68, gap_fix 0.58, best_fix 0.66, rate 0.47, in_best 0.56
+p94_f10_s2222.h5 N: recall@1 batch 0.07 single 0.04 fixed 0.04 | AUC gap_batch 0.55, gap 0.47, best 0.42, best_batch 0.57, gap_fix 0.46, best_fix 0.52, rate 0.48, in_best 0.44
+p94_f10_s2222.h5 M one question 0.46 | mean over the 2-3 questions of a fact 0.70 | EC LV spikes per probe 520
+p94_f10_s2222.h5 N one question 0.07 | mean over the 2-3 questions of a fact 0.00 | EC LV spikes per probe 510
+p94_f10_s2323.h5  F 10  G 40  chance 0.10 | CA3 0.99 (0.33 sp/cell) | CA1 1.00 (0.92 sp/cell) | EC LII 0.97 (0.08 sp/cell) | EC LV 0.97 (0.33 sp/cell)
+p94_f10_s2323.h5 M: recall@1 0.25 (28 probes), confidence AUC question vs off-topic 0.36 (gap 0.027 / 0.038), EC LV 6.1 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2323.h5 N: recall@1 0.11 (28 probes), confidence AUC question vs off-topic 0.42 (gap 0.025 / 0.025), EC LV 5.9 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2323.h5 M: recall@1 batch 0.25 single 0.18 fixed 0.25 | AUC gap_batch 0.36, gap 0.44, best 0.61, best_batch 0.48, gap_fix 0.39, best_fix 0.47, rate 0.54, in_best 0.66
+p94_f10_s2323.h5 N: recall@1 batch 0.11 single 0.14 fixed 0.18 | AUC gap_batch 0.42, gap 0.34, best 0.47, best_batch 0.51, gap_fix 0.47, best_fix 0.52, rate 0.53, in_best 0.79
+p94_f10_s2323.h5 M one question 0.25 | mean over the 2-3 questions of a fact 0.30 | EC LV spikes per probe 438
+p94_f10_s2323.h5 N one question 0.11 | mean over the 2-3 questions of a fact 0.10 | EC LV spikes per probe 426
+p94_f10_s2424.h5  F 10  G 40  chance 0.10 | CA3 0.97 (0.30 sp/cell) | CA1 1.00 (0.88 sp/cell) | EC LII 0.95 (0.08 sp/cell) | EC LV 0.90 (0.33 sp/cell)
+p94_f10_s2424.h5 M: recall@1 0.39 (28 probes), confidence AUC question vs off-topic 0.40 (gap 0.025 / 0.033), EC LV 6.9 Hz, thr 0.1018: recall 0.04, false recall 0.00
+p94_f10_s2424.h5 N: recall@1 0.11 (28 probes), confidence AUC question vs off-topic 0.50 (gap 0.024 / 0.027), EC LV 6.6 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2424.h5 M: recall@1 batch 0.39 single 0.14 fixed 0.46 | AUC gap_batch 0.40, gap 0.32, best 0.37, best_batch 0.50, gap_fix 0.29, best_fix 0.46, rate 0.31, in_best 0.60
+p94_f10_s2424.h5 N: recall@1 batch 0.11 single 0.07 fixed 0.07 | AUC gap_batch 0.50, gap 0.41, best 0.50, best_batch 0.39, gap_fix 0.42, best_fix 0.38, rate 0.36, in_best 0.50
+p94_f10_s2424.h5 M one question 0.39 | mean over the 2-3 questions of a fact 0.50 | EC LV spikes per probe 495
+p94_f10_s2424.h5 N one question 0.11 | mean over the 2-3 questions of a fact 0.10 | EC LV spikes per probe 475

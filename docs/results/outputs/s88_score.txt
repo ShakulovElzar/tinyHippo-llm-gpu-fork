@@ -1,0 +1,29 @@
+out/em/codes_p88_s1313.json: 3 codes of 300 cells
+p88 R 1212: >>> Total wall time: 3836.5s  04:25
+p88 K 1212: >>> Total wall time: 3860.2s  04:26
+p88 R 1313: >>> Total wall time: 3873.8s  04:26
+p88 K 1313: >>> Total wall time: 3794.7s  04:27
+QUEUE DONE 04:27
+0
+== R
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 1.00  CA3 rho median +1.00, >= 0.5 in 24/24
+p88_R_s1010.h5: teacher LOO 0.78  EC LII cue decode 1.00  M:4.0: 0.61 (shifted 0.33, f0 0.44, 3.5 Hz)  N:4.0: 0.22 (shifted 0.39, f0 0.56, 3.1 Hz)  S:4.0: 0.17 (shifted 0.61, f0 0.44, 3.3 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 0.96  CA3 rho median +0.80, >= 0.5 in 24/24
+p88_R_s1111.h5: teacher LOO 0.89  EC LII cue decode 1.00  M:4.0: 0.83 (shifted 0.11, f0 0.22, 3.3 Hz)  N:4.0: 0.28 (shifted 0.44, f0 0.22, 3.3 Hz)  S:4.0: 0.00 (shifted 0.83, f0 0.44, 3.1 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 0.96  CA3 rho median +1.00, >= 0.5 in 24/24
+p88_R_s1212.h5: teacher LOO 0.83  EC LII cue decode 1.00  M:4.0: 0.11 (shifted 0.11, f0 0.11, 3.2 Hz)  N:4.0: 0.17 (shifted 0.33, f0 0.44, 2.6 Hz)  S:4.0: 0.22 (shifted 0.50, f0 0.33, 2.9 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 1.00  CA3 rho median +0.90, >= 0.5 in 24/24
+p88_R_s1313.h5: teacher LOO 0.89  EC LII cue decode 1.00  M:4.0: 0.94 (shifted 0.00, f0 0.78, 3.8 Hz)  N:4.0: 0.11 (shifted 0.61, f0 0.22, 3.7 Hz)  S:4.0: 0.00 (shifted 0.94, f0 0.22, 4.1 Hz)
+M - N: mean +0.431 [+0.097, +0.722], positive 3/4, sign-flip p 0.1250
+M - S: mean +0.528 [+0.125, +0.889], positive 3/4, sign-flip p 0.1250
+== K
+    sleep (descriptive): teacher LOO 0.96  EC LII reinstated 1.00  CA3 rho median +1.00, >= 0.5 in 24/24
+p88_K_s1010.h5: teacher LOO 0.69  EC LII cue decode 1.00  M:4.0: 0.22 (shifted 0.33, f0 0.33, 3.6 Hz)  N:4.0: 0.11 (shifted 0.44, f0 0.67, 3.6 Hz)  S:4.0: 0.22 (shifted 0.28, f0 0.44, 3.5 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 0.96  CA3 rho median +0.80, >= 0.5 in 24/24
+p88_K_s1111.h5: teacher LOO 0.86  EC LII cue decode 1.00  M:4.0: 0.50 (shifted 0.39, f0 0.44, 3.3 Hz)  N:4.0: 0.39 (shifted 0.28, f0 0.11, 3.5 Hz)  S:4.0: 0.28 (shifted 0.72, f0 0.33, 3.1 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 1.00  CA3 rho median +1.00, >= 0.5 in 24/24
+p88_K_s1212.h5: teacher LOO 0.81  EC LII cue decode 1.00  M:4.0: 0.33 (shifted 0.17, f0 0.44, 3.4 Hz)  N:4.0: 0.17 (shifted 0.28, f0 0.33, 3.4 Hz)  S:4.0: 0.11 (shifted 0.67, f0 0.44, 3.8 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 1.00  CA3 rho median +0.80, >= 0.5 in 24/24
+p88_K_s1313.h5: teacher LOO 0.78  EC LII cue decode 1.00  M:4.0: 0.17 (shifted 0.44, f0 0.44, 3.8 Hz)  N:4.0: 0.17 (shifted 0.28, f0 0.44, 4.0 Hz)  S:4.0: 0.11 (shifted 0.44, f0 0.33, 3.9 Hz)
+M - N: mean +0.097 [+0.028, +0.153], positive 3/4, sign-flip p 0.1250
+M - S: mean +0.125 [+0.028, +0.222], positive 3/4, sign-flip p 0.1250

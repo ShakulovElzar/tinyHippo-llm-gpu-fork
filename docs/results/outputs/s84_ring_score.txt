@@ -1,0 +1,10 @@
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 0.96  CA3 rho median +1.00, >= 0.5 in 24/24
+p84cpu_R_s606.h5: teacher LOO 0.83  EC LII cue decode 1.00  M:4.0: 0.67 (shifted 0.22, f0 0.44, 2.9 Hz)  N:4.0: 0.67 (shifted 0.33, f0 0.00, 2.7 Hz)  S:4.0: 0.44 (shifted 0.44, f0 0.22, 2.8 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 1.00  CA3 rho median +1.00, >= 0.5 in 24/24
+p84cpu_R_s707.h5: teacher LOO 0.83  EC LII cue decode 1.00  M:4.0: 0.89 (shifted 0.06, f0 0.11, 3.3 Hz)  N:4.0: 0.22 (shifted 0.22, f0 0.56, 2.7 Hz)  S:4.0: 0.11 (shifted 0.56, f0 0.22, 3.2 Hz)
+    sleep (descriptive): teacher LOO 0.92  EC LII reinstated 0.83  CA3 rho median +1.00, >= 0.5 in 24/24
+p84cpu_R_s808.h5: teacher LOO 0.89  EC LII cue decode 1.00  M:4.0: 0.61 (shifted 0.28, f0 0.33, 3.1 Hz)  N:4.0: 0.44 (shifted 0.39, f0 0.44, 2.9 Hz)  S:4.0: 0.17 (shifted 0.78, f0 0.22, 3.2 Hz)
+    sleep (descriptive): teacher LOO 1.00  EC LII reinstated 0.96  CA3 rho median +1.00, >= 0.5 in 24/24
+p84cpu_R_s909.h5: teacher LOO 0.92  EC LII cue decode 1.00  M:4.0: 0.89 (shifted 0.06, f0 0.56, 3.5 Hz)  N:4.0: 0.39 (shifted 0.17, f0 0.22, 3.7 Hz)  S:4.0: 0.17 (shifted 0.78, f0 0.22, 3.6 Hz)
+M - N: mean +0.333 [+0.083, +0.583], positive 3/4, sign-flip p 0.1250
+M - S: mean +0.542 [+0.333, +0.750], positive 4/4, sign-flip p 0.0625

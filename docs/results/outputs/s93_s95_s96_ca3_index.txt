@@ -1,0 +1,14 @@
+# ca3_index.py, 0-120 ms
+p93_f3_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.08, ca1_pyr 0.33 | CA3 0.25 sp/cell, active 0.25 | held-out contrast own set 1.19 (min 1.16), set of another fact 1.19
+p93_f3_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.12, ca1_pyr 0.04 | CA3 0.26 sp/cell, active 0.26 | held-out contrast own set 1.21 (min 1.15), set of another fact 1.21
+p95_f3_w4_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.08, ca1_pyr 0.29 | CA3 0.27 sp/cell, active 0.27 | held-out contrast own set 1.17 (min 1.12), set of another fact 1.19
+p95_f3_w8_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.46, ca1_pyr 0.21 | CA3 0.30 sp/cell, active 0.30 | held-out contrast own set 1.18 (min 1.14), set of another fact 1.11
+p95_f3_w16_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.08 | CA3 0.48 sp/cell, active 0.47 | held-out contrast own set 1.26 (min 1.19), set of another fact 0.91
+# ca3_index.py --early, 0-30 ms
+p93_f3_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.29, ca1_pyr 0.33 | CA3 0.02 sp/cell, active 0.02 | held-out contrast own set 1.73 (min 1.53), set of another fact 1.54
+p95_f3_w8_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.79, ca1_pyr 0.21 | CA3 0.03 sp/cell, active 0.03 | held-out contrast own set 2.42 (min 2.12), set of another fact 1.74
+p95_f3_w16_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.08 | CA3 0.11 sp/cell, active 0.11 | held-out contrast own set 3.33 (min 2.81), set of another fact 1.30
+p95_f3_w16_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.25 | CA3 0.14 sp/cell, active 0.14 | held-out contrast own set 3.18 (min 2.67), set of another fact 1.16
+p95_f3_w16_s2222.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.25 | CA3 0.12 sp/cell, active 0.12 | held-out contrast own set 3.03 (min 2.98), set of another fact 1.09
+p95_f10_w16_s1414.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.07 | CA3 0.14 sp/cell, active 0.14 | held-out contrast own set 2.95 (min 2.43), set of another fact 1.38
+p95_f10_w16_s2222.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.15 | CA3 0.12 sp/cell, active 0.12 | held-out contrast own set 3.19 (min 2.35), set of another fact 1.41

@@ -1,0 +1,20 @@
+== §84 R
+p84cpu_R_s606.h5 wake M 0.67/0.22 | wake N 0.67/0.33 | wake S 0.44/0.44 | sleep M 1.00/0.00 | sleep N 0.11/0.61 | sleep S 0.06/0.89
+p84cpu_R_s707.h5 wake M 0.89/0.06 | wake N 0.22/0.22 | wake S 0.11/0.56 | sleep M 0.89/0.06 | sleep N 0.61/0.11 | sleep S 0.06/0.94
+p84cpu_R_s808.h5 wake M 0.61/0.28 | wake N 0.44/0.39 | wake S 0.17/0.78 | sleep M 0.94/0.06 | sleep N 0.17/0.44 | sleep S 0.17/0.78
+p84cpu_R_s909.h5 wake M 0.89/0.06 | wake N 0.39/0.17 | wake S 0.17/0.78 | sleep M 0.94/0.06 | sleep N 0.39/0.39 | sleep S 0.00/0.94
+(accuracy / shifted)
+wake: M - N +0.333, positive 3/4, p 0.1250
+wake: M - S +0.542, positive 4/4, p 0.0625
+sleep: M - N +0.625, positive 4/4, p 0.0625
+sleep: M - S +0.875, positive 4/4, p 0.0625
+== §84 K
+p84cpu_K_s606.h5 wake M 0.50/0.17 | wake N 0.39/0.22 | wake S 0.17/0.67 | sleep M 0.89/0.11 | sleep N 0.39/0.44 | sleep S 0.06/0.72
+p84cpu_K_s707.h5 wake M 0.56/0.22 | wake N 0.33/0.33 | wake S 0.17/0.50 | sleep M 0.94/0.06 | sleep N 0.50/0.39 | sleep S 0.11/0.89
+p84cpu_K_s808.h5 wake M 0.39/0.39 | wake N 0.28/0.33 | wake S 0.17/0.50 | sleep M 0.89/0.11 | sleep N 0.28/0.44 | sleep S 0.00/0.94
+p84cpu_K_s909.h5 wake M 0.39/0.39 | wake N 0.33/0.39 | wake S 0.33/0.33 | sleep M 0.94/0.06 | sleep N 0.28/0.28 | sleep S 0.00/0.89
+(accuracy / shifted)
+wake: M - N +0.125, positive 4/4, p 0.0625
+wake: M - S +0.250, positive 4/4, p 0.0625
+sleep: M - N +0.556, positive 4/4, p 0.0625
+sleep: M - S +0.875, positive 4/4, p 0.0625

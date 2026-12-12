@@ -3804,3 +3804,122 @@ EC LV decoding in sleep 0.90–0.97, so the replay repair of §92 holds on fresh
 
 3 facts are learned after 1–2 rounds, so a dose curve there would show little. 10 facts still gain at 8 rounds. So task 5.1 has to use 10 facts.
 The weights are saved per epoch, so one run could test several doses as post-cut arms. This needs a small opt-in change; not written yet.
+
+## Script outputs and how to read them (2026-12-12, §89–§99)
+
+The text output of the scorers is in `docs/results/outputs/` (one file per test, from §80 on). The h5 files and simulation logs stay
+outside git (`out/`, size). Each block below is the script output, then the reading. Arms: M = learned weights, N = no learning.
+
+### §89 A, 3 facts, 1% (`s89a_f3.txt`)
+```
+p89_f3_s1414.h5 M: recall@1 0.78 (9 probes), confidence AUC question vs off-topic 0.72 (gap 0.100 / 0.071), EC LV 8.1 Hz, thr 0.0732: recall 0.67, false recall 0.67
+p89_f3_s1414.h5 N: recall@1 0.22 (9 probes), confidence AUC question vs off-topic 0.68 (gap 0.065 / 0.036), EC LV 7.7 Hz, thr 0.0732: recall 0.11, false recall 0.00
+p89_f3_s1515.h5 M: recall@1 0.89 (9 probes), confidence AUC question vs off-topic 0.75 (gap 0.116 / 0.062), EC LV 8.1 Hz, thr 0.0732: recall 0.78, false recall 0.44
+p89_f3_s1515.h5 N: recall@1 0.22 (9 probes), confidence AUC question vs off-topic 0.43 (gap 0.040 / 0.044), EC LV 7.9 Hz, thr 0.0732: recall 0.11, false recall 0.11
+p89_f3_s1616.h5 M: recall@1 1.00 (9 probes), confidence AUC question vs off-topic 0.79 (gap 0.101 / 0.055), EC LV 7.9 Hz, thr 0.0732: recall 0.67, false recall 0.33
+p89_f3_s1616.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.37 (gap 0.054 / 0.074), EC LV 7.6 Hz, thr 0.0732: recall 0.11, false recall 0.44
+p89_f3_s1717.h5 M: recall@1 0.89 (9 probes), confidence AUC question vs off-topic 0.68 (gap 0.128 / 0.036), EC LV 6.0 Hz, thr 0.0732: recall 0.56, false recall 0.11
+p89_f3_s1717.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.44 (gap 0.056 / 0.054), EC LV 6.1 Hz, thr 0.0732: recall 0.22, false recall 0.33
+```
+
+**Reading.** M is right in 78–100% of the questions, N in 22–33% (chance 33%), on every seed. So the answer comes from what the synapses learned
+in sleep. "gap" is the confidence: higher for questions about stored facts than for off-topic ones (AUC 0.68–0.79), but the two overlap,
+so at the threshold 11–67% of the off-topic questions still get an answer.
+
+### §89 A, 10 facts, 1% (`s89a_f10.txt`)
+```
+p89_f10_s1414.h5 M: recall@1 0.14 (28 probes), confidence AUC question vs off-topic 0.42 (gap 0.027 / 0.034), EC LV 7.7 Hz, thr 0.083: recall 0.00, false recall 0.05
+p89_f10_s1414.h5 N: recall@1 0.14 (28 probes), confidence AUC question vs off-topic 0.32 (gap 0.023 / 0.035), EC LV 7.9 Hz, thr 0.083: recall 0.00, false recall 0.05
+p89_f10_s1515.h5 M: recall@1 0.18 (28 probes), confidence AUC question vs off-topic 0.46 (gap 0.020 / 0.025), EC LV 8.1 Hz, thr 0.083: recall 0.00, false recall 0.00
+p89_f10_s1515.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.51 (gap 0.026 / 0.030), EC LV 8.0 Hz, thr 0.083: recall 0.00, false recall 0.10
+p89_f10_s1616.h5 M: recall@1 0.04 (28 probes), confidence AUC question vs off-topic 0.43 (gap 0.020 / 0.023), EC LV 7.9 Hz, thr 0.083: recall 0.00, false recall 0.00
+p89_f10_s1616.h5 N: recall@1 0.04 (28 probes), confidence AUC question vs off-topic 0.45 (gap 0.026 / 0.024), EC LV 7.9 Hz, thr 0.083: recall 0.00, false recall 0.00
+p89_f10_s1717.h5 M: recall@1 0.00 (28 probes), confidence AUC question vs off-topic 0.43 (gap 0.021 / 0.025), EC LV 6.1 Hz, thr 0.083: recall 0.00, false recall 0.05
+p89_f10_s1717.h5 N: recall@1 0.04 (28 probes), confidence AUC question vs off-topic 0.43 (gap 0.030 / 0.029), EC LV 6.2 Hz, thr 0.083: recall 0.00, false recall 0.00
+```
+
+**Reading.** M and N are the same and near chance (10%). Nothing was learned that a question can use.
+
+### §90, §92: where the fact is lost in sleep, 10 facts (`s90_s92_sleep_decoding.txt`)
+```
+p89_f10_s202.h5  F 10  G 10  chance 0.10 | CA3 0.31 (0.26 sp/cell) | CA1 0.24 (0.65 sp/cell) | EC LII 0.15 (0.02 sp/cell) | EC LV 0.10 (0.21 sp/cell)
+p90_f10_g20_s202.h5  F 10  G 20  chance 0.10 | CA3 1.00 (0.29 sp/cell) | CA1 0.76 (0.69 sp/cell) | EC LII 0.36 (0.02 sp/cell) | EC LV 0.20 (0.25 sp/cell)
+p90_f10_g40_s202.h5  F 10  G 40  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 0.35 (0.63 sp/cell) | EC LII 0.35 (0.02 sp/cell) | EC LV 0.55 (0.20 sp/cell)
+p92_f10_g20_k188_s202.h5  F 10  G 20  chance 0.10 | CA3 0.97 (0.35 sp/cell) | CA1 0.96 (0.88 sp/cell) | EC LII 0.90 (0.07 sp/cell) | EC LV 0.25 (0.33 sp/cell)
+p92_f10_g40_k94_s202.h5  F 10  G 40  chance 0.10 | CA3 1.00 (0.33 sp/cell) | CA1 1.00 (0.91 sp/cell) | EC LII 0.99 (0.09 sp/cell) | EC LV 1.00 (0.34 sp/cell)
+```
+
+**Reading.** The numbers are the share of sleep blocks in which the activity of a stage shows the right fact. Line 1: lost in CA3.
+Lines 2–3 (more groups): CA3 repaired, lost in CA1. Line 4 (fewer CA1 inputs, 2 groups per fact): lost only in EC LV, because the second impulse is late.
+Line 5 (fewer inputs, 4 groups per fact): no loss in any stage. One seed; §94 repeats it on other seeds.
+
+### §91, 12% (DG 1%), 10 facts, calibration seed (`s91_f10_calibration.txt`)
+```
+p91_f10_s202.h5  F 10  G 35  chance 0.10 | CA3 0.97 (0.33 sp/cell) | CA1 0.99 (0.95 sp/cell) | EC LII 0.99 (0.10 sp/cell) | EC LV 1.00 (0.25 sp/cell)
+p91_f10_s202.h5 M: recall@1 0.79 (28 probes), confidence AUC question vs off-topic 0.88 (gap 0.038 / 0.005), EC LV 7.0 Hz, best threshold 0.0200
+p91_f10_s202.h5 N: recall@1 0.00 (28 probes), confidence AUC question vs off-topic 0.38 (gap 0.007 / 0.009), EC LV 7.2 Hz, best threshold 0.0199
+p91_f10_s202.h5 M: recall@1 batch 0.79 single 0.11 fixed 0.79 | AUC gap_batch 0.88, gap 0.49, best 0.43, best_batch 0.93, gap_fix 0.86, best_fix 0.91, rate 0.60, in_best 0.77
+p91_f10_s202.h5 N: recall@1 batch 0.00 single 0.11 fixed 0.00 | AUC gap_batch 0.38, gap 0.45, best 0.63, best_batch 0.49, gap_fix 0.31, best_fix 0.46, rate 0.51, in_best 0.73
+```
+
+**Reading.** Replay is complete in every stage. M answers 79% of 28 questions, N none. "batch" needs a set of questions, "single" uses the sleep
+templates alone and fails (0.11), "fixed" subtracts the mean response to off-topic questions and keeps 0.79. Calibration seed, so not a test result.
+
+### §94, 1%, 10 facts, repaired replay, 202 = calibration (`s94_f10_interim.txt`, seed 2525 still runs)
+```
+p94_f10_s202.h5 M: recall@1 0.21 (28 probes), confidence AUC question vs off-topic 0.53 (gap 0.029 / 0.028), EC LV 7.0 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s202.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.53 (gap 0.023 / 0.020), EC LV 7.0 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2222.h5 M: recall@1 0.46 (28 probes), confidence AUC question vs off-topic 0.65 (gap 0.036 / 0.022), EC LV 7.2 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2222.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.55 (gap 0.022 / 0.015), EC LV 7.1 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2323.h5 M: recall@1 0.25 (28 probes), confidence AUC question vs off-topic 0.36 (gap 0.027 / 0.038), EC LV 6.1 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2323.h5 N: recall@1 0.11 (28 probes), confidence AUC question vs off-topic 0.42 (gap 0.025 / 0.025), EC LV 5.9 Hz, thr 0.1018: recall 0.00, false recall 0.00
+p94_f10_s2424.h5 M: recall@1 0.39 (28 probes), confidence AUC question vs off-topic 0.40 (gap 0.025 / 0.033), EC LV 6.9 Hz, thr 0.1018: recall 0.04, false recall 0.00
+p94_f10_s2424.h5 N: recall@1 0.11 (28 probes), confidence AUC question vs off-topic 0.50 (gap 0.024 / 0.027), EC LV 6.6 Hz, thr 0.1018: recall 0.00, false recall 0.00
+```
+
+**Reading.** M is above N on every seed, so the repair helps the answers too. The level (21–46%) is far below 12% with the same replay quality.
+AUC is near 0.5 on most seeds: at 1% the model cannot tell a known question from an off-topic one with 10 facts.
+
+### §93, §95, §96: does a fact choose its own CA3 cells without slots? (`s93_s95_s96_ca3_index.txt`)
+```
+# ca3_index.py, 0-120 ms
+p93_f3_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.08, ca1_pyr 0.33 | CA3 0.25 sp/cell, active 0.25 | held-out contrast own set 1.19 (min 1.16), set of another fact 1.19
+p93_f3_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.12, ca1_pyr 0.04 | CA3 0.26 sp/cell, active 0.26 | held-out contrast own set 1.21 (min 1.15), set of another fact 1.21
+p95_f3_w4_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.08, ca1_pyr 0.29 | CA3 0.27 sp/cell, active 0.27 | held-out contrast own set 1.17 (min 1.12), set of another fact 1.19
+p95_f3_w8_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.46, ca1_pyr 0.21 | CA3 0.30 sp/cell, active 0.30 | held-out contrast own set 1.18 (min 1.14), set of another fact 1.11
+p95_f3_w16_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.08 | CA3 0.48 sp/cell, active 0.47 | held-out contrast own set 1.26 (min 1.19), set of another fact 0.91
+# ca3_index.py --early, 0-30 ms
+p93_f3_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.29, ca1_pyr 0.33 | CA3 0.02 sp/cell, active 0.02 | held-out contrast own set 1.73 (min 1.53), set of another fact 1.54
+p95_f3_w8_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 0.79, ca1_pyr 0.21 | CA3 0.03 sp/cell, active 0.03 | held-out contrast own set 2.42 (min 2.12), set of another fact 1.74
+p95_f3_w16_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.08 | CA3 0.11 sp/cell, active 0.11 | held-out contrast own set 3.33 (min 2.81), set of another fact 1.30
+p95_f3_w16_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.25 | CA3 0.14 sp/cell, active 0.14 | held-out contrast own set 3.18 (min 2.67), set of another fact 1.16
+p95_f3_w16_s2222.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.25 | CA3 0.12 sp/cell, active 0.12 | held-out contrast own set 3.03 (min 2.98), set of another fact 1.09
+p95_f10_w16_s1414.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.07 | CA3 0.14 sp/cell, active 0.14 | held-out contrast own set 2.95 (min 2.43), set of another fact 1.38
+p95_f10_w16_s2222.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.15 | CA3 0.12 sp/cell, active 0.12 | held-out contrast own set 3.19 (min 2.35), set of another fact 1.41
+```
+
+**Reading.** "held-out contrast own set" = how much more active the fact's cells are than the rest, on blocks not used to choose them; "set of another fact"
+is the control. Weak input (p93): both are equal, so there is no choice. Input 16 (p95 w16) in the first 30 ms: 3 against 1.1–1.4, so the fact chooses
+its cells. Over 120 ms the population burst hides this.
+
+### §97, §99: can CA1 carry the fact without slots? (`s97_s99_ca1_path.txt`)
+```
+# ca3_index.py
+p97_f3_k94_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.29 | CA3 0.51 sp/cell, active 0.50 | held-out contrast own set 1.26 (min 1.24), set of another fact 0.92
+p97_f3_k30_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.79 | CA3 0.56 sp/cell, active 0.54 | held-out contrast own set 1.20 (min 1.16), set of another fact 0.92
+p97_f3_k30_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.92 | CA3 0.56 sp/cell, active 0.55 | held-out contrast own set 1.24 (min 1.18), set of another fact 0.91
+p97_f3_k30_s2222.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.58 | CA3 0.50 sp/cell, active 0.49 | held-out contrast own set 1.34 (min 1.31), set of another fact 0.90
+p97_f10_k30_s1414.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.40 | CA3 0.58 sp/cell, active 0.56 | held-out contrast own set 1.23 (min 1.10), set of another fact 0.92
+p97_f10_k30_s2222.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.66 | CA3 0.52 sp/cell, active 0.51 | held-out contrast own set 1.29 (min 1.23), set of another fact 0.94
+# offline_return_path.py
+p95_f3_w16_s202.h5 F 3: enrichment of the own code 1.41 (shuffled 1.52, best possible 3.33), accuracy 0.25 (shuffled 0.33, chance 0.33)
+p97_f3_k94_s202.h5 F 3: enrichment of the own code 1.64 (shuffled 1.63, best possible 3.33), accuracy 0.33 (shuffled 0.33, chance 0.33)
+p97_f3_k30_s202.h5 F 3: enrichment of the own code 1.66 (shuffled 1.49, best possible 3.33), accuracy 0.83 (shuffled 0.33, chance 0.33)
+p97_f3_k30_s1414.h5 F 3: enrichment of the own code 1.73 (shuffled 1.35, best possible 3.33), accuracy 0.83 (shuffled 0.08, chance 0.33)
+p97_f3_k30_s2222.h5 F 3: enrichment of the own code 1.75 (shuffled 1.62, best possible 3.33), accuracy 0.42 (shuffled 0.50, chance 0.33)
+p97_f10_k30_s1414.h5 F 10: enrichment of the own code 1.33 (shuffled 1.29, best possible 3.33), accuracy 0.28 (shuffled 0.23, chance 0.10)
+p97_f10_k30_s2222.h5 F 10: enrichment of the own code 1.29 (shuffled 1.14, best possible 3.33), accuracy 0.30 (shuffled 0.05, chance 0.10)
+```
+
+**Reading.** "accuracy" = how often CA1 activity recalls the right code through weights learned in wake; "shuffled" = the same with mixed facts.
+K 30 works on seeds 202 and 1414 (0.83) and fails on 2222 (0.42, below its own shuffle). With 10 facts it is 0.28–0.30. So CA1 is the open problem.

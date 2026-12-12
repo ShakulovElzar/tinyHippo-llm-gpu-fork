@@ -1,0 +1,15 @@
+# ca3_index.py
+p97_f3_k94_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.29 | CA3 0.51 sp/cell, active 0.50 | held-out contrast own set 1.26 (min 1.24), set of another fact 0.92
+p97_f3_k30_s202.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.79 | CA3 0.56 sp/cell, active 0.54 | held-out contrast own set 1.20 (min 1.16), set of another fact 0.92
+p97_f3_k30_s1414.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.92 | CA3 0.56 sp/cell, active 0.55 | held-out contrast own set 1.24 (min 1.18), set of another fact 0.91
+p97_f3_k30_s2222.h5  F 3 chance 0.33 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.58 | CA3 0.50 sp/cell, active 0.49 | held-out contrast own set 1.34 (min 1.31), set of another fact 0.90
+p97_f10_k30_s1414.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.40 | CA3 0.58 sp/cell, active 0.56 | held-out contrast own set 1.23 (min 1.10), set of another fact 0.92
+p97_f10_k30_s2222.h5  F 10 chance 0.10 | wake LOO ec_lii 1.00, ca3_sup 1.00, ca1_pyr 0.66 | CA3 0.52 sp/cell, active 0.51 | held-out contrast own set 1.29 (min 1.23), set of another fact 0.94
+# offline_return_path.py
+p95_f3_w16_s202.h5 F 3: enrichment of the own code 1.41 (shuffled 1.52, best possible 3.33), accuracy 0.25 (shuffled 0.33, chance 0.33)
+p97_f3_k94_s202.h5 F 3: enrichment of the own code 1.64 (shuffled 1.63, best possible 3.33), accuracy 0.33 (shuffled 0.33, chance 0.33)
+p97_f3_k30_s202.h5 F 3: enrichment of the own code 1.66 (shuffled 1.49, best possible 3.33), accuracy 0.83 (shuffled 0.33, chance 0.33)
+p97_f3_k30_s1414.h5 F 3: enrichment of the own code 1.73 (shuffled 1.35, best possible 3.33), accuracy 0.83 (shuffled 0.08, chance 0.33)
+p97_f3_k30_s2222.h5 F 3: enrichment of the own code 1.75 (shuffled 1.62, best possible 3.33), accuracy 0.42 (shuffled 0.50, chance 0.33)
+p97_f10_k30_s1414.h5 F 10: enrichment of the own code 1.33 (shuffled 1.29, best possible 3.33), accuracy 0.28 (shuffled 0.23, chance 0.10)
+p97_f10_k30_s2222.h5 F 10: enrichment of the own code 1.29 (shuffled 1.14, best possible 3.33), accuracy 0.30 (shuffled 0.05, chance 0.10)

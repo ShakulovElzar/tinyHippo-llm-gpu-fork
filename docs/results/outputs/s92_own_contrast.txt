@@ -1,0 +1,48 @@
+
+em/p89_f3_s202.h5 F3 G10 group 264 cells; own-group inputs per CA1 cell 264 (53%), drive of one group impulse 1394 w
+  ca3_sup  own   [0.065 0.156 0.188 0.182 0.001 0.001]  sum 0.593
+           other [0.004 0.068 0.134 0.041 0.001 0.   ]  sum 0.247   own/other 2.40
+  ca1_pyr  own   [0.018 0.11  0.732 0.243 0.001 0.   ]  sum 1.105
+           other [0.    0.119 0.422 0.091 0.    0.   ]  sum 0.633   own/other 1.74
+  ec_lii   own   [0.001 0.001 0.153 0.038 0.001 0.   ]  sum 0.194
+           other [0.    0.001 0.008 0.001 0.    0.   ]  sum 0.012   own/other 16.41
+
+em/p89_f10_s202.h5 F10 G10 group 264 cells; own-group inputs per CA1 cell 264 (53%), drive of one group impulse 1394 w
+  ca3_sup  own   [0.225 0.047 0.083 0.028 0.001 0.   ]  sum 0.383
+           other [0.004 0.062 0.144 0.038 0.001 0.   ]  sum 0.249   own/other 1.54
+  ca1_pyr  own   [0.115 0.106 0.294 0.027 0.    0.   ]  sum 0.542
+           other [0.    0.128 0.505 0.034 0.    0.   ]  sum 0.667   own/other 0.81
+  ec_lii   own   [0.005 0.003 0.005 0.004 0.    0.   ]  sum 0.017
+           other [0.001 0.001 0.014 0.006 0.    0.   ]  sum 0.021   own/other 0.81
+
+em/p90_f10_g20_s202.h5 F10 G20 group 132 cells; own-group inputs per CA1 cell 132 (26%), drive of one group impulse 697 w
+  ca3_sup  own   [0.11  0.06  0.344 0.039 0.001 0.   ]  sum 0.554
+           other [0.005 0.069 0.149 0.035 0.001 0.   ]  sum 0.258   own/other 2.15
+  ca1_pyr  own   [0.003 0.126 0.49  0.226 0.    0.   ]  sum 0.845
+           other [0.    0.135 0.489 0.052 0.    0.   ]  sum 0.676   own/other 1.25
+  ec_lii   own   [0.001 0.001 0.008 0.026 0.    0.   ]  sum 0.036
+           other [0.001 0.001 0.011 0.006 0.    0.   ]  sum 0.018   own/other 1.97
+
+em/p90_f10_g40_s202.h5 F10 G40 group 66 cells; own-group inputs per CA1 cell 66 (13%), drive of one group impulse 348 w
+  ca3_sup  own   [0.065 0.164 0.221 0.034 0.014 0.   ]  sum 0.498
+           other [0.004 0.062 0.139 0.037 0.001 0.   ]  sum 0.244   own/other 2.04
+  ca1_pyr  own   [0.    0.239 0.385 0.09  0.    0.   ]  sum 0.714
+           other [0.    0.145 0.422 0.057 0.    0.   ]  sum 0.624   own/other 1.15
+  ec_lii   own   [0.001 0.    0.023 0.008 0.    0.001]  sum 0.032
+           other [0.001 0.001 0.009 0.007 0.    0.   ]  sum 0.018   own/other 1.83
+
+llm_cortex_n10/model_s202_r8.h5 F10 G35 group 905 cells; own-group inputs per CA1 cell 350 (70%), drive of one group impulse 2100 w
+  ca3_sup  own   [0.05  0.128 0.345 0.41  0.097 0.001]  sum 1.030
+           other [0.002 0.051 0.128 0.038 0.001 0.   ]  sum 0.220   own/other 4.69
+  ca1_pyr  own   [0.021 0.09  1.051 1.196 0.296 0.   ]  sum 2.654
+           other [0.    0.103 0.546 0.039 0.    0.   ]  sum 0.688   own/other 3.86
+  ec_lii   own   [0.    0.    0.276 0.313 0.049 0.   ]  sum 0.638
+           other [0.    0.    0.016 0.003 0.    0.   ]  sum 0.019   own/other 32.74
+
+llm_cortex_n20/model_s202_r8.h5 F20 G35 group 905 cells; own-group inputs per CA1 cell 350 (70%), drive of one group impulse 2100 w
+  ca3_sup  own   [0.099 0.042 0.101 0.03  0.    0.002]  sum 0.274
+           other [0.002 0.051 0.126 0.037 0.001 0.   ]  sum 0.217   own/other 1.26
+  ca1_pyr  own   [0.049 0.086 0.445 0.018 0.    0.   ]  sum 0.599
+           other [0.    0.11  0.585 0.022 0.    0.   ]  sum 0.717   own/other 0.84
+  ec_lii   own   [0.    0.    0.013 0.004 0.    0.   ]  sum 0.018
+           other [0.    0.    0.024 0.005 0.    0.   ]  sum 0.030   own/other 0.61

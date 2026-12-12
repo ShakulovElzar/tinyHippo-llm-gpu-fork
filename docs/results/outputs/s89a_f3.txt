@@ -1,0 +1,28 @@
+F3 sleep ref
+p89_f3_s1414.h5 M: recall@1 0.78 (9 probes), confidence AUC question vs off-topic 0.72 (gap 0.100 / 0.071), EC LV 8.1 Hz, thr 0.0732: recall 0.67, false recall 0.67
+p89_f3_s1414.h5 N: recall@1 0.22 (9 probes), confidence AUC question vs off-topic 0.68 (gap 0.065 / 0.036), EC LV 7.7 Hz, thr 0.0732: recall 0.11, false recall 0.00
+p89_f3_s1515.h5 M: recall@1 0.89 (9 probes), confidence AUC question vs off-topic 0.75 (gap 0.116 / 0.062), EC LV 8.1 Hz, thr 0.0732: recall 0.78, false recall 0.44
+p89_f3_s1515.h5 N: recall@1 0.22 (9 probes), confidence AUC question vs off-topic 0.43 (gap 0.040 / 0.044), EC LV 7.9 Hz, thr 0.0732: recall 0.11, false recall 0.11
+p89_f3_s1616.h5 M: recall@1 1.00 (9 probes), confidence AUC question vs off-topic 0.79 (gap 0.101 / 0.055), EC LV 7.9 Hz, thr 0.0732: recall 0.67, false recall 0.33
+p89_f3_s1616.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.37 (gap 0.054 / 0.074), EC LV 7.6 Hz, thr 0.0732: recall 0.11, false recall 0.44
+p89_f3_s1717.h5 M: recall@1 0.89 (9 probes), confidence AUC question vs off-topic 0.68 (gap 0.128 / 0.036), EC LV 6.0 Hz, thr 0.0732: recall 0.56, false recall 0.11
+p89_f3_s1717.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.44 (gap 0.056 / 0.054), EC LV 6.1 Hz, thr 0.0732: recall 0.22, false recall 0.33
+F3 wake ref
+p89_f3_s1414.h5 M: recall@1 0.56 (9 probes), confidence AUC question vs off-topic 0.48 (gap 0.048 / 0.050), EC LV 8.1 Hz
+p89_f3_s1414.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.60 (gap 0.067 / 0.061), EC LV 7.7 Hz
+p89_f3_s1515.h5 M: recall@1 0.67 (9 probes), confidence AUC question vs off-topic 0.68 (gap 0.071 / 0.046), EC LV 8.1 Hz
+p89_f3_s1515.h5 N: recall@1 0.33 (9 probes), confidence AUC question vs off-topic 0.56 (gap 0.059 / 0.052), EC LV 7.9 Hz
+p89_f3_s1616.h5 M: recall@1 0.56 (9 probes), confidence AUC question vs off-topic 0.63 (gap 0.051 / 0.045), EC LV 7.9 Hz
+p89_f3_s1616.h5 N: recall@1 0.11 (9 probes), confidence AUC question vs off-topic 0.44 (gap 0.045 / 0.046), EC LV 7.6 Hz
+p89_f3_s1717.h5 M: recall@1 0.67 (9 probes), confidence AUC question vs off-topic 0.74 (gap 0.071 / 0.032), EC LV 6.0 Hz
+p89_f3_s1717.h5 N: recall@1 0.56 (9 probes), confidence AUC question vs off-topic 0.69 (gap 0.052 / 0.038), EC LV 6.1 Hz
+p89_f3_s1414.h5  F 3  G 10  chance 0.33 | CA3 1.00 (0.35 sp/cell) | CA1 1.00 (0.78 sp/cell) | EC LII 1.00 (0.07 sp/cell) | EC LV 1.00 (0.43 sp/cell)
+p89_f3_s1515.h5  F 3  G 10  chance 0.33 | CA3 1.00 (0.34 sp/cell) | CA1 1.00 (0.85 sp/cell) | EC LII 0.96 (0.08 sp/cell) | EC LV 0.96 (0.47 sp/cell)
+p89_f3_s1616.h5  F 3  G 10  chance 0.33 | CA3 1.00 (0.32 sp/cell) | CA1 1.00 (0.70 sp/cell) | EC LII 1.00 (0.06 sp/cell) | EC LV 1.00 (0.40 sp/cell)
+p89_f3_s1717.h5  F 3  G 10  chance 0.33 | CA3 1.00 (0.35 sp/cell) | CA1 1.00 (0.76 sp/cell) | EC LII 1.00 (0.07 sp/cell) | EC LV 1.00 (0.39 sp/cell)
+p89_f3_s202.h5  F 3  G 10  chance 0.33 | CA3 1.00 (0.36 sp/cell) | CA1 1.00 (0.79 sp/cell) | EC LII 0.96 (0.07 sp/cell) | EC LV 0.96 (0.47 sp/cell)
+p89_f6_s1414.h5  F 6  G 10  chance 0.17 | CA3 0.38 (0.26 sp/cell) | CA1 0.27 (0.67 sp/cell) | EC LII 0.31 (0.02 sp/cell) | EC LV 0.27 (0.25 sp/cell)
+p89_f6_s1515.h5  F 6  G 10  chance 0.17 | CA3 0.27 (0.23 sp/cell) | CA1 0.25 (0.61 sp/cell) | EC LII 0.25 (0.02 sp/cell) | EC LV 0.15 (0.20 sp/cell)
+p89_f6_s1616.h5  F 6  G 10  chance 0.17 | CA3 0.42 (0.23 sp/cell) | CA1 0.23 (0.57 sp/cell) | EC LII 0.46 (0.02 sp/cell) | EC LV 0.31 (0.15 sp/cell)
+p89_f6_s1717.h5  F 6  G 10  chance 0.17 | CA3 0.35 (0.25 sp/cell) | CA1 0.27 (0.64 sp/cell) | EC LII 0.25 (0.02 sp/cell) | EC LV 0.25 (0.24 sp/cell)
+p89_f6_s202.h5  F 6  G 10  chance 0.17 | CA3 0.33 (0.26 sp/cell) | CA1 0.25 (0.66 sp/cell) | EC LII 0.10 (0.02 sp/cell) | EC LV 0.27 (0.25 sp/cell)
