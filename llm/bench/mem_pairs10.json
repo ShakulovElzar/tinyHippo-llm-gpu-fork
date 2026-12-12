@@ -1,0 +1,67 @@
+{
+ "source": "plan 5.3: five pairs of similar facts (2p, 2p+1), public facts",
+ "agent": "none",
+ "n_slots": 10,
+ "memories": [
+  {
+   "id": "pair0a",
+   "text": "Macbeth is a play set in Scotland.",
+   "category": "pair",
+   "slot": 0
+  },
+  {
+   "id": "pair0b",
+   "text": "Hamlet is a play set in Denmark.",
+   "category": "pair",
+   "slot": 1
+  },
+  {
+   "id": "pair1a",
+   "text": "Edward Cullen was played by Robert Pattinson.",
+   "category": "pair",
+   "slot": 2
+  },
+  {
+   "id": "pair1b",
+   "text": "Jacob Black was played by Taylor Lautner.",
+   "category": "pair",
+   "slot": 3
+  },
+  {
+   "id": "pair2a",
+   "text": "Katniss Everdeen was played by Jennifer Lawrence.",
+   "category": "pair",
+   "slot": 4
+  },
+  {
+   "id": "pair2b",
+   "text": "Peeta Mellark was played by Josh Hutcherson.",
+   "category": "pair",
+   "slot": 5
+  },
+  {
+   "id": "pair3a",
+   "text": "The novel Red Storm Rising was published in 1986.",
+   "category": "pair",
+   "slot": 6
+  },
+  {
+   "id": "pair3b",
+   "text": "The novel Rainbow Six was published in 1998.",
+   "category": "pair",
+   "slot": 7
+  },
+  {
+   "id": "pair4a",
+   "text": "The basketball player Shawn Bradley is 7 feet 6 inches tall.",
+   "category": "pair",
+   "slot": 8
+  },
+  {
+   "id": "pair4b",
+   "text": "The basketball player Muggsy Bogues is 5 feet 3 inches tall.",
+   "category": "pair",
+   "slot": 9
+  }
+ ]
+}

@@ -4126,3 +4126,17 @@ The check has no spiking cortex, and §94 shows that at 1% the spiking cortex lo
 **Validity:** mean recall of A1 and A2 after night 1 ≥ N + 0.10; otherwise the test is "not decidable at 1%", not a FAIL.
 **Limit of the claim.** This is protection by replay against overwriting. It does not show that sleep is better than the same events in wake. 1% is the pilot; the main test is 12% on the GPU.
 Prediction: PASS 65%, not decidable 20%.
+
+## §105. Are similar facts told apart, and does more sleep help? (plan task 5.3; pre-registered 2026-12-12 23:55, before any run)
+
+(§104 is kept for the 12% rerun of §91 on the GPU.)
+**Facts.** 5 pairs written for this test (`llm/bench/mem_pairs10.json`, questions `t5_pair_questions.json`): same sentence, other name, **other answer** (Macbeth / Scotland, Hamlet / Denmark).
+Codes: facts of a pair share 45–62% of their cells (chance 30%). A question shares 71% with its own fact and 48% with the partner. A search on the codes finds the right fact for every question
+(recall 1.00 on 4 seeds). So the sleep path cannot win against the search here; the test asks how the cortex handles overlap.
+**Config.** 1%, CPU, §94 model, 8 rounds of sleep, seeds 606, 707, 808, 909, 1414, 1515, 1616, 1717; weights after 1, 2, 4, 8 rounds (D1, D2, D4, M) and N; each question 8 times.
+Script `out/em/p105_one.sh`, scorer `analysis/score_p105.py`.
+**Measure.** share = own answers / (own + partner answers); 0.5 = the pair is not told apart.
+**Rules** (exact sign-flip, 8 seeds). (a) The pair is told apart: mean share M ≥ 0.60 and p < 0.01. (b) More sleep helps: mean share M − D1 ≥ 0.05 and p < 0.01.
+Reported: errors to the partner against errors to each other fact, the whole curve.
+**Limit.** With almost no learning the share is 0.5 by construction, so (b) shows that learning goes on to separate the pair, not that a confusion which exists in wake is repaired.
+Prediction: (a) 70%, (b) 65%.

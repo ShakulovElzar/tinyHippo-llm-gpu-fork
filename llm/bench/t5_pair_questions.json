@@ -1,0 +1,76 @@
+{
+ "questions": {
+  "0": [
+   "Where does Macbeth take place?",
+   "In which country is Macbeth set?",
+   "What is the setting of Macbeth?"
+  ],
+  "1": [
+   "Where does Hamlet take place?",
+   "In which country is Hamlet set?",
+   "What is the setting of Hamlet?"
+  ],
+  "2": [
+   "Who played Edward Cullen?",
+   "Which actor was Edward Cullen?",
+   "Name the actor behind Edward Cullen."
+  ],
+  "3": [
+   "Who played Jacob Black?",
+   "Which actor was Jacob Black?",
+   "Name the actor behind Jacob Black."
+  ],
+  "4": [
+   "Who played Katniss Everdeen?",
+   "Which actor was Katniss Everdeen?",
+   "Name the actor behind Katniss Everdeen."
+  ],
+  "5": [
+   "Who played Peeta Mellark?",
+   "Which actor was Peeta Mellark?",
+   "Name the actor behind Peeta Mellark."
+  ],
+  "6": [
+   "When did Red Storm Rising come out?",
+   "What year was Red Storm Rising published?",
+   "How old is the book Red Storm Rising?"
+  ],
+  "7": [
+   "When did Rainbow Six come out?",
+   "What year was Rainbow Six published?",
+   "How old is the book Rainbow Six?"
+  ],
+  "8": [
+   "How tall is Shawn Bradley?",
+   "What is the height of Shawn Bradley?",
+   "Is Shawn Bradley a tall player?"
+  ],
+  "9": [
+   "How tall is Muggsy Bogues?",
+   "What is the height of Muggsy Bogues?",
+   "Is Muggsy Bogues a tall player?"
+  ]
+ },
+ "off_topic": [
+  "What is the capital of France?",
+  "How many legs does a spider have?",
+  "What is the boiling point of water?",
+  "Who painted the Mona Lisa?",
+  "When did the Second World War end?",
+  "What is the largest planet in the solar system?",
+  "How do I bake sourdough bread?",
+  "What is the speed of light?",
+  "Which language is spoken in Brazil?",
+  "What is the tallest mountain on Earth?",
+  "How many players are on a football team?",
+  "What does DNA stand for?",
+  "Who discovered penicillin?",
+  "What is the currency of Japan?",
+  "How long is a marathon?",
+  "What is photosynthesis?",
+  "Which ocean is the largest?",
+  "Who composed the Moonlight Sonata?",
+  "What year did humans land on the Moon?",
+  "How many bones are in the human body?"
+ ]
+}
