@@ -3697,3 +3697,22 @@ a fact's 264 cells (13% spread). With 94 inputs it is 9.4 ± 2.9 (31%), with 30 
 **Gate:** CA1 decoding in wake, 0–120 ms, ≥ 0.80. The largest passing K is confirmed on seeds 1414 and 2222, same rule.
 If neither passes, the population burst has to be handled first; no code for step 8b or 8c before that.
 Prediction: K 30 passes 55%, K 94 40%. It can fail: the burst drives 93% as many spikes as there are CA1 cells, whatever the fact is.
+
+### §96 result, F 10 (2026-12-12): PASS on both seeds
+
+Seed 2222: CA3 decoding 1.00, contrast 3.19, set of another fact 1.41 (seed 1414: 1.00, 2.95, 1.38). §96 passes for F 3 and F 10.
+
+## §98. Readout for one question at a time, and the "do not remember" signal (step 9; chosen on seed 202, rule written before §94 is scored)
+
+**Problem found.** The readout of §84–§94 subtracts the mean over all probes of the arm. On seed 202 (§89, F 3, arm M) recall@1 is 0.89 with
+this batch mean, but 0.33 (chance) when a probe is centred on the sleep templates alone. So the current number needs a batch of questions.
+**Proposal.** Subtract a fixed baseline: the mean EC LV response to the off-topic probes of the same arm (a probe never counts in its own
+baseline). A live agent can measure this once after the cut. Seed 202: recall@1 0.89.
+**Signals for "do not remember"** (`analysis/confidence.py`, seed 202, arm M, AUC): batch gap 0.83 (current), best correlation 0.83, gap with the
+fixed baseline 0.79, best correlation with the fixed baseline 0.83, EC LV spike count 0.28. No cortical signal is better than the current one.
+Match of the question with the EC LII sleep pattern: 0.94, but 0.84 without learning too, so it measures the input, not the memory.
+**Test on §94, seeds 2222 … 2525, per F:**
+- the fixed baseline can replace the batch mean if mean recall@1 is at most 0.10 lower and M − N ≥ 0.20, M > N on ≥ 3/4;
+- "do not remember" with the best correlation and the fixed baseline works if mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4.
+Prediction: the baseline passes for F 3 75%; the signal passes for F 3 55%. No large gain is expected from the readout, so a better
+"do not remember" probably needs a change in the model, not in the score.
