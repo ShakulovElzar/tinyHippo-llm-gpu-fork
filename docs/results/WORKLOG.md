@@ -3574,3 +3574,21 @@ gate as §90: decoding in sleep ≥ 0.80 in CA1 **and** EC LV (30–50 ms). Scri
 It can fail: the CA3 contrast (about 2) is still half of the 12% value, and fewer, stronger synapses add noise.
 Prediction: G 40 / K 94 passes 55%; G 20 / K 188 passes 35% (its second impulse comes at 51 ms, after the learning window).
 One seed: a pass is a reason for a test, not a result.
+
+### §89 A result (2026-12-12): 3 facts PASS on both rules; 6 and 10 facts FAIL on both (1%, sleep reference)
+
+Test seeds 1414, 1515, 1616, 1717; threshold from seed 202. Tables: `out/box/p89/score_f{3,6,10}.txt`.
+
+| F | recall@1 M per seed | M | N | M − N | M > N | AUC M per seed | mean AUC | recall / false recall at the threshold |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 0.78, 0.89, 1.00, 0.89 | **0.89** | 0.28 | **+0.61** | 4/4 | 0.72, 0.75, 0.79, 0.68 | **0.74** | 0.67 / 0.39 |
+| 6 | 0.39, 0.17, 0.28, 0.28 | 0.28 | 0.17 | +0.11 | 4/4 | 0.67, 0.65, 0.58, 0.44 | 0.59 | 0.06 / 0.14 |
+| 10 | 0.14, 0.18, 0.04, 0.00 | 0.09 | 0.07 | +0.02 | 1/4 | 0.42, 0.46, 0.43, 0.43 | 0.44 | 0.00 / 0.03 |
+
+- **3 facts:** recall works, "do not remember" works by the rule (AUC ≥ 0.70, > 0.5 on 4/4). In use it is weak: at the
+  threshold the model still answers 39% of the off-topic questions (11–67% per seed).
+- **6 and 10 facts:** both rules fail. Cause: the facts are not replayed in sleep. EC LV decoding in sleep is 0.96–1.00 at F 3
+  and 0.15–0.31 at F 6 (chance 0.17). Continued in §90 and §92.
+- Wake reference (secondary): F 3 M 0.62, N 0.33.
+- Baselines on the 10-fact set (§82): TF-IDF recall@1 0.93, vector search 1.00, off-topic AUC 1.00 for both. The SNN is below both.
+- Predictions: F 3 right; F 6 and F 10 recall (70%, 50%) wrong.
