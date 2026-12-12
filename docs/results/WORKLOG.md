@@ -3735,3 +3735,15 @@ Seed 202 (exploratory, 12 test blocks): K 500 0.25, K 94 0.33, **K 30 0.83**; sh
 at least 0.30 above shuffled. CA1 decoding is reported next to it.
 F 3 passes: write the code for steps 8b and 8c. F 3 fails: stop step 8 and report that the slot-free path is open at CA1.
 Prediction: F 3 60%, F 10 40% (12 test blocks at F 3, so one seed can miss by chance).
+
+### §99 result, F 3 (2026-12-12): FAIL (1 of 2 seeds); step 8 stops here
+
+| seed | path accuracy (rule ≥ 0.70) | shuffled | CA1 decoding |
+|---|---|---|---|
+| 1414 | 0.83 | 0.08 | 0.92 |
+| 2222 | **0.42** | 0.50 | 0.58 |
+
+- Without slots a fact selects its CA3 cells (§96, all seeds), but CA1 passes it on only in some networks. So no code for steps 8b and 8c.
+- Open point: CA1. The population burst at 20–70 ms drives most CA1 cells whatever the fact is (§97).
+- F 10 runs go on to the end (40 test blocks per seed, more exact than 12), but they do not change this verdict.
+- Prediction (60%) wrong.
