@@ -3607,3 +3607,41 @@ the odd presentations and measured on the even ones. Null: the set of another fa
 F 10 fails and F 3 passes: go on with 3 facts. F 3 fails: stop step 8 with this wiring.
 Prediction: F 3 passes 60%, F 10 40%. Decoding alone is likely (the input differs); the contrast can fail, because random
 convergent wiring mixes the codes, and codes share about 30% of their cells.
+
+### §92 result, G 40 / K 94 (2026-12-12): gate PASS (one seed)
+
+Sleep decoding, F 10, seed 202: CA3 1.00, **CA1 1.00, EC LII 0.99, EC LV 1.00** (§90, G 40 / K 500: 1.00 / 0.35 / 0.35 / 0.55).
+Only the Schaffer in-degree changed, so the low own-group share was the second loss. Both changes are needed: groups (CA3)
+and in-degree (CA1). EC LII gives 0.09 spikes per cell, as in the 3-fact runs. Prediction (55%) right. G 20 / K 188 still runs.
+
+### §93 result (2026-12-12): F 3 FAIL; step 8 stops with this wiring
+
+| seed | CA3 decoding (chance 0.33) | held-out contrast, own set | set of another fact |
+|---|---|---|---|
+| 202 | 0.08 | 1.19 | 1.19 |
+| 1414 | 0.12 | 1.21 | 1.21 |
+
+- EC LII decodes 1.00. CA3 does not select cells for a fact at all. The F 10 runs were stopped: the rule does not need them.
+- **The same holds with slots** (exploratory, §89 F 3 seed 202, wake blocks): CA3 0.00, DG granule cells 0.00, EC LII 1.00.
+  So with text codes the hippocampus does not encode the fact in wake. The fact enters CA3 only by the sleep scaffold,
+  which is set by the pattern number. "The hippocampus teaches the cortex" holds; "the hippocampus stores the fact" is not shown.
+- Cause (offline, `analysis/offline_ec_dg.py`): the signal is there. The same EC LII spikes through random wiring with a
+  winner-take-all give decoding 1.00 in DG and CA3, also with private noise of 2 SD. A code cell gives only 0.26 spikes per block,
+  so a CA3 cell (12 inputs of weight 1) gets about one weak input spike and fires with the population burst instead.
+
+## §94. Task 4 test at 1% with the repaired replay (pre-registered 2026-12-12, before any run)
+
+**Question.** §89 A with every fact replayed: do 6 and 10 facts pass now? **Change:** `--n-groups 40 --schaffer-k 94` (§92), for all F.
+Script `out/em/p94_one.sh F SEED`, GPU, 1%. Calibration seed 202 (threshold), test seeds 2222, 2323, 2424, 2525 (not used at 1%).
+Order F 10, 6, 3. Readout and rules as §89 A (sleep reference): mean recall@1 M − N ≥ 0.20 and M > N on ≥ 3/4; mean AUC ≥ 0.70 and
+> 0.5 on ≥ 3/4. F 3 must also stay a PASS: the change must not break what works.
+Prediction: recall F 10 60%, F 6 70%, F 3 85%; "do not remember" F 10 30%, F 6 40%, F 3 55%. The recall can still fail: 10 codes
+share cells, and learning (8 rounds) was set for 3 facts.
+
+## §95. Stronger EC LII → CA3 input in wake (pre-registered 2026-12-12, before any run)
+
+**Why.** §93: the input is too weak, not absent. Runs as §93 (no slot labels, wake only, CPU), but `--ec-ca3-w` 4, 8 and 16 instead of 1.
+Sleep scaffold pulses that fire CA3 cells bring about 8 spikes of weight 2.5, so about 20 weight units; one or two EC LII spikes need w ≈ 8–16.
+**Calibration:** F 3, seed 202. Rule of §93: CA3 decoding ≥ 0.80 and held-out contrast ≥ 2.0; also the share of active CA3 cells ≤ 0.50
+(no runaway). The smallest passing w goes to the test: F 3 on seed 1414, then F 10 on both seeds, same rule.
+If no w passes, stop and look at DG. Prediction: some w passes 55%; the common burst can hide the input at every w.
