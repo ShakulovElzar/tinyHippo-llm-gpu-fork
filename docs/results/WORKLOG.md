@@ -3716,3 +3716,22 @@ Match of the question with the EC LII sleep pattern: 0.94, but 0.84 without lear
 - "do not remember" with the best correlation and the fixed baseline works if mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4.
 Prediction: the baseline passes for F 3 75%; the signal passes for F 3 55%. No large gain is expected from the readout, so a better
 "do not remember" probably needs a change in the model, not in the score.
+
+### §97 result (2026-12-12): gate FAIL (0.79 at K 30; the rule is 0.80)
+
+F 3, seed 202, wake, no slot labels: CA1 decoding 0–120 ms 0.08 (K 500), 0.29 (K 94), **0.79** (K 30, 19 of 24 blocks). In 20–40 and 40–70 ms
+K 30 gives 0.96 and 1.00 (exploratory). Fewer inputs help in the predicted way, but the gate is not passed. The threshold is not moved.
+CA1 fires more at K 30: 1.74 spikes per cell per block against 0.93 at K 500.
+
+## §99. Can CA1 → EC LII be learned in wake without slots? (offline readout; pre-registered 2026-12-12 before the fresh seeds)
+
+**Why.** CA1 decoding is a proxy. What step 8c needs is a map from CA1 to the fact's code that can be learned in wake.
+`analysis/offline_return_path.py`: real wake spikes, 50 random CA1 inputs per EC LII cell, covariance weights from the odd presentations,
+tested on the even ones. Accuracy = share of test blocks in which the recalled EC LII pattern matches the right code best.
+Seed 202 (exploratory, 12 test blocks): K 500 0.25, K 94 0.33, **K 30 0.83**; shuffled facts 0.33; chance 0.33.
+**This is a new test after a failed gate, chosen because K 30 looked good.** So only fresh seeds count.
+**Runs.** `out/em/p97_one.sh F SEED 30`, F 3 and F 10, seeds 1414 and 2222, Mac.
+**PASS F 3:** accuracy ≥ 0.70 on both seeds and at least 0.30 above the shuffled weights. **PASS F 10:** accuracy ≥ 0.50 on both seeds and
+at least 0.30 above shuffled. CA1 decoding is reported next to it.
+F 3 passes: write the code for steps 8b and 8c. F 3 fails: stop step 8 and report that the slot-free path is open at CA1.
+Prediction: F 3 60%, F 10 40% (12 test blocks at F 3, so one seed can miss by chance).
