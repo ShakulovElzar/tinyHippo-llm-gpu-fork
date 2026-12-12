@@ -3674,3 +3674,26 @@ own contrast ≥ 1.5 × the contrast of another fact's set.
 PASS for F 3: write step 8b (sleep replays the set of cells recorded in wake, not an assigned group). F 10 decides the fact count.
 FAIL for F 3: stop, and look at the DG path.
 Prediction: F 3 80%, F 10 55% (10 codes share more cells, so the sets overlap more).
+
+### §96 result (2026-12-12): F 3 PASS; F 10 passes on the first seed, the second runs
+
+CA3 0–30 ms, own set 264 cells, no slot labels, `--ec-ca3-w 16`:
+
+| F | seed | CA3 decoding | contrast, own set | set of another fact | CA1 decoding, 0–120 ms |
+|---|---|---|---|---|---|
+| 3 | 1414 | 1.00 | 3.18 | 1.16 | 0.25 |
+| 3 | 2222 | 1.00 | 3.03 | 1.09 | 0.25 |
+| 10 | 1414 | 1.00 | 2.95 | 1.38 | 0.07 |
+
+So the fact alone selects its CA3 cells. This is the index that sleep can replay (step 8b). CA1 does not carry the fact in wake
+(chance 0.33 / 0.10), so the return path CA1 → EC LII cannot be learned in wake yet (step 8c).
+
+## §97. Can CA1 carry the fact without slots? (pilot, pre-registered 2026-12-12, before any run)
+
+**Idea.** An ungrouped CA1 cell takes 500 of 2,640 CA3 cells, so all CA1 cells get almost the same input: about 50 ± 6 inputs from
+a fact's 264 cells (13% spread). With 94 inputs it is 9.4 ± 2.9 (31%), with 30 inputs 3.0 ± 1.6 (55%). The code keeps the mean drive
+(weight × 1/K). Fewer inputs make CA1 cells differ more between facts.
+**Runs.** §96 config plus `--schaffer-k` 94 and 30; F 3, seed 202, Mac (`out/em/p97_one.sh`). K 500 = §95 w 16 (CA1 0.08).
+**Gate:** CA1 decoding in wake, 0–120 ms, ≥ 0.80. The largest passing K is confirmed on seeds 1414 and 2222, same rule.
+If neither passes, the population burst has to be handled first; no code for step 8b or 8c before that.
+Prediction: K 30 passes 55%, K 94 40%. It can fail: the burst drives 93% as many spikes as there are CA1 cells, whatever the fact is.
