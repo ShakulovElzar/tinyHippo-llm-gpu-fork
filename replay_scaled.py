@@ -1149,6 +1149,7 @@ def build_replay_network(
     # the direct perforant path and tonic background, distinct from DG input.
     suppress_dg_drive=False,
     swr_rev_on=True,   # WORKLOG 67: False = forward event only (--no-swr-rev)
+    sleep_schedule=None,  # WORKLOG 103: pattern replayed in each sleep epoch (default: in turn)
     ca3_sleep_epochs=0,  # WORKLOG 68: with pattern_source="ec-lii", epochs < N get the CA3 trigger + scaffold
 ):
     """
@@ -1553,10 +1554,11 @@ def build_replay_network(
     epoch_pattern = []
     for ep in range(max(1, n_epochs)):
         t0_ep = ep * epoch_ms
-        pat   = (patterns[ep % len(patterns)] if train_pattern is None
-                 else patterns[train_pattern % len(patterns)])
-        epoch_pattern.append(ep % len(patterns) if train_pattern is None
-                             else train_pattern % len(patterns))
+        _p = ep % len(patterns) if train_pattern is None else train_pattern % len(patterns)
+        if sleep_schedule is not None and ep < len(sleep_schedule):
+            _p = sleep_schedule[ep]
+        pat = patterns[_p]
+        epoch_pattern.append(_p)
         grp   = [ca3_sup_groups[i] for i in pat]
         if random_replay:
             _pool = np.concatenate([np.asarray([int(i) for i in g]) for g in ca3_sup_groups])
@@ -6091,6 +6093,10 @@ Dentate gyrus (Phase 6.2):
              "scaffold of the epoch's pattern instead. Needs --lii-lv-cov-eta and "
              "--lii-lv-learn-until = this value. 0 (default) = off.")
     parser.add_argument(
+        "--sleep-schedule", default=None, metavar="P,P,...",
+        help="WORKLOG 103: the pattern replayed in each sleep epoch, one number per epoch before --sleep-until "
+             "(default: all patterns in turn). Lets some facts be replayed more than others.")
+    parser.add_argument(
         "--sleep-ca1-ec-gain", type=float, default=1.0, metavar="G",
         help="WORKLOG 74: CA1 -> EC LII weights x G in sleep epochs (before --sleep-until), then back. "
              "Needs --sleep-until and no STC hook on CA1 -> EC LII. 1 (default) = off.")
@@ -6408,6 +6414,10 @@ def setup_run(args, parser, run):
                                  and args.sleep_until == args.lii_lv_learn_until):
         parser.error("--sleep-until requires --pattern-source ec-lii, --lii-lv-cov-eta and "
                      "--lii-lv-learn-until equal to it")
+    if args.sleep_schedule is not None:
+        args.sleep_schedule = [int(v) for v in args.sleep_schedule.split(",")]
+        if len(args.sleep_schedule) != args.sleep_until or not all(0 <= v < args.n_patterns for v in args.sleep_schedule):
+            parser.error("--sleep-schedule needs one pattern number per epoch before --sleep-until")
     if args.cortical_recall and args.homeostasis:
         # run_homeostasis runs after run_cortical_recall and rewrites the cached pre-lesion STC weights
         # (stc.w) onto CA1 -> EC LII, which undoes the lesion (and on CPU NEST the handles may be stale).
@@ -6609,6 +6619,7 @@ def build_model(args, run):
         pattern_source = args.pattern_source,
         swr_rev_on     = not args.no_swr_rev,
         ca3_sleep_epochs = args.sleep_until,
+        sleep_schedule   = args.sleep_schedule,
         n_epochs       = run.n_epochs,
         epoch_ms       = run.SIM_MS,
         delay_jitter   = args.delay_jitter,

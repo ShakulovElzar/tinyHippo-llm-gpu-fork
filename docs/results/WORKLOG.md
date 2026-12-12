@@ -4093,6 +4093,14 @@ Shared generators on the GPU at 1%, 4 seeds (21 blocks): no population shown dif
 
 **`Dr` arms** are now in `replay_scaled.py` (opt-in); the default model is unchanged (S0 digest `8631eb29…`).
 
+**Dose curve at 1% for free** (exploratory, no rule; the finished §94 runs, 10 facts, 5 seeds, each question 8 times; `s102_dose_f10_1pct.txt`):
+
+| rounds of sleep | 0 | 1 | 2 | 4 | 8 |
+|---|---|---|---|---|---|
+| recall, mean of 5 seeds (chance 0.10) | 0.09 | 0.11 | 0.14 | 0.22 | 0.32 |
+
+More sleep gives more recall on every seed from 2 rounds on (2 < 4 < 8). The test of §100 at 12% stays as registered, but its arms come from `cortex_probe.py`.
+
 ### §89 B result (2026-12-12): capture keeps the memory, PASS
 
 8 fresh seeds, 1%, CPU, 3 facts, sleep reference, E-LTP decay 2 s in both arms (`s89b_capture.txt`). M − N = learned minus not learned.
@@ -4104,3 +4112,17 @@ Shared generators on the GPU at 1%, 4 seeds (21 blocks): no population shown dif
 M − N is 0.51 with capture and 0.01 without. Rule: mean D ≥ 0.15 and p < 0.01. Result: D 0.50, 8 of 8, p 0.0078: **PASS**.
 **Reading.** When early LTP decays, only captured synapses carry the fact to the test. That the memory is lost without capture follows from the design; that the captured synapses
 are enough for recall is the result. With the wake reference the picture is weaker (the §88 reason). Scale 1% only.
+
+## §103. Does the cortex forget what sleep stops replaying? (plan task 5.2; pre-registered 2026-12-12 23:20, before any run)
+
+**Question.** The weights do not decay, so a fact can be lost only because new facts overwrite it. Does replay of an old fact during the second night protect it?
+**Design**, inside one network. 10 facts, split at random per seed: A1 (3), A2 (3), B (4). Night 1: A1 and A2, 10 rounds (60 events). Night 2: B and A1, 20 rounds (140 events).
+A2 is never replayed again. Questions on the cortex alone (`cortex_probe.py`), each asked 8 times, with the weights after night 1 (arm D6) and after night 2 (M); N = no learning.
+**New option** `--sleep-schedule`: the fact of each sleep event (default: in turn, as before).
+**Offline check first** (`analysis/forget_design.py`, `s103_offline_design.txt`; recorded events of three 1% runs, linear): see the file; A2 falls to 0.10–0.30 in every variant, A1 stays at 0.64–0.78.
+The check has no spiking cortex, and §94 shows that at 1% the spiking cortex loses much of the linear recall. So the test can fail: recall after night 1 can be too low to lose.
+**Config.** 1%, CPU, §94 model (40 CA3 groups, Schaffer in-degree 94). Seeds 606, 707, 808, 909, 1414, 1515, 1616, 1717. Script `out/em/p103_one.sh SEED`.
+**Rule** (`analysis/score_p103.py`). Effect = (change of A1 over night 2) − (change of A2). PASS: mean ≥ 0.15 and exact sign-flip p < 0.01 (8 seeds).
+**Validity:** mean recall of A1 and A2 after night 1 ≥ N + 0.10; otherwise the test is "not decidable at 1%", not a FAIL.
+**Limit of the claim.** This is protection by replay against overwriting. It does not show that sleep is better than the same events in wake. 1% is the pilot; the main test is 12% on the GPU.
+Prediction: PASS 65%, not decidable 20%.
