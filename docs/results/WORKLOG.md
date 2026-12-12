@@ -3470,3 +3470,21 @@ Prediction: recall F 3 85%, F 6 70%, F 10 50%; "do not remember" F 3 50%, F 6 45
 **Part B, capture (after A).** §81 arms C and B with level 1 for every fact, seeds 1414 … 2121 (8). D = (M − N)_C − (M − N)_B.
 Capture keeps the memory under decay: mean D ≥ 0.15 and exact sign-flip p < 0.01. B forgets by construction; what can
 fail is C (captured synapses need not carry the fact). Prediction: passes 85%.
+
+### §88 addition (2026-12-12, exploratory): older runs scored against the sleep reference
+
+`out/box/p88/older_sleep_template.txt`. Accuracy of arm M, or M − N.
+
+| runs | wake reference | sleep reference |
+|---|---|---|
+| §76, 1%, 8 seeds, M − N | +0.24 | +0.66 (8/8) |
+| §74e, 12% (DG 1%), G 1.2, 4 seeds, M − N | +0.65 | +0.68 |
+| §78, 12% (DG 1%), seed 202, 6 facts | 0.67 | 0.94 |
+| 10 facts | 0.63 | 0.75 |
+| 15 facts | 0.14 | 0.20 |
+| 20 facts / 20 facts, σ 0.03 | 0.12 / 0.20 | 0.00 / 0.00 |
+
+- The wake–sleep gap is mainly a 1% problem; at 12% both references agree for 3 facts.
+- The capacity limit of §78 is real: 15 and 20 facts fail with both references, so it is not a readout artefact.
+- Open: 20 facts give 0.00, below chance (0.05). The answers are wrong in a systematic way; the cause is not known.
+- §89 queue started on the box 05:50 (`out/em/box_queue89.sh`): part A 15 runs, then part B 16 runs.
