@@ -1,0 +1,8 @@
+p88_one.sh R 1010
+p88_one.sh K 1010
+p88_one.sh R 1111
+p88_one.sh K 1111
+p88_one.sh R 1212
+p88_one.sh K 1212
+p88_one.sh R 1313
+p88_one.sh K 1313
