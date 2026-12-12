@@ -1,0 +1,19 @@
+p89bc_C_s1414.h5 wake M 0.79/0.12 | wake N 0.38/0.26 | sleep M 0.93/0.02 | sleep N 0.29/0.38
+p89bc_C_s1515.h5 wake M 0.26/0.21 | wake N 0.26/0.26 | sleep M 0.81/0.02 | sleep N 0.29/0.36
+p89bc_C_s1616.h5 wake M 0.55/0.14 | wake N 0.40/0.29 | sleep M 0.90/0.02 | sleep N 0.38/0.36
+p89bc_C_s1717.h5 wake M 0.31/0.26 | wake N 0.10/0.38 | sleep M 0.74/0.14 | sleep N 0.45/0.19
+p89bc_C_s1818.h5 wake M 0.38/0.43 | wake N 0.24/0.57 | sleep M 0.95/0.00 | sleep N 0.43/0.29
+p89bc_C_s1919.h5 wake M 0.69/0.17 | wake N 0.43/0.29 | sleep M 0.83/0.12 | sleep N 0.38/0.29
+p89bc_C_s2020.h5 wake M 0.69/0.26 | wake N 0.33/0.50 | sleep M 0.90/0.10 | sleep N 0.24/0.38
+p89bc_C_s2121.h5 wake M 0.48/0.21 | wake N 0.31/0.33 | sleep M 0.90/0.07 | sleep N 0.43/0.21
+p89bc_B_s1414.h5 wake M 0.21/0.38 | wake N 0.31/0.29 | sleep M 0.38/0.36 | sleep N 0.29/0.38
+p89bc_B_s1515.h5 wake M 0.12/0.38 | wake N 0.26/0.26 | sleep M 0.24/0.43 | sleep N 0.29/0.38
+p89bc_B_s1616.h5 wake M 0.36/0.31 | wake N 0.43/0.24 | sleep M 0.36/0.33 | sleep N 0.33/0.38
+p89bc_B_s1717.h5 wake M 0.21/0.36 | wake N 0.14/0.33 | sleep M 0.40/0.31 | sleep N 0.43/0.24
+p89bc_B_s1818.h5 wake M 0.24/0.45 | wake N 0.24/0.55 | sleep M 0.50/0.36 | sleep N 0.48/0.26
+p89bc_B_s1919.h5 wake M 0.48/0.24 | wake N 0.45/0.24 | sleep M 0.40/0.40 | sleep N 0.38/0.29
+p89bc_B_s2020.h5 wake M 0.38/0.43 | wake N 0.33/0.55 | sleep M 0.31/0.40 | sleep N 0.24/0.38
+p89bc_B_s2121.h5 wake M 0.31/0.29 | wake N 0.29/0.36 | sleep M 0.36/0.24 | sleep N 0.45/0.21
+(accuracy / shifted)
+wake: M - N +0.097, positive 11/16, p 0.0141
+sleep: M - N +0.260, positive 13/16, p 0.0015

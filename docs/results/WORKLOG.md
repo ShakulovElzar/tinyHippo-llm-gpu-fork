@@ -3068,6 +3068,9 @@ delays differ between connections (heterogeneity, `--dg-delay-jitter 4`).
 not tested. Not checked: whether the simulation uses the wrong delays (only the read-back is tested), and whether DG 12
 runs away for this reason. Write-up for the NEST GPU developers: `gpu_spike/NEST_GPU_delay_bug_repro.md`.
 
+**Correction (2026-12-12, §102).** The size of the error was underestimated here. The weights are wrong too, and they were not checked: at DG 1 about
+17.6% of all connections, all onto CA1 PYR. The "0.12%" above counts only delays. The cause is in NEST GPU (`connect.h`), see §102.
+
 ## §80. §75 again with both STC repairs: E-LTP decay and a structural step that is not clipped away (pre-registered 2026-12-11, before any run)
 
 **Why.** In §75 capture gave at most a small benefit (D +0.10, p 0.12). One of the two STC defects (§71 finding 5)
@@ -4031,6 +4034,73 @@ slower than real time. So §78 ("the 25 ms per 1 ms is the model's own network l
 **Same result?** 1%, seed 202, 21 blocks with learning, the cut and 4 arms, 3 spare generators against 0: **every spike of all 15 recorded populations and all learned weights are
 identical.** Simulation time 85 s without; the run with them took 468 s, part of it with the GPU shared, so the ratio of 3–5 comes from the table, not from this pair.
 **12%:** two runs at once now take 21 s per block each, against 50 s each before (then with two 1% runs beside them).
+**Correction (§102):** "same result" was checked only at 1%. At 12% every run with this setting stopped at the end of sleep: the setting moved the NEST GPU block bug
+onto CA1 → EC LII. The setting is right, but it had to be tested at 12% before the queue used it. The restarted runs gave no results.
 **Change:** run scripts set `TINYHIPPO_GPU_CUE_SLOTS=0`. Model code and backend code are unchanged. The unfinished runs of §91 (F 10, 2424 and 2525) and §94 (F 6, 2323 and 2424)
 were stopped and started again from block 0 with this setting (`out/em/box_queue_fast.sh`), same flags and seeds.
 **Open:** a profile at 12%, where the rest of the time is not explained yet.
+
+## §102. The NEST GPU block bug, what it did to the 12% runs, and a shorter way to run a test (2026-12-12)
+
+**What happened.** All §91 runs with 0 spare generators stopped at the end of sleep: `connection map: host and GPU connections differ`.
+**Cause** (found in the NEST GPU source). Connections are stored in blocks of 2^24 = 16,777,216. When one `Connect` call continues in the next block, that part gets
+its weights and delays from the start of the arrays. Sources and targets are right, no error is raised. This is the §79 bug; §79 saw only the delays.
+**Fix.** The library on the GPU box is rebuilt with the fix (fork `nest-gpu`, branch `tinyhippo`, commit `acffc8e`); checked there at 12%: all 58,010,250 connections
+match in source, target, weight and delay. Also `simbackend_nestgpu.py` now ends every `Connect` call where a block ends, so the result no longer depends on the library version.
+The host crash on the same day had another cause (a fault of one CPU core).
+
+**Damage to the finished 12% runs** (`gpu_spike/block_bug_damage.py`, host only, §91 F 10, seed 2222, 3 spare generators; `s102_block_bug_damage.txt`).
+The bug is applied to the host list of connections. Check of the method: it predicts 73,766 wrong delays; §79 counted 73,779 on the GPU (other seed).
+
+| projection | connections | wrong weight | mean weight, asked → got |
+|---|---|---|---|
+| CA3 SUP → CA1 PYR | 27.6 M | 22% | 0.828 → 0.828 |
+| CA3 DEEP → CA1 PYR | 9.2 M | 47% | 1.033 → 0.963 |
+| CA1 OLM → CA1 PYR | 1.1 M | 7% | −1.50 → −1.32 (78,170 became excitatory) |
+| all others, also every path into EC LII, EC LV and the learned one | — | 0 | unchanged |
+
+**Reading.**
+- With 3 spare generators the damage is only in the input of CA1 PYR: weights mixed inside the same source population, 7% less drive from CA3 DEEP, 12% less OLM inhibition.
+- In one run the learned and the unlearned arm use the same network, so "learned against not learned" is still a fair comparison. But the network is not the model that the text describes.
+- **All 12% GPU results from before 2026-12-12 stay preliminary until rerun:** §58 (12% part), §67, §69, §74c, §74e, §77, §78, §91. 1% runs fit in one block and are right.
+- §77 (runaway at full DG) has to be tested again: this bug can be the reason.
+
+**A shorter run.** After the cut nothing from the hippocampus reaches EC LII or EC LV, and the learned path is fixed. But a §91 run computes the whole network in all blocks:
+80 sleep, 40 wake, 96 questions. Now:
+1. The learning run has only the sleep blocks (`--lesion-at U --cue-from U --n-swr U`): 80 blocks instead of 216.
+2. `cortex_probe.py` asks the questions on EC LII and EC LV alone, with the saved weights: about 5 s for 48 questions in two arms at 1% on a laptop CPU.
+   Each arm is a copy of EC LV with its own weights, so all arms see the same input spikes.
+
+**Check against the whole network** (`gpu_spike/check_cortex_probe.py`, CPU against CPU, the 16 runs of §89 B, the same cues; `s102_cortex_probe_check.txt`):
+
+| | whole network | cortex alone | difference (95% CI) |
+|---|---|---|---|
+| recall, learned | 0.585 | 0.579 | −0.006 ± 0.036 |
+| recall, not learned | 0.376 | 0.353 | −0.024 ± 0.054 |
+| EC LII, Hz | 0.251 | 0.252 | 0.000 ± 0.003 |
+| EC LV, Hz | 2.449 | 2.441 | −0.009 ± 0.050 |
+
+The first version failed this check (EC LII 17% too quiet): it did not set the cell heterogeneity (`--het`). After the repair the rates agree.
+
+**What this opens.** A question can be asked many times with new noise, which makes a seed less noisy. The dose curve of §100 needs no own runs: the weights after every round are
+saved, arms D1, D2, D4 are just more copies.
+
+**Backend options** (all opt-in): `TINYHIPPO_GPU_GEN_SHARE=1` (equal generators become one, §101), `TINYHIPPO_GPU_NEURON_POOL=N` (all populations in one NEST GPU node group:
+2 kernels per step instead of 34). Reading spikes is faster too. Checked without a GPU (`gpu_spike/test_backend_host.py`, `s102_backend_host_test.txt`): with every combination each cell gets
+the same input in every step, the same spikes are recorded, and the weights are right with the old library; the control without the split at the block end fails.
+Shared generators on the GPU at 1%, 4 seeds (21 blocks): no population shown different; EC LII in sleep −12% on 4 of 4 seeds (p 0.12, from a few large bursts), to be looked at again.
+**Not tested yet:** the neuron pool and `cortex_probe.py` on a real GPU, and the speed at 12%. CPU NEST on the laptop is no way out at 12%: about 1,800 s per second of model time.
+
+**`Dr` arms** are now in `replay_scaled.py` (opt-in); the default model is unchanged (S0 digest `8631eb29…`).
+
+### §89 B result (2026-12-12): capture keeps the memory, PASS
+
+8 fresh seeds, 1%, CPU, 3 facts, sleep reference, E-LTP decay 2 s in both arms (`s89b_capture.txt`). M − N = learned minus not learned.
+
+| seed | 1414 | 1515 | 1616 | 1717 | 1818 | 1919 | 2020 | 2121 | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| D = (M − N) with capture − (M − N) without | 0.55 | 0.57 | 0.50 | 0.31 | 0.50 | 0.43 | 0.60 | 0.57 | **0.50** |
+
+M − N is 0.51 with capture and 0.01 without. Rule: mean D ≥ 0.15 and p < 0.01. Result: D 0.50, 8 of 8, p 0.0078: **PASS**.
+**Reading.** When early LTP decays, only captured synapses carry the fact to the test. That the memory is lost without capture follows from the design; that the captured synapses
+are enough for recall is the result. With the wake reference the picture is weaker (the §88 reason). Scale 1% only.

@@ -4219,6 +4219,7 @@ class LIILVHook:
         self.pre_rec, self.post_rec = ec_module.spike_rec, eclv_module.spike_rec
         self.M, self.S = [types.SimpleNamespace(w=np.ones(len(w)), cov_mx=None, cov_my=None) for _ in range(2)]
         self.prev_y, self.n_calls = None, 0
+        self.dose_at, self.dose = {}, {}   # WORKLOG 100: {events: arm name}, {arm name: M weights after that many events}
 
     def setup_stc(self, eltp_tau, prp_threshold, levels, tag_tau=2000.0):
         """WORKLOG 81 (opt-in, --lii-lv-eltp-tau): STC on the learned weights M. Each covariance step is E-LTP: the
@@ -4260,6 +4261,8 @@ class LIILVHook:
             _cov_step(self.S, x, self.prev_y, self.pre_i, self.post_i, 1.0, eta, 0.1, 0.1, 1.9, True)
         self.prev_y = y
         self.n_calls += 1
+        if self.n_calls in self.dose_at:   # WORKLOG 100
+            self.dose[self.dose_at[self.n_calls]] = self.M.w.copy()
 
     RESET_FRAC = 0.05   # WORKLOG 76: share of synapses set back to 1 in arms A and R
 
@@ -4274,7 +4277,7 @@ class LIILVHook:
             rel = self.M.w.copy()
             rel[self.reset_A if arm == "A" else self.reset_R] = 1.0
         else:
-            rel = {"M": self.M.w, "S": self.S.w, "N": np.ones(len(self.pre))}[arm]
+            rel = {"M": self.M.w, "S": self.S.w, "N": np.ones(len(self.pre)), **self.dose}[arm]
         sim.SetStatus(self.conns, "weight", (w * rel).tolist())
 
 
@@ -6102,7 +6105,8 @@ Dentate gyrus (Phase 6.2):
         "--post-lesion-arms", default="", metavar="A:W,...",
         help="WORKLOG 67: arms after the lesion, in turn (each gets one pass over --cue-fracs): "
              "M = learned, N = no learning, S = wrong teacher, A / R = M with the 5%% most-changed / random 5%% synapses "
-             "set back to 1 (WORKLOG 76); W = weight in mV at relative weight 1.")
+             "set back to 1 (WORKLOG 76), Dr = M after r rounds of sleep, e.g. D2 (WORKLOG 100); "
+             "W = weight in mV at relative weight 1.")
     parser.add_argument(
         "--no-ec-dg-loop", action="store_true",
         help="Keep the EC LII->DG perforant path as a Poisson stand-in even when "
@@ -6383,12 +6387,16 @@ def setup_run(args, parser, run):
         args.n_cue_fracs = max(1, len([f for f in args.cue_fracs.split(",") if f]))
         # WORKLOG 75: the CA1 -> EC LII STC hook may run (it stops at the cut); the CA1 -> EC LV teacher stays fixed.
         if not (args.stc and args.ec_lv and not args.stc_ec_lv and args.no_mpfc_assoc and args.arms
-                and all(a in "MNSAR" for a, _ in args.arms) and args.cov_win_pre and args.cov_win_post
+                and all(a in list("MNSAR") or a[:1] == "D" and a[1:].isdigit() for a, _ in args.arms)
+                and args.cov_win_pre and args.cov_win_post
                 and args.lesion_at >= args.lii_lv_learn_until > 0 and args.cue_from == args.lesion_at
                 and not args.cortical_recall):
             parser.error("--lii-lv-cov-eta requires --stc --ec-lv --no-mpfc-assoc, no --stc-ec-lv, "
                          "--cov-win-pre/--cov-win-post, --post-lesion-arms, --lii-lv-learn-until <= "
                          "--lesion-at == --cue-from, and no --cortical-recall")
+        if any(a[0] == "D" and (not 1 <= int(a[1:]) <= args.lii_lv_learn_until // args.n_patterns or args.lii_lv_eltp_tau > 0)
+               for a, _ in args.arms):
+            parser.error("--post-lesion-arms Dr needs 1 <= r <= the number of sleep rounds and no --lii-lv-eltp-tau")
     args.lii_lv_neuromod = ([float(v) for v in args.lii_lv_neuromod.split(",") if v] if args.lii_lv_neuromod
                             else [1.0] * args.n_patterns)
     if (args.lii_lv_eltp_tau > 0 or args.lii_lv_prp_threshold > 0 or len(args.lii_lv_neuromod) != args.n_patterns
@@ -6919,6 +6927,7 @@ def build_model(args, run):
     if args.lii_lv_cov_eta > 0:
         run.lii_lv_hook = run.net["lii_lv"] = LIILVHook(run.ec_module, run.eclv_module)
         run.lii_lv_hook.arm_of_epoch = []
+        run.lii_lv_hook.dose_at = {int(a[1:]) * args.n_patterns: a for a, _ in args.arms if a[0] == "D"}
         if args.lii_lv_eltp_tau > 0:   # WORKLOG 81
             run.lii_lv_hook.setup_stc(args.lii_lv_eltp_tau, args.lii_lv_prp_threshold, args.lii_lv_neuromod)
         run.net["lii_lv_attrs"] = dict(arms=",".join(f"{a}:{w}" for a, w in args.arms),

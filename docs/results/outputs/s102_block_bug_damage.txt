@@ -1,0 +1,6 @@
+DAMAGE cue slots 3: 59,921,807 connections, 10,566,158 read from the wrong place, wrong weight 10,566,128 (17.6%), wrong delay 73,766 (0.1%)
+DAMAGE populations {0: 55195, 1: 1680, 2: 1085, 3: 31675, 4: 7910, 5: 2870, 6: 945, 7: 12005, 8: 12005, 9: 140, 10: 140, 11: 105, 12: 7203, 13: 1440, 14: 288, 15: 1200, 16: 720}
+DAMAGE pre -> post |      conns | wrong w | wrong d | mean w asked -> got | sign flips
+DAMAGE   2 ->   0 |  1,103,900 |   7.1% |   6.7% |  -1.4996 ->  -1.3204 | 78,170
+DAMAGE   3 ->   0 | 27,597,500 |  22.3% |   0.0% |   0.8281 ->   0.8281 | 0
+DAMAGE   4 ->   0 |  9,217,565 |  47.1% |   0.0% |   1.0330 ->   0.9630 | 0

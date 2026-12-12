@@ -56,14 +56,19 @@ _ng = None            # the nestgpu module, imported on first use
 # Spare cue generators per population, their delay, and spike buffer settings.
 CUE_SLOTS = int(os.environ.get("TINYHIPPO_GPU_CUE_SLOTS", "3"))
 CUE_DELAY = 1.0
+# WORKLOG 101 (opt-in): one GPU generator set for all Poisson drives with the same targets, weights and delays (_share_generators).
+GEN_SHARE = os.environ.get("TINYHIPPO_GPU_GEN_SHARE", "0") == "1"
 REC_MAX_SPIKES = int(os.environ.get("TINYHIPPO_GPU_REC_MAX", "1000"))
 DRAIN_MS = float(os.environ.get("TINYHIPPO_GPU_DRAIN_MS", "200"))
 # Opt-in: generators share NEST GPU node groups of this many nodes (0 = one group per Create, the default).
 # NEST GPU has a cap on node groups; CA3 mode makes about 24 generator Creates per block (WORKLOG 69).
 GEN_POOL = int(os.environ.get("TINYHIPPO_GPU_GEN_POOL", "0"))
+# WORKLOG 102 (opt-in): the same for neurons. NEST GPU starts 2 kernels per node group in every step.
+NEURON_POOL = int(os.environ.get("TINYHIPPO_GPU_NEURON_POOL", "0"))
 SINE_CHUNK_STEPS = 10          # 1 ms at dt = 0.1 ms; shorter pieces lose Poisson spikes
 MAX_QUERY_PAIRS = 20_000_000   # GetSeqSeqConnections scratch: 24 B per (source, target) pair (480 MB)
 CONNECT_CHUNK = 10_000_000
+CONN_BLOCK = 1 << 24           # NEST GPU connection block: no Connect call may cross a multiple of it, see _connect_arrays
 
 DEVICE_ID_BASE = 10_000_000_000   # ids of host-only objects (recorders, multimeters, cues)
 
@@ -116,6 +121,8 @@ class _State:
         self.next_device_id = DEVICE_ID_BASE
         self.n_gpu_nodes = 0
         self.pool_i0, self.pool_left, self.pool_chunks = 0, 0, []   # GEN_POOL
+        self.npool_i0, self.npool_left, self.npool_chunks = 0, 0, []   # NEURON_POOL
+        self.n_gpu_conns = 0          # connections made in NEST GPU so far
         self.conns = _Registry()
         self.is_gen = None            # per GPU node: is a generator (set at build)
         self.heap = []                # (step, seq, group) generator boundaries
@@ -211,14 +218,26 @@ class _GenGroup(_Group):
         if kind == "sine":
             self.p.update(amplitude=np.zeros(n), frequency=np.zeros(n), phase=np.zeros(n))
         self.last = None              # last rate array written to the GPU
+        self.lead, self.followers = self, []   # GEN_SHARE: the group that drives for this one
         self.shift = np.zeros(n, np.int64)     # model delay - 1 step, per generator
         self.delay_set = np.zeros(n, bool)
+        self._cells = None            # see one_or_all()
+
+    def one_or_all(self):
+        """WORKLOG 101: slice(0, 1) if all generators of the group have the same parameters (one value is enough), else all.
+        _schedule() clears it after a parameter change."""
+        if self._cells is None:
+            same = all(np.all(v == v[0]) for v in (*self.p.values(), self.shift))
+            self._cells = slice(0, 1) if same else slice(None)
+        return self._cells
 
     def window_steps(self):
         """Steps during which each generator drives, in GPU (shifted) time."""
-        start = np.rint((self.p["origin"] + self.p["start"]) / _S.dt) + self.shift
-        stop = self.p["origin"] + self.p["stop"]
-        stop = np.where(np.isfinite(stop), np.rint(stop / _S.dt) + self.shift, np.inf)
+        c = self.one_or_all()
+        origin, shift = self.p["origin"][c], self.shift[c]
+        start = np.rint((origin + self.p["start"][c]) / _S.dt) + shift
+        stop = origin + self.p["stop"][c]
+        stop = np.where(np.isfinite(stop), np.rint(stop / _S.dt) + shift, np.inf)
         return start, stop
 
     def boundaries(self):
@@ -230,19 +249,23 @@ class _GenGroup(_Group):
         if self.kind != "sine":
             return False
         start, stop = self.window_steps()
-        return bool(np.any((start <= step) & (step < stop) & (self.p["amplitude"] != 0)))
+        return bool(np.any((start <= step) & (step < stop) & (self.p["amplitude"][self.one_or_all()] != 0)))
 
     def rates(self, s0, s1):
+        return sum((f._own_rates(s0, s1) for f in self.followers), self._own_rates(s0, s1))
+
+    def _own_rates(self, s0, s1):
         start, stop = self.window_steps()
+        c = self.one_or_all()
         on = (start <= s0) & (s0 < stop)
-        r = self.p["rate"].copy()
+        r = self.p["rate"][c]
         if self.kind == "sine":
-            t_mid = (0.5 * (s0 + s1) - self.shift) * _S.dt
-            r = r + self.p["amplitude"] * np.sin(
-                2.0 * np.pi * self.p["frequency"] * t_mid / 1000.0
-                + np.deg2rad(self.p["phase"]))
+            t_mid = (0.5 * (s0 + s1) - self.shift[c]) * _S.dt
+            r = r + self.p["amplitude"][c] * np.sin(
+                2.0 * np.pi * self.p["frequency"][c] * t_mid / 1000.0
+                + np.deg2rad(self.p["phase"][c]))
             r = np.maximum(r, 0.0)
-        return np.where(on, r, 0.0)
+        return np.broadcast_to(np.where(on, r, 0.0), self.n)
 
 
 class _CueGroup(_Group):
@@ -284,6 +307,18 @@ def _new_group(kind, model, n):
         _S.pool_i0 += int(n)
         _S.pool_left -= int(n)
         g = _GenGroup(kind, model, n, i0 + 1, i0)
+    elif kind == "neuron" and NEURON_POOL > 0:
+        if _S.npool_left < int(n):               # new chunk of neurons; the ones never used stay silent at rest
+            size = max(NEURON_POOL, int(n))
+            seq = ng.Create("izhikevich_het", size)
+            _check()
+            _S.npool_i0, _S.npool_left = seq.i0, size
+            _S.npool_chunks.append((seq.i0, size))
+            _S.n_gpu_nodes = max(_S.n_gpu_nodes, seq.i0 + size)
+        i0 = _S.npool_i0
+        _S.npool_i0 += int(n)
+        _S.npool_left -= int(n)
+        g = _Group(kind, model, n, i0 + 1, i0)
     elif kind in ("neuron", "poisson", "sine"):
         gpu_model = "izhikevich_het" if kind == "neuron" else "poisson_generator"
         seq = ng.Create(gpu_model, int(n))
@@ -530,6 +565,8 @@ def _gpu_status(ids):
 def _map_rows(rows):
     """GPU connection ids for registry rows (found by source, target, delay)."""
     reg = _S.conns
+    if not reg.on_gpu[rows].all():
+        raise NotImplementedError("weights of a shared generator (TINYHIPPO_GPU_GEN_SHARE=1)")
     need = rows[reg.gpu_id[rows] < 0]
     if need.size:
         tgt_set = np.unique(reg.tgt[need])
@@ -540,7 +577,7 @@ def _map_rows(rows):
         ranges = [(int(tgt_set[pos].min()), int(tgt_set[pos].max()))
                   for _g, _loc, pos in _split(tgt_set + 1)]
         for t0, t1 in ranges:
-            block = np.flatnonzero((reg.tgt >= t0) & (reg.tgt <= t1) & (reg.gpu_id < 0))
+            block = np.flatnonzero((reg.tgt >= t0) & (reg.tgt <= t1) & (reg.gpu_id < 0) & reg.on_gpu)
             srcs = np.unique(reg.src[block])
             ids = _gpu_conns(_runs(srcs), [(t0, t1)])
             s, t, d, _w = _gpu_status(ids)
@@ -1101,9 +1138,10 @@ def _push(step, obj):
 
 
 def _schedule(g):
+    g._cells = None
     for b in g.boundaries():
-        _push(b, g)
-    g.dirty = True
+        _push(b, g.lead)
+    g.lead.dirty = True
 
 
 def _write_rate(i0, n, r):
@@ -1121,10 +1159,14 @@ def _write_rate(i0, n, r):
 
 
 def _connect_arrays(src, tgt, w, d):
+    """WORKLOG 102: NEST GPU 2.0.0 keeps connections in blocks of 2^24. When one Connect call continues in the next block, that
+    part gets the weights and delays from the start of the arrays. So a call ends where the block ends."""
     ng = _lib()
     lib = ng._nestgpu
-    for a in range(0, len(src), CONNECT_CHUNK):
-        sl = slice(a, a + CONNECT_CHUNK)
+    a = 0
+    while a < len(src):
+        b = min(a + CONNECT_CHUNK, len(src), a + CONN_BLOCK - _S.n_gpu_conns % CONN_BLOCK)
+        sl = slice(a, b)
         s = np.ascontiguousarray(src[sl], dtype=np.int32)
         t = np.ascontiguousarray(tgt[sl], dtype=np.int32)
         ww = np.ascontiguousarray(w[sl], dtype=np.float32)
@@ -1137,6 +1179,32 @@ def _connect_arrays(src, tgt, w, d):
         lib.NESTGPU_ConnectGroupGroup(ctypes.c_void_p(s.ctypes.data), len(s),
                                       ctypes.c_void_p(t.ctypes.data), len(t))
         _check()
+        _S.n_gpu_conns += b - a
+        a = b
+
+
+def _share_generators(reg):
+    """WORKLOG 101: Poisson groups with the same targets, weights and delays (e.g. the pattern drive of every block) become one
+    GPU group that fires at the sum of their rates. A sum of independent Poisson trains is a Poisson train, so each cell gets
+    the same input statistics; the random numbers differ. Returns the mask of registry rows that exist on the GPU."""
+    on_gpu, leads, n_shared = np.ones(len(reg.src), bool), {}, 0
+    rows = np.flatnonzero(_S.is_gen[reg.src])
+    rows = rows[np.argsort(reg.src[rows], kind="stable")]
+    src = reg.src[rows]
+    for g in _S.groups:
+        if g.kind != "poisson":
+            continue
+        mine = rows[np.searchsorted(src, g.i0):np.searchsorted(src, g.i0 + g.n)]
+        key = (g.n, (reg.src[mine] - g.i0).tobytes(), reg.tgt[mine].tobytes(), reg.w[mine].tobytes(), reg.d[mine].tobytes())
+        lead = leads.setdefault(key, g)
+        if lead is not g:
+            g.lead = lead
+            lead.followers.append(g)
+            on_gpu[mine] = False
+            n_shared += 1
+    print(f"  [nestgpu] shared generators: {n_shared} groups driven by {len(leads)}, "
+          f"{int((~on_gpu).sum()):,} of {len(rows):,} generator connections dropped")
+    return on_gpu
 
 
 def _build():
@@ -1150,6 +1218,7 @@ def _build():
             ng.Connect(seq, ng.NodeSeq(pop.i0, pop.n), {"rule": "all_to_all"},
                        {"weight": 0.0, "delay": _S.dt})     # limit 6: 1-step delay
             _check()
+            _S.n_gpu_conns += pop.n
             pop.slots.append(_Slot(pop, seq.i0))
             _S.n_gpu_nodes = max(_S.n_gpu_nodes, seq.i0 + 1)
     _S.is_gen = np.zeros(_S.n_gpu_nodes, bool)
@@ -1160,10 +1229,13 @@ def _build():
             _S.is_gen[g.i0:g.i0 + g.n] = True
     reg = _S.conns
     reg.merge()
-    _connect_arrays(reg.src, reg.tgt, reg.w, _gpu_delays(reg.src, reg.d))
-    for pop in neurons:
-        ng.ActivateRecSpikeTimes(ng.NodeSeq(pop.i0, pop.n), REC_MAX_SPIKES)
+    reg.on_gpu = _share_generators(reg) if GEN_SHARE else np.ones(len(reg.src), bool)
+    k = reg.on_gpu if GEN_SHARE else slice(None)
+    _connect_arrays(reg.src[k], reg.tgt[k], reg.w[k], _gpu_delays(reg.src[k], reg.d[k]))
+    for i0, n, _pops in _rec_units():
+        ng.ActivateRecSpikeTimes(ng.NodeSeq(i0, n), REC_MAX_SPIKES)
         _check()
+    for pop in neurons:
         # WORKLOG 77: NEST GPU messages name the GPU index; this maps it to the backend ids in the HDF5
         print(f"  [nestgpu] neuron ids {pop.first_id}..{pop.first_id + pop.n - 1} = GPU {pop.i0}..{pop.i0 + pop.n - 1}")
         pop.spike_parts = []
@@ -1179,28 +1251,38 @@ def _build():
             _schedule(g)
 
 
+def _rec_units():
+    """NEST GPU records spikes per node group: (first node, size, populations in it, in node order)."""
+    pops = [g for g in _S.groups if g.kind == "neuron"]
+    units = _S.npool_chunks or [(p.i0, p.n) for p in pops]
+    return [(i0, n, [p for p in pops if i0 <= p.i0 < i0 + n]) for i0, n in units]
+
+
 def _drain():
     ng = _lib()
     lib = ng._nestgpu
-    for pop in _S.groups:
-        if pop.kind != "neuron":
-            continue
+    for i0, n, pops in _rec_units():
         n_pp = (ng.c_int_p * 1)()
         t_ppp = (ng.c_float_pp * 1)()
-        lib.NESTGPU_GetRecSpikeTimes(pop.i0, pop.n, ctypes.cast(n_pp, ng.c_int_pp),
+        lib.NESTGPU_GetRecSpikeTimes(i0, n, ctypes.cast(n_pp, ng.c_int_pp),
                                      ctypes.cast(t_ppp, ng.c_float_ppp))
         _check()
-        counts = np.ctypeslib.as_array(n_pp[0], shape=(pop.n,)).copy()
-        if counts.max(initial=0) >= REC_MAX_SPIKES:
-            raise RuntimeError(f"spike buffer full on {pop.model} ids {pop.first_id}..: "
-                               f"lower TINYHIPPO_GPU_DRAIN_MS or raise TINYHIPPO_GPU_REC_MAX")
+        counts = np.ctypeslib.as_array(n_pp[0], shape=(n,)).copy()
         idx = np.flatnonzero(counts)
         if idx.size == 0:
             continue
-        times = [np.ctypeslib.as_array(t_ppp[0][int(i)], shape=(int(counts[i]),)).astype(np.float64)
-                 for i in idx]
-        pop.spike_parts.append((np.repeat(idx.astype(np.int32), counts[idx]),
-                                np.concatenate(times)))
+        ptrs = np.ctypeslib.as_array(ctypes.cast(t_ppp[0], ctypes.POINTER(ctypes.c_uint64)), shape=(n,))
+        times = np.frombuffer(b"".join(map(ctypes.string_at, ptrs[idx].tolist(), (4 * counts[idx]).tolist())),
+                              dtype=np.float32).astype(np.float64)
+        first = np.concatenate([[0], np.cumsum(counts)])
+        for pop in pops:
+            a, b = pop.i0 - i0, pop.i0 - i0 + pop.n
+            c = counts[a:b]
+            if c.max(initial=0) >= REC_MAX_SPIKES:
+                raise RuntimeError(f"spike buffer full on {pop.model} ids {pop.first_id}..: "
+                                   f"lower TINYHIPPO_GPU_DRAIN_MS or raise TINYHIPPO_GPU_REC_MAX")
+            if c.any():
+                pop.spike_parts.append((np.repeat(np.arange(pop.n, dtype=np.int32), c), times[first[a]:first[b]]))
     _S.next_drain = _S.step + _to_steps(DRAIN_MS)
 
 
@@ -1217,7 +1299,7 @@ def Simulate(t_ms):
     if not _S.built:
         _build()
     target = _S.step + _to_steps(t_ms)
-    gens = [g for g in _S.groups if g.kind in ("poisson", "sine")]
+    gens = [g for g in _S.groups if g.kind in ("poisson", "sine") and g.lead is g]
     sines = [g for g in gens if g.kind == "sine"]
     while _S.step < target:
         s0 = _S.step

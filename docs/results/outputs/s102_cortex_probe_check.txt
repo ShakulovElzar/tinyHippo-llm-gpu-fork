@@ -1,0 +1,22 @@
+p89bc_B_s1414.h5 M: EC LII 0.25 / 0.25 Hz, EC LV 2.25 / 2.25 Hz, recall 0.38 / 0.38, cell r 0.70 | N: EC LII 0.26 / 0.25 Hz, EC LV 2.37 / 2.45 Hz, recall 0.38 / 0.31, cell r 0.70
+p89bc_B_s1515.h5 M: EC LII 0.29 / 0.29 Hz, EC LV 2.58 / 2.62 Hz, recall 0.26 / 0.24, cell r 0.70 | N: EC LII 0.29 / 0.29 Hz, EC LV 2.67 / 2.49 Hz, recall 0.19 / 0.31, cell r 0.69
+p89bc_B_s1616.h5 M: EC LII 0.25 / 0.25 Hz, EC LV 2.25 / 2.39 Hz, recall 0.29 / 0.36, cell r 0.71 | N: EC LII 0.25 / 0.25 Hz, EC LV 2.29 / 2.28 Hz, recall 0.40 / 0.26, cell r 0.71
+p89bc_B_s1717.h5 M: EC LII 0.23 / 0.22 Hz, EC LV 2.14 / 2.05 Hz, recall 0.33 / 0.31, cell r 0.73 | N: EC LII 0.22 / 0.23 Hz, EC LV 2.01 / 2.08 Hz, recall 0.48 / 0.40, cell r 0.72
+p89bc_B_s1818.h5 M: EC LII 0.28 / 0.27 Hz, EC LV 3.08 / 2.88 Hz, recall 0.52 / 0.33, cell r 0.76 | N: EC LII 0.27 / 0.27 Hz, EC LV 2.90 / 2.90 Hz, recall 0.43 / 0.43, cell r 0.77
+p89bc_B_s1919.h5 M: EC LII 0.23 / 0.23 Hz, EC LV 2.00 / 2.06 Hz, recall 0.33 / 0.36, cell r 0.70 | N: EC LII 0.23 / 0.24 Hz, EC LV 2.11 / 2.14 Hz, recall 0.43 / 0.24, cell r 0.69
+p89bc_B_s2020.h5 M: EC LII 0.26 / 0.25 Hz, EC LV 2.51 / 2.54 Hz, recall 0.31 / 0.40, cell r 0.71 | N: EC LII 0.28 / 0.28 Hz, EC LV 2.84 / 2.80 Hz, recall 0.33 / 0.40, cell r 0.71
+p89bc_B_s2121.h5 M: EC LII 0.24 / 0.24 Hz, EC LV 2.27 / 2.25 Hz, recall 0.40 / 0.31, cell r 0.74 | N: EC LII 0.24 / 0.24 Hz, EC LV 2.25 / 2.27 Hz, recall 0.40 / 0.45, cell r 0.75
+p89bc_C_s1414.h5 M: EC LII 0.25 / 0.25 Hz, EC LV 2.41 / 2.39 Hz, recall 0.86 / 0.86, cell r 0.70 | N: EC LII 0.26 / 0.25 Hz, EC LV 2.37 / 2.45 Hz, recall 0.36 / 0.33, cell r 0.70
+p89bc_C_s1515.h5 M: EC LII 0.29 / 0.29 Hz, EC LV 2.71 / 2.75 Hz, recall 0.81 / 0.83, cell r 0.69 | N: EC LII 0.29 / 0.29 Hz, EC LV 2.67 / 2.49 Hz, recall 0.19 / 0.31, cell r 0.69
+p89bc_C_s1616.h5 M: EC LII 0.25 / 0.25 Hz, EC LV 2.38 / 2.53 Hz, recall 0.76 / 0.69, cell r 0.71 | N: EC LII 0.25 / 0.25 Hz, EC LV 2.29 / 2.28 Hz, recall 0.45 / 0.26, cell r 0.71
+p89bc_C_s1717.h5 M: EC LII 0.23 / 0.22 Hz, EC LV 2.25 / 2.15 Hz, recall 0.76 / 0.81, cell r 0.73 | N: EC LII 0.22 / 0.23 Hz, EC LV 2.02 / 2.08 Hz, recall 0.45 / 0.40, cell r 0.72
+p89bc_C_s1818.h5 M: EC LII 0.28 / 0.27 Hz, EC LV 3.20 / 2.98 Hz, recall 0.88 / 0.86, cell r 0.76 | N: EC LII 0.27 / 0.27 Hz, EC LV 2.90 / 2.90 Hz, recall 0.40 / 0.43, cell r 0.77
+p89bc_C_s1919.h5 M: EC LII 0.23 / 0.23 Hz, EC LV 2.12 / 2.17 Hz, recall 0.74 / 0.71, cell r 0.71 | N: EC LII 0.23 / 0.24 Hz, EC LV 2.11 / 2.14 Hz, recall 0.43 / 0.24, cell r 0.69
+p89bc_C_s2020.h5 M: EC LII 0.26 / 0.25 Hz, EC LV 2.68 / 2.69 Hz, recall 0.88 / 0.88, cell r 0.71 | N: EC LII 0.28 / 0.28 Hz, EC LV 2.85 / 2.80 Hz, recall 0.31 / 0.40, cell r 0.71
+p89bc_C_s2121.h5 M: EC LII 0.24 / 0.24 Hz, EC LV 2.37 / 2.35 Hz, recall 0.83 / 0.93, cell r 0.74 | N: EC LII 0.24 / 0.24 Hz, EC LV 2.25 / 2.27 Hz, recall 0.38 / 0.45, cell r 0.75
+M EC LII Hz: whole 0.251, cortex alone 0.252, difference +0.000 (95% CI half-width 0.003, p 0.82, n 16)
+M EC LV Hz: whole 2.449, cortex alone 2.441, difference -0.009 (95% CI half-width 0.050, p 0.73, n 16)
+M recall: whole 0.585, cortex alone 0.579, difference -0.006 (95% CI half-width 0.036, p 0.75, n 16)
+N EC LII Hz: whole 0.256, cortex alone 0.256, difference -0.000 (95% CI half-width 0.003, p 0.74, n 16)
+N EC LV Hz: whole 2.431, cortex alone 2.427, difference -0.004 (95% CI half-width 0.038, p 0.85, n 16)
+N recall: whole 0.376, cortex alone 0.353, difference -0.024 (95% CI half-width 0.054, p 0.40, n 16)

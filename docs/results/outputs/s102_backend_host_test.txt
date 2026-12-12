@@ -1,0 +1,8 @@
+share 0 neuron pool   0 cue slots 3: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 9 node groups, 215 spikes
+share 0 neuron pool   0 cue slots 0: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 3 node groups, 215 spikes
+share 1 neuron pool   0 cue slots 0: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 3 node groups, 215 spikes
+share 0 neuron pool 200 cue slots 0: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 2 node groups, 215 spikes
+share 1 neuron pool 200 cue slots 0: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 2 node groups, 215 spikes
+share 1 neuron pool 200 cue slots 3: weights and delays right True, input per cell and step equal True, recorded spikes equal True, 8 node groups, 215 spikes
+control, calls not split at the block end: weights and delays right False (must be False)
+OK
