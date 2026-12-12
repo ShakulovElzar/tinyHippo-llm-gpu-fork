@@ -3389,3 +3389,9 @@ the diagnosis. NEST GPU for both arms, after the §81 queue. PASS: mean (M − N
 (M − N)_K > 0 on ≥ 3/4 seeds. Prediction: PASS 45%.
 **Known limit for more facts:** one label per cell cannot hold 10 codes of 300 cells in 1,000 cells. §85 at F = 6 and 10
 needs a smaller k or cells with several labels; its config is revised before it runs.
+
+### §88 check (2026-12-12 01:49, seed 202, CPU): passes, the test is queued
+
+Own-label share 0.71 / 0.74 / 0.72 (spread 0.03, limit 0.15); same-pattern sleep–wake r 0.41 / 0.48 / 0.58, mean 0.49
+(limit 0.39; ring in §84 0.52–0.58). Seed 202 was not run with the old labels, so this is not a paired comparison. The test
+(8 runs) starts on the box by itself after the §81 queue (`out/em/box_chain88.sh`).
