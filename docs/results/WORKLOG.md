@@ -3355,3 +3355,37 @@ not scored. §81 stays on the GPU (its pilot is GPU).
 - 2026-12-11 23:57: the box is back (rebooted about 23:28 Mac time). The first round of the §81 test (seeds 606, 707, C and
   B) had finished at 22:10, just before it went down. The other 12 §81 runs restart on the box
   (`out/em/box_queue81b.sh`); §84 stays on the Mac as amended (606 and 707 done, 808 running); no §84 run goes on the box.
+
+### §84 result (2026-12-12 01:40, CPU, 4 seeds): FAIL, random codes carry the memory worse than the ring
+
+| seed | M − N, R (ring) | M − N, K (codes) | teacher R / K |
+|---|---|---|---|
+| 606 | 0.00 | +0.11 | 0.83 / 0.78 |
+| 707 | +0.67 | +0.22 | 0.83 / 0.78 |
+| 808 | +0.17 | +0.11 | 0.89 / 0.89 |
+| 909 | +0.50 | +0.06 | 0.92 / 0.83 |
+| mean | +0.333 | +0.125 | |
+
+K is above 0 on 4/4, but the mean is 0.21 below the ring (allowed: 0.10). **FAIL.** The prediction (PASS 55%) was wrong.
+§85 does not run as registered. Scores: `out/box/p84/`.
+
+**Diagnosis (exploratory, after the result, same files; `analysis/diag_p84.py`).**
+- Not supported: "codes overlap more". EC LII cosine between patterns in wake is 0.31–0.40 (K) and 0.31–0.34 (R).
+- In sleep the hippocampus reinstates the code less well: sleep–wake r of the same pattern 0.35–0.39 (K) against
+  0.52–0.58 (R), no overlap between arms.
+- A likely cause is the labelling rule of §83: a cell in several codes takes the FIRST one. Share of code cells labelled
+  with their own pattern: 1.00 / 0.67–0.72 / 0.48–0.52 for patterns 0 / 1 / 2. Recall (M) follows it: mean 0.58 / 0.46 /
+  0.25. CA1 → EC LII follows the label, so half of code 2 is not reached by its own replay. Not a causal test.
+
+## §88. Step 5 again with balanced labels (pre-registered 2026-12-12, before any run)
+
+**Change (one).** In `--ec-codes`, a cell in several codes takes one of them at random (seeded), not the first.
+§84 arm K is reproducible only with commit `63deb91`.
+**Check before the test** (seed 202, CPU, 36 blocks, no test blocks): the own-label share differs by < 0.15 between
+patterns, and the mean same-pattern sleep–wake r is above 0.39 (the best §84 K seed). Otherwise stop: the label order is not
+the cause.
+**Test.** As §84 (arms R and K, flags, k 300, rules), on fresh seeds 1010, 1111, 1212, 1313, because 606–909 were used for
+the diagnosis. NEST GPU for both arms, after the §81 queue. PASS: mean (M − N)_K ≥ mean (M − N)_R − 0.10 and
+(M − N)_K > 0 on ≥ 3/4 seeds. Prediction: PASS 45%.
+**Known limit for more facts:** one label per cell cannot hold 10 codes of 300 cells in 1,000 cells. §85 at F = 6 and 10
+needs a smaller k or cells with several labels; its config is revised before it runs.

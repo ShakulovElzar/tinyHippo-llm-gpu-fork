@@ -6661,15 +6661,17 @@ def build_model(args, run):
         # WORKLOG 83 (plan task 4, step 4): the drive of pattern p = its code cells (gain 1), not a ring location.
         # The hippocampal index stays: a code cell of p gets the ring position p / n_patterns, so the EC LII group
         # labels, the clustered EC LII -> DG path and the mossy-fibre grouping follow the code; a cell in several
-        # codes takes the first; other cells keep their random position.
+        # codes takes one of them at random (WORKLOG 88); other cells keep their random position.
         _P = max(1, run.net["n_patterns"])
         run.ec_code_gain = np.zeros((_P, N_ec_lii))
-        for _p in reversed(range(_P)):
+        for _p in range(_P):
             _c = np.asarray(args.ec_codes_data[_p], dtype=int)
             if _c.min() < 0 or _c.max() >= N_ec_lii:
                 raise ValueError(f"--ec-codes: pattern {_p} has a cell outside 0..{N_ec_lii - 1}")
-            ec_field_centers[_c] = _p / _P
             run.ec_code_gain[_p, _c] = 1.0
+        _code_rng = np.random.default_rng((args.seed if args.seed is not None else 42) + 88)
+        for _i in np.flatnonzero(run.ec_code_gain.any(0)):
+            ec_field_centers[_i] = _code_rng.choice(np.flatnonzero(run.ec_code_gain[:, _i])) / _P
         run.net["ec_codes"] = args.ec_codes_data
         if args.ec_cue_codes is not None:
             run.net["ec_cue_data"] = args.ec_cue_data
