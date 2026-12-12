@@ -3943,3 +3943,24 @@ p91_f10_s2323.h5 N: recall@1 batch 0.07 single 0.07 fixed 0.00 | AUC gap_batch 0
 Question against off-topic: AUC 0.94 and 0.95 (N 0.39 and 0.37). With the threshold fixed on seed 202 (0.0200) the model answers 75% and 86%
 of the questions correctly and gives an answer to 5% and 15% of the off-topic questions. The fixed baseline of §98 gives the same recall (0.93, 0.96).
 The verdict waits for seeds 2424 and 2525 (rule: M > N on ≥ 3/4, mean M − N ≥ 0.20, mean AUC ≥ 0.70).
+
+### §94 and §98, result for F 10 at 1% (2026-12-12 18:10), 4 test seeds (`s94_f10.txt`)
+
+| seed | EC LV decoding in sleep | recall@1 M / N | fixed baseline (§98) M / N | AUC M (batch gap) | AUC M (§98 signal `best_fix`) |
+|---|---|---|---|---|---|
+| 2222 | 0.97 | 0.46 / 0.07 | 0.46 / 0.04 | 0.65 | 0.66 |
+| 2323 | 0.97 | 0.25 / 0.11 | 0.25 / 0.18 | 0.36 | 0.47 |
+| 2424 | 0.90 | 0.39 / 0.11 | 0.46 / 0.07 | 0.40 | 0.46 |
+| 2525 | 0.96 | 0.43 / 0.14 | 0.39 / 0.21 | 0.60 | 0.68 |
+| mean | 0.95 | 0.38 / 0.11 | 0.39 / 0.13 | 0.50 | 0.57 |
+
+**Verdicts.**
+- §94 recall, F 10: **PASS** (mean M − N +0.27, M > N on 4/4). §89 A without the repaired replay failed here (0.09 / 0.07, other seeds).
+- §94 "do not remember", F 10: **FAIL** (mean AUC 0.50, above 0.5 on 2/4).
+- §98 fixed baseline, F 10: **PASS** (mean recall 0.39 against 0.38, M − N +0.27, 4/4). One question at a time is enough after one calibration.
+- §98 signal `best_fix`, F 10: **FAIL** (mean AUC 0.57, 2/4).
+
+**Reading.** PASS means "better than without learning", not "usable": 38% correct answers at 1%, against 93–96% on the two §91 test seeds scored
+so far at 12%. The threshold of seed 202 (0.1018) is so high that the model at 1% almost never answers (recall 0.00–0.04).
+
+F 6, calibration seed 202: recall 0.50 / 0.39, AUC 0.62, threshold **0.0940**. The test seeds of F 6 run now.
