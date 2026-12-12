@@ -3781,3 +3781,26 @@ CPU NEST (`out/em/p89b_mac.sh ARM SEED`, files `p89bc_*`), so the comparison doe
 `cortex_table` (`llm/backends/tinyhippo.py`) now takes the template from the sleep blocks. No change to the run or the model.
 Saved run of §78 (3 facts, seed 202, 1% CPU): mean diagonal 0.72 → **0.94** (1.00 / 0.83 / 1.00). Same data, one seed: a check, not a test.
 `tests/test_tinyhippo.py`: 6 pass. Still open in v2: the text picks the slot (TF-IDF); the question code is not fed to the model there.
+
+### §94, interim (2026-12-12 15:50): F 10 at 1%, 3 of 4 test seeds
+
+| seed | recall@1 M / N | recall with the fixed baseline (§98), M | AUC M |
+|---|---|---|---|
+| 2222 | 0.46 / 0.07 | 0.46 | 0.65 |
+| 2323 | 0.25 / 0.11 | 0.25 | 0.36 |
+| 2424 | 0.39 / 0.11 | 0.46 | 0.40 |
+
+M − N so far +0.27, positive 3/3. "Do not remember" at F 10 is already FAIL: the mean AUC cannot reach 0.70 (at most 0.60).
+EC LV decoding in sleep 0.90–0.97, so the replay repair of §92 holds on fresh seeds. The recall verdict waits for seed 2525.
+
+### Preparation of plan task 5.1 (recall against the amount of sleep), offline, 2026-12-12
+
+`analysis/sleep_dose_offline.py`: real question spikes through the weights saved after r rounds of sleep (linear, upper estimate).
+
+| run | 0 | 1 | 2 | 4 | 8 rounds |
+|---|---|---|---|---|---|
+| F 3, 1%, 1414 / 1515 | 0.33 / 0.33 | 0.67 / 0.89 | 0.78 / 0.89 | 0.89 / 0.89 | 0.89 / 0.89 |
+| F 10, 1%, 2222 / 2424 | 0.11 / 0.11 | 0.11 / 0.50 | 0.14 / 0.54 | 0.46 / 0.54 | 0.61 / 0.61 |
+
+3 facts are learned after 1–2 rounds, so a dose curve there would show little. 10 facts still gain at 8 rounds. So task 5.1 has to use 10 facts.
+The weights are saved per epoch, so one run could test several doses as post-cut arms. This needs a small opt-in change; not written yet.
