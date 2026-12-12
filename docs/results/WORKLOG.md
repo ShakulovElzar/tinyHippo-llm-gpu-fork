@@ -3487,4 +3487,4 @@ fail is C (captured synapses need not carry the fact). Prediction: passes 85%.
 - The wake–sleep gap is mainly a 1% problem; at 12% both references agree for 3 facts.
 - The capacity limit of §78 is real: 15 and 20 facts fail with both references, so it is not a readout artefact.
 - Open: 20 facts give 0.00, below chance (0.05). The answers are wrong in a systematic way; the cause is not known.
-- §89 queue started on the box 05:50 (`out/em/box_queue89.sh`): part A 15 runs, then part B 16 runs.
+- §89 queue started on the box about 05:34 (`out/em/box_queue89.sh`): part A 15 runs, then part B 16 runs.
