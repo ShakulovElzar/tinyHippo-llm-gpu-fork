@@ -4113,7 +4113,7 @@ M − N is 0.51 with capture and 0.01 without. Rule: mean D ≥ 0.15 and p < 0.0
 **Reading.** When early LTP decays, only captured synapses carry the fact to the test. That the memory is lost without capture follows from the design; that the captured synapses
 are enough for recall is the result. With the wake reference the picture is weaker (the §88 reason). Scale 1% only.
 
-## §103. Does the cortex forget what sleep stops replaying? (plan task 5.2; pre-registered 2026-12-12 23:20, before any run)
+## §103. Does the cortex forget what sleep stops replaying? (plan task 5.2; pre-registered 2026-12-12 22:55, before any run)
 
 **Question.** The weights do not decay, so a fact can be lost only because new facts overwrite it. Does replay of an old fact during the second night protect it?
 **Design**, inside one network. 10 facts, split at random per seed: A1 (3), A2 (3), B (4). Night 1: A1 and A2, 10 rounds (60 events). Night 2: B and A1, 20 rounds (140 events).
@@ -4127,7 +4127,7 @@ The check has no spiking cortex, and §94 shows that at 1% the spiking cortex lo
 **Limit of the claim.** This is protection by replay against overwriting. It does not show that sleep is better than the same events in wake. 1% is the pilot; the main test is 12% on the GPU.
 Prediction: PASS 65%, not decidable 20%.
 
-## §105. Are similar facts told apart, and does more sleep help? (plan task 5.3; pre-registered 2026-12-12 23:55, before any run)
+## §105. Are similar facts told apart, and does more sleep help? (plan task 5.3; pre-registered 2026-12-12 23:04, before any run)
 
 (§104 is kept for the 12% rerun of §91 on the GPU.)
 **Facts.** 5 pairs written for this test (`llm/bench/mem_pairs10.json`, questions `t5_pair_questions.json`): same sentence, other name, **other answer** (Macbeth / Scotland, Hamlet / Denmark).
