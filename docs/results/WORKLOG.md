@@ -3488,3 +3488,37 @@ fail is C (captured synapses need not carry the fact). Prediction: passes 85%.
 - The capacity limit of §78 is real: 15 and 20 facts fail with both references, so it is not a readout artefact.
 - Open: 20 facts give 0.00, below chance (0.05). The answers are wrong in a systematic way; the cause is not known.
 - §89 queue started on the box about 05:34 (`out/em/box_queue89.sh`): part A 15 runs, then part B 16 runs.
+
+### §89 A, interim (2026-12-12): F = 10 fails; the hippocampus does not replay the facts
+
+Sleep reference, seeds 202 (calibration), 1414, 1515, 1616. Seed 1717 and F 6, F 3 still run.
+
+| seed | recall M | recall N | AUC (question vs off-topic) | recall at the threshold |
+|---|---|---|---|---|
+| 202 (calibration) | 0.00 | 0.04 | — | — |
+| 1414 | 0.14 | 0.14 | 0.42 | 0.00 |
+| 1515 | 0.18 | 0.07 | 0.46 | 0.00 |
+| 1616 | 0.04 | 0.04 | 0.43 | 0.00 |
+
+- Recall at F 10: **FAIL** already (M > N on 1 of 3 seeds; the rule needs 3 of 4).
+- Cause (exploratory, `analysis/diag_p89.py`). Leave-one-out decoding of the replayed fact in sleep, chance 0.10:
+  CA3 0.10–0.38, CA1 0.10–0.24, EC LII 0.12–0.28, EC LV 0.09–0.20. EC LII in wake: 1.00. The cortex has no teacher.
+- Why: 1% has 10 CA3 groups, so each of 10 facts gets one group. CA3 fires the correct group in 0–10 ms (17.6 Hz against
+  0.1 Hz). A non-specific burst of all groups follows at 20–70 ms. The learning window of EC LV is 30–50 ms.
+  With more groups per fact a second correct impulse comes during the burst.
+- 12% (§78, seed 202, 35 groups): 6, 10 and 15 facts (at least 2 groups per fact) decode at about 1.00 in all stages.
+  20 facts (at least 1 group; the step is set by the smallest, 102 ms) decode at 0.01 in CA3. So the failure at 20 facts is
+  a replay failure. The failure at 15 facts is not: there the teacher is correct and the loss comes later.
+- Prediction before the F 6 score: F 6 at 1% also has facts with one group and a 102 ms step, so it should fail the same way.
+  This is worse than the prediction of §89 (70%).
+
+## §90. More CA3 groups, so that every fact is a sequence (pre-registered 2026-12-12, before any run)
+
+**Question.** Does the replay carry 10 facts at 1% when each fact has at least 2 CA3 groups? The flag `--n-groups` exists (§15);
+no new code. Cell counts stay the same, except CA3 deep 660 → 640, CA1 basket 140 → 160 and OLM 90 → 80 at G 40.
+**Pilot** (seed 202, GPU, sleep blocks only, `out/em/p90_pilot.sh F G`): F 10 with G 20 (2 groups per fact, step 51 ms) and
+G 40 (4 groups, step 25.5 ms). Baseline: §89 F 10 seed 202 (G 10).
+Readout: `analysis/sleep_loo.py`. A value of G goes on if decoding is ≥ 0.80 in CA1 **and** in EC LV (30–50 ms).
+If both pass, the smaller G is used. If none passes, stop: F 10 then needs 12%.
+**Test, only if the pilot passes.** §89 A again with this G for all F (3, 6, 10), same rules, fresh seeds 2222, 2323, 2424, 2525,
+threshold from seed 202. Prediction: G 40 passes the pilot 60%, G 20 35%.
