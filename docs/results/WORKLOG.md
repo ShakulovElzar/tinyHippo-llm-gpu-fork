@@ -3923,3 +3923,23 @@ p97_f10_k30_s2222.h5 F 10: enrichment of the own code 1.29 (shuffled 1.14, best 
 
 **Reading.** "accuracy" = how often CA1 activity recalls the right code through weights learned in wake; "shuffled" = the same with mixed facts.
 K 30 works on seeds 202 and 1414 (0.83) and fails on 2222 (0.42, below its own shuffle). With 10 facts it is 0.28–0.30. So CA1 is the open problem.
+
+### §91, interim (2026-12-12 17:10): F 10 at 12% (DG 1%), 2 of 4 test seeds (`s91_f10_interim.txt`)
+
+```
+p91_f10_s2222.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.35 sp/cell) | CA1 1.00 (1.00 sp/cell) | EC LII 1.00 (0.11 sp/cell) | EC LV 1.00 (0.24 sp/cell)
+p91_f10_s2323.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.35 sp/cell) | CA1 1.00 (0.97 sp/cell) | EC LII 1.00 (0.11 sp/cell) | EC LV 1.00 (0.23 sp/cell)
+p91_f10_s2222.h5 M: recall@1 0.93 (28 probes), confidence AUC question vs off-topic 0.94 (gap 0.045 / 0.008), EC LV 6.7 Hz, thr 0.02: recall 0.75, false recall 0.05
+p91_f10_s2222.h5 N: recall@1 0.11 (28 probes), confidence AUC question vs off-topic 0.39 (gap 0.006 / 0.009), EC LV 6.8 Hz, thr 0.02: recall 0.00, false recall 0.00
+p91_f10_s2323.h5 M: recall@1 0.96 (28 probes), confidence AUC question vs off-topic 0.95 (gap 0.043 / 0.008), EC LV 7.0 Hz, thr 0.02: recall 0.86, false recall 0.15
+p91_f10_s2323.h5 N: recall@1 0.07 (28 probes), confidence AUC question vs off-topic 0.37 (gap 0.005 / 0.008), EC LV 7.2 Hz, thr 0.02: recall 0.00, false recall 0.00
+p91_f10_s2222.h5 M: recall@1 batch 0.93 single 0.07 fixed 0.93 | AUC gap_batch 0.94, gap 0.39, best 0.45, best_batch 0.97, gap_fix 0.91, best_fix 0.96, rate 0.44, in_best 0.76
+p91_f10_s2222.h5 N: recall@1 batch 0.11 single 0.07 fixed 0.11 | AUC gap_batch 0.39, gap 0.55, best 0.61, best_batch 0.40, gap_fix 0.34, best_fix 0.38, rate 0.42, in_best 0.77
+p91_f10_s2323.h5 M: recall@1 batch 0.96 single 0.21 fixed 0.96 | AUC gap_batch 0.95, gap 0.44, best 0.52, best_batch 0.99, gap_fix 0.91, best_fix 0.98, rate 0.73, in_best 0.89
+p91_f10_s2323.h5 N: recall@1 batch 0.07 single 0.07 fixed 0.00 | AUC gap_batch 0.37, gap 0.56, best 0.56, best_batch 0.42, gap_fix 0.38, best_fix 0.41, rate 0.71, in_best 0.91
+```
+
+**Reading.** Both fresh seeds are above the calibration seed: recall@1 0.93 and 0.96 with learning, 0.11 and 0.07 without (chance 0.10).
+Question against off-topic: AUC 0.94 and 0.95 (N 0.39 and 0.37). With the threshold fixed on seed 202 (0.0200) the model answers 75% and 86%
+of the questions correctly and gives an answer to 5% and 15% of the off-topic questions. The fixed baseline of §98 gives the same recall (0.93, 0.96).
+The verdict waits for seeds 2424 and 2525 (rule: M > N on ≥ 3/4, mean M − N ≥ 0.20, mean AUC ≥ 0.70).
