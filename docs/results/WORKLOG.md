@@ -3395,3 +3395,10 @@ needs a smaller k or cells with several labels; its config is revised before it 
 Own-label share 0.71 / 0.74 / 0.72 (spread 0.03, limit 0.15); same-pattern sleep–wake r 0.41 / 0.48 / 0.58, mean 0.49
 (limit 0.39; ring in §84 0.52–0.58). Seed 202 was not run with the old labels, so this is not a paired comparison. The test
 (8 runs) starts on the box by itself after the §81 queue (`out/em/box_chain88.sh`).
+
+### §81 note (2026-12-12 03:15, before the score): one output file was lost
+
+All 16 test runs finished, but `p81_C_s707.h5` is 0 bytes: the box went down about a minute after that run ended. The
+other 15 files read correctly. The run is repeated with the same seed, flags and code version (`63deb91^`, the version
+the queue used). The scorer stopped at this file; only seed 606 was seen before the repeat. The test is scored when all
+8 seeds are present.
