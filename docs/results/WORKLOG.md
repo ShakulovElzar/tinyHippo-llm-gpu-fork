@@ -38,7 +38,7 @@ Goal: a memory enters the hippocampus, is replayed during sleep (SWR), and is wr
    Remotes: `origin` = the fork, `upstream` = the original repo, `private` = a private copy.
 2. Made `.venv`. Installed numpy, scipy, pytest, anthropic. Built h5py from source against
    `brew install hdf5`, because no h5py wheel exists for Python 3.15.
-   I did not use `requirements.txt`: its `numpy<2.0` pin breaks Homebrew NEST.
+   `requirements.txt` was not used: its `numpy<2.0` pin breaks Homebrew NEST.
 3. Ran the L0 tests on branch `llm-l0`: 8/8 pass.
 4. Built the viewer (`viewer/`, branch `viewer`; committed later in `9b755b2`):
    - `viewer/app.py`: local web server on http://127.0.0.1:8765. Reads run HDF5 files in `out/`.
@@ -104,7 +104,7 @@ on this machine (NEST 3.10, not the upstream 3.9).
 - Comparison tool: the upstream `h5_digest.py` from branch `llm-l0`, copied with
   `git show llm-l0:h5_digest.py` (no branch switch). It hashes all data and attributes except
   `created_utc`.
-- The upstream reference digest (M3, NEST 3.9): `1e218550c850e2a3…`. Our digest can differ, because
+- The upstream reference digest (M3, NEST 3.9): `1e218550c850e2a3…`. The digest here can differ, because
   NEST 3.10 is a different version. That is not a failure. The test is A = B on this machine.
 
 Result: **PASS. Run A and run B are bit-identical.**
@@ -1641,7 +1641,7 @@ Code for §50–§51: new commit; S0 digest `8631eb29…` unchanged (`out/em/s0_
 - But C − L48 (same seed) is +0.018 [−0.114, +0.151], 4/8. Centring does not change the functional
   effect. §49 (L48) gave +0.106 [−0.035, +0.247] against the same twins. Reading: the covariance trace
   has a small effect on EC LV activity (about +0.11 z) in both variants; §50 passes and §49 fails by
-  noise around that size. This is not evidence that the common mode was the problem (my §48 guess was wrong).
+  noise around that size. This is not evidence that the common mode was the problem (the §48 guess was wrong).
 - mPFC LOO C − N +0.06 [−0.09, +0.21]: no effect in mPFC.
 
 ### §51 result (2026-11-23): primary 1 FAIL (5/8), primary 2 FAIL
@@ -1694,7 +1694,7 @@ Both runs finish (no errors). `score_chain.py`, home-group z [95% CI], permutati
   mPFC s202 +0.10 / +0.31 / +0.32 / +1.21 / +0.69 / +0.16; s303 +0.51 / +0.07 / +0.99 / +0.77 / +1.12 / +0.52.
   The weakest are memories 0 and 1 (s202) and 1 (s303), not the one-group memories 4–5.
 - LOO decoder, 6 classes (chance 0.17): EC LV 0.29 / 0.25, mPFC 0.27 / 0.35.
-- My prediction "z lower than with 3 memories" cannot be checked this way: the z is normalised
+- The prediction "z lower than with 3 memories" cannot be checked this way: the z is normalised
   over the P pattern means, so its scale changes with P. Compare loads with the decoder or with
   a P-free readout, not with this z.
 - Cost: wall 3853 / 3827 s, CPU 10.6 ks (2.7× the 24-block 1% run, §49 B), peak RSS 2.0–2.4 GB.
@@ -2084,7 +2084,7 @@ is ≥ 10/12. Comparison a vs b is descriptive.
 
 ### §62 result (2026-11-30): 12 memories at 12%, one seed: both widths pass the rule, recall 0.38 (0.15) and 0.10 (0.04), chance 0.08
 
-48 blocks instead of 72 (amended before any result). 12/12 memories with mPFC z > 0 in both. Q62a skipped G2. My prediction
+48 blocks instead of 72 (amended before any result). 12/12 memories with mPFC z > 0 in both. Q62a skipped G2. The prediction
 (width 0.15 fails at 12 memories) was wrong: the narrower width is worse. Not a clean load comparison (4 blocks per memory).
 
 ## §63. Ceiling test: do perfect CA1 → EC LV weights on random wiring give EC LV recall at 12%? (pre-registered 2026-11-30, before the runs)
@@ -2266,7 +2266,7 @@ Seeds 202 / 303, 24 blocks, 1%, one machine. Thresholds: contrast ≥ 28.6%, r �
 
 - By the registered rule CA1 → EC LV learning on random wiring is **closed for these levers**; no 12% run follows. The r threshold was set
   before the runs and is not moved.
-- The contrast itself is not stuck: k3 gives 2.5 × the 12% mean with CA1 still firing 0.8–0.9 spikes. My prediction was wrong for k2
+- The contrast itself is not stuck: k3 gives 2.5 × the 12% mean with CA1 still firing 0.8–0.9 spikes. The prediction was wrong for k2
   and k3 on contrast (and k4 is not the best arm), right on "no arm passes both seeds".
 - Exploratory (`analysis/offline_arms66.py`; §65 method, perfect teacher, 1% wiring of `L48`, best η in-sample): predicted drive contrast
   at 24 / 96 / 192 blocks: k3 6.6 / 10.5 / 12.6% (s202), 7.3 / 11.9 / 14.0% (s303); k2 at 192: 8.6 / 13.7%; base 2.7 / 1.5%.
@@ -2421,9 +2421,9 @@ Prediction: pass (50%). Main risk: with `--ca3-drive-scale 0.1` the scaffold may
 
 ## §69. H17 and its no-plasticity twin on the GPU (pre-registered 2026-12-02, before the runs)
 
-**Why.** The upstream JOB H17 (`upstream science repo main:RESULTS.md` §34, seed 202, MN5) passed G2 (specificity +0.035, p 0.0005) but has no no-plasticity control; §18 and
+**Why.** The upstream JOB H17 (`RESULTS.md` of the upstream science repo, branch `main` §34, seed 202, MN5) passed G2 (specificity +0.035, p 0.0005) but has no no-plasticity control; §18 and
 NIGHT_2026-11-30 showed that group wiring alone can pass G1/G2 readouts.
-**Runs** (NEST GPU, 12%, one at a time): H17 = the exact flags of `upstream science repo main:run.sh` JOB H17 CA3 mode (dry-run of the script), that is the S0 flag set with
+**Runs** (NEST GPU, 12%, one at a time): H17 = the exact flags of `run.sh` of the upstream science repo, branch `main` JOB H17 CA3 mode (dry-run of the script), that is the S0 flag set with
 `--scale 12 --dg-scale 12 --n-swr 28 --cortical-recall`; twin = the same plus `--no-stc-hook --no-mpfc-assoc` (STC on CA1 → EC, EC LV → mPFC and
 mPFC → mPFC learning off; the mPFC recurrent synapses stay, static). Seeds 202 and 303. The GPU cut works (§67 amendment), so the lesion bug does not apply.
 **DG.** A true 12% DG ran away on NEST GPU in the §67 config (amendment 2). If the first H17 run shows the same (recorder overflow messages or the 12 GB guard),
@@ -2573,7 +2573,7 @@ Prediction: dissociation holds with decay (70%).
 ## §73. Schaffer STDP again, with the fixed hook (pre-registered 2026-12-02, before any run)
 
 **Why.** RESULTS §9 found that delay-aware Schaffer STDP does not carry the pattern code to cortex, but that test ran with
-the broken hook (§71, finding 2: STDP on the wrong synapses and no CA1 inhibition). Our open problem is the same: the code
+the broken hook (§71, finding 2: STDP on the wrong synapses and no CA1 inhibition). The open problem here is the same: the code
 reaches CA1 but not EC LV / mPFC.
 **Runs** (1%, seeds 202 / 303 / 404): control = §72 A0 (S0 flags, `--n-swr 24`); STDP = the same plus `--schaffer-stdp`.
 **Readout:** `analysis/score_chain.py` home-group z and p for CA1, EC LV, mPFC; replay per block.
@@ -3004,7 +3004,7 @@ One seed, 6 blocks per row: a demonstration, not a test.
 
 ### §78 capacity: 10, 15, 20 facts at 12% on NEST GPU (pre-registered 2026-12-05 00:45, before any run)
 
-**Why.** We test how many memories the v2 cortex path holds. **What limits it (checked in code):** each pattern p gets
+**Why.** This section tests how many memories the v2 cortex path holds. **What limits it (checked in code):** each pattern p gets
 the cell groups p, p + N, … of `n_seq_groups` = 35 at 12% (`build_scale_config`), so N ≤ 35; at N = 20 patterns 0–14 get
 2 groups and 15–19 get 1. EC LII place fields keep σ 0.15 on a ring of length 1, so neighbour centres are 0.10 apart at
 N = 10 and 0.05 at N = 20: the input overlap grows with N. The model sees only the slot index; facts 11–20 are synthetic
@@ -3137,7 +3137,7 @@ box; full output and logs in `out/box/p80/` (`p80_score.txt`).
 
 **Consequence for the plan (task 3).** Step 1 rule: "if capture still has no effect, the modulator has nothing to
 amplify; record it." A per-pattern modulator on PRP gain (step 2) scales a mechanism that does not change the readout
-here. Steps 2–4 are not started; the next step is the user's decision.
+here. Steps 2–4 are not started; the next step is open.
 
 ## §81. Task 3, steps 1b and 2: capture on the memory synapse (EC LII → EC LV), gated by a per-pattern modulator (pre-registered 2026-12-11, before any run)
 
