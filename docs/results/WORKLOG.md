@@ -3402,3 +3402,28 @@ All 16 test runs finished, but `p81_C_s707.h5` is 0 bytes: the box went down abo
 other 15 files read correctly. The run is repeated with the same seed, flags and code version (`63deb91^`, the version
 the queue used). The scorer stopped at this file; only seed 606 was seen before the repeat. The test is scored when all
 8 seeds are present.
+
+### §81 result (2026-12-12 04:45, NEST GPU 1%, 8 seeds): no effect shown, not bounded
+
+Score `out/box/p81/p81_score.txt`. Teacher 0.75–0.97 in every run; EC LV Hz equal between arms of a seed (within 0.1).
+
+| | mean | 95% CI | positive | p | needed |
+|---|---|---|---|---|---|
+| Δ_C (high − low fact, capture on) | +0.183 | [+0.080, +0.286] | 6/8 | 0.0156 | ≥ 0.15, p < 0.01 |
+| Δ_B (capture blocked) | +0.094 | [−0.009, +0.183] | 6/8 | 0.074 | — |
+| D = Δ_C − Δ_B | +0.089 | [−0.036, +0.223] | 5/8 | 0.148 | ≥ 0.15, p < 0.01 |
+
+Verdict by the rule: **no effect shown.** Δ_C misses the p limit, and about half of it is also there with capture blocked,
+so it cannot be given to the modulator. The plan's task-3 criterion is not met. Prediction (no effect 50%) right.
+
+**Why (exploratory, after the score).**
+- The modulator does not select synapses. The captured share on EC LV cells labelled h over the other cells is 1.11 on
+  average (1.0 = no selection), above 1.1 on only 2 of 8 seeds. PRP belongs to the whole cell: 226–517 of the 600 EC LV
+  cells reach the threshold, and then any live tag on them is captured, also tags of low facts.
+- Capture itself keeps little: mean abs(w_M − 1) 0.004–0.007. M − N over all facts: C +0.08 (p 0.035), B +0.01 (p 0.42),
+  C − B +0.07, 7/8 positive, p 0.039. This hints that capture now protects memory (in §80 it did not), but it was not
+  the registered test and does not reach p < 0.01.
+
+**Decision (plan).** Task 3 stops here as a negative result. Steps 3 and 4 (novelty, importance from the LLM) set the
+level of a modulator that does not reach the memory, so they are not started. A later attempt needs PRP that is local to
+a part of the cell (dendritic branch), not more seeds of this version.
