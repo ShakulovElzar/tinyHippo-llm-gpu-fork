@@ -4661,3 +4661,13 @@ Prediction: at least partly wiring 75%, learning claim 5%.
 Prediction: edge 12 (45%), 10 (30%), 14 (20%), 16 (5%).
 **Order:** this section runs last, after §119, §120 and §121; the rules do not change.
 
+## §123. Capture keeps the memory at 12%, true DG (plan task 3; pre-registered 2026-12-13 21:45, before any question is asked with these weights)
+
+**Why.** §89 B: when early LTP decays, only captured synapses carry the facts (1%, 3 facts, 8/8). Not tested at 12% and not with 10 text facts.
+**Method.** No new nights. EC LII → EC LV is silent in sleep, so tagging, PRP and capture follow exactly from the recorded spikes, as the weights do (`analysis/relearn_stc.py`, the same steps as `--lii-lv-eltp-tau`).
+Control, done: for three runs of §89 B the script gives the saved weights (largest difference 6e-8) and exactly the saved captured synapses.
+**Config.** The nights of §115 (10 facts, 80 events), seeds 2222, 2323, 2424, 2525. Values of §89 B, not tuned: E-LTP decay 2 s, tag 2 s, PRP threshold 3, level 1 for every fact, 6.2 s between the last event and the cut. Arm C: capture on; arm B: blocked (threshold 0).
+Questions as §115 on the cortex alone, 4 times each, laptop CPU for both arms. Script `out/em/p123_one.sh SEED`. Seed 202 runs first to check the chain.
+**Rule** (4 seeds). D = (M − N) with capture − (M − N) without: mean ≥ 0.15 and above 0 on 4/4. Reported: share of captured synapses, recall next to §115 (no decay).
+**It can fail:** B forgets by construction, so the open question is C. PRP is shared by the whole cell: with ten facts every EC LV cell reaches the threshold early, and then foreign growth is captured as well.
+Prediction: PASS 85%; recall in C below the one without decay (0.88) 70%.
