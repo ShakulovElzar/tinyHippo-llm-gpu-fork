@@ -9,10 +9,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from score_reinstate import counts
 
 
-def learn(f, win_post, eta=None, every=True):
-    """Weights after every event, or (every=False) only the last ones, as one row."""
+def learn(f, win_post, eta=None, every=True, X=None):
+    """Weights after every event, or (every=False) only the last ones, as one row. X: other EC LII spike counts than the recorded ones (WORKLOG 120)."""
     g = f["lii_lv"]; U = int(g.attrs["learn_until"]); eta = float(g.attrs["eta"]) if eta is None else eta
-    X, Y = counts(f, "ec_lii", tuple(g.attrs["win_pre"])), counts(f, "ec_lv", tuple(win_post))
+    X = counts(f, "ec_lii", tuple(g.attrs["win_pre"])) if X is None else X
+    Y = counts(f, "ec_lv", tuple(win_post))
     i = g["pre_gid"][:].astype(np.int64) - int(f["ec_lii"].attrs["gid_first"]); j = g["post_gid"][:].astype(np.int64) - int(f["ec_lv"].attrs["gid_first"])
     w, mx, my, out = np.ones(len(i)), X[0].astype(float), Y[0].astype(float), []
     for x, y in zip(X[:U].astype(float), Y[:U].astype(float)):
