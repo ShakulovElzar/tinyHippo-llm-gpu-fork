@@ -4357,3 +4357,16 @@ Seeds as §110, seed 202 first (not counted). Script `out/em/p110_one.sh pairs S
 **Rules** (as §105, exact sign-flip, 8 seeds). share = own / (own + partner). (a) The pair is told apart: mean share M ≥ 0.60 and p < 0.01. (b) More sleep helps: mean share M − D1 ≥ 0.05 and p < 0.01.
 **Already seen:** 1% (share 0.75; M − D1 +0.22) and recall 0.91–0.94 for 10 different facts at 12% (§104, three seeds).
 Prediction: (a) 95%, (b) 85%.
+
+## §112. Do 20 facts fit at 12% (DG 1%)? (plan task 6; pre-registered 2026-12-13 11:07, before any run)
+
+**Why.** 10 facts are held at 12% (§104: recall 0.91). At 1% 20 facts failed because the replay of a fact came too late (§106).
+**Config.** §104 with 20 facts (`llm/bench/mem_t6_20.json`, questions as §106: 58 about the facts, 18 off-topic). **Two settings must follow the number of facts**, so that each fact gets the replay it has at 10 facts (§92, §106):
+CA3 groups G = 3.5 F (70 instead of 35; 3–4 groups per fact) and Schaffer in-degree K = 500 · 35 / G (250; the own share of a CA1 cell stays 70%, the code scales the weight by 1/K). EC LII has 11,970 cells at G 70, codes are made for this number (30%).
+**Consequence:** a fact gets half the CA3 and CA1 cells it has at 10 facts. The result describes this model with its cells divided among more facts.
+**Checked first:** a search on the codes finds the right fact for every question (seeds 202, 2222), so the input does not set the limit.
+**Pilot** (seed 202): first 1 round to check the chain, then 8 rounds. Gate as §106: decoding of the replayed fact in sleep ≥ 0.80 in CA1 and EC LV. If it fails, no test.
+**Test:** seeds 2222, 2323, 2424, 2525, 8 rounds, questions 4 times each. Script `out/em/p112_one.sh 20 SEED 8`.
+**Rules.** (a) 20 facts are held: mean recall@1 M − N ≥ 0.20 and M > N on 4/4. (b) More facts in the store give more facts in memory: facts held = F · (M − N) / (1 − N) is larger at F 20 than at F 10 (§104) on the same seed, 4/4.
+(a) without (b) means that 20 facts share the place of 10. Reported: the dose curve, AUC for off-topic questions.
+Prediction: gate 75%; (a) 70%, (b) 55%.
