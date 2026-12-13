@@ -4427,6 +4427,11 @@ CA3 groups G = 3.5 F (70 instead of 35; 3–4 groups per fact) and Schaffer in-d
 (a) without (b) means that 20 facts share the place of 10. Reported: the dose curve, AUC for off-topic questions.
 Prediction: gate 75%; (a) 70%, (b) 55%.
 
+**Pilot (2026-12-13 16:20, seed 202, GPU; output `s112_pilot_s202.txt`): the gate passes** (decoding of the replayed fact: CA3 0.98, CA1 1.00, EC LV 1.00), no spike overflow. So sleep replays all 20 facts and each one can be told apart.
+Recall@1 is low: 0.07, 0.10, 0.21, 0.29 after 1, 2, 4, 8 rounds, no learning 0.05; AUC 0.54. At F 10 on the same seed: 0.91. The four test seeds run as registered.
+**Expected from the pilot:** (a) is near its limit (+0.24 against ≥ 0.20), (b) will probably fail: about 5 facts held against 9 at F 10.
+**First look at the cause** (the recorded nights of seed 202): at F 20 a sleep event wakes 5.0% of the EC LII cells against 8.2% at F 10, because a fact has half the CA1 cells. The mean change of a synapse is 0.082 against 0.127. So the input that teaches the cortex is weaker.
+
 ## §113. The live memory at 12% (DG 1%) (plan task 8; pre-registered 2026-12-13 11:26, before any answer of the backend at 12%)
 
 **What is new.** `tinyhippo-live` with `scale=12`: a night runs on the GPU (`llm/gpu_night.py` copies the facts there and brings back the spikes of EC LII and EC LV and the synapses, about 10 MB); a question runs on the laptop CPU, because the cortex alone is small.

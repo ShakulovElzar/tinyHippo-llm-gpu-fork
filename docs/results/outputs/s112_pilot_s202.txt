@@ -1,0 +1,12 @@
+p112 F20 G70 K250 202: >>> Total wall time: 140.8s cortex_probe: 304 questions x 2 arms in 173.0 s 14:58
+p112_f20_r1_s202.h5  F 20  G 70  chance 0.05 | CA3 0.00 (0.26 sp/cell) | CA1 0.00 (0.83 sp/cell) | EC LII 0.00 (0.05 sp/cell) | EC LV 0.00 (0.31 sp/cell)
+p112_f20_r1_s202_q.h5 M: recall@1 0.09 (232 probes), confidence AUC question vs off-topic 0.48 (gap 0.006 / 0.006), EC LV 7.0 Hz
+p112_f20_r1_s202_q.h5 N: recall@1 0.06 (232 probes), confidence AUC question vs off-topic 0.49 (gap 0.006 / 0.006), EC LV 7.0 Hz
+p112 F20 G70 K250 202: >>> Total wall time: 1122.6s cortex_probe: 304 questions x 5 arms in 202.3 s 15:20
+p112_f20_r8_s202.h5  F 20  G 70  chance 0.05 | CA3 0.98 (0.27 sp/cell) | CA1 1.00 (0.86 sp/cell) | EC LII 1.00 (0.05 sp/cell) | EC LV 1.00 (0.34 sp/cell)
+p112_f20_r8_s202_q.h5 D1: recall@1 0.07 (232 probes), confidence AUC question vs off-topic 0.50 (gap 0.006 / 0.006), EC LV 7.0 Hz
+p112_f20_r8_s202_q.h5 D2: recall@1 0.10 (232 probes), confidence AUC question vs off-topic 0.49 (gap 0.006 / 0.006), EC LV 7.1 Hz
+p112_f20_r8_s202_q.h5 D4: recall@1 0.21 (232 probes), confidence AUC question vs off-topic 0.55 (gap 0.007 / 0.006), EC LV 7.1 Hz
+p112_f20_r8_s202_q.h5 M: recall@1 0.29 (232 probes), confidence AUC question vs off-topic 0.54 (gap 0.008 / 0.007), EC LV 7.1 Hz
+p112_f20_r8_s202_q.h5 N: recall@1 0.05 (232 probes), confidence AUC question vs off-topic 0.50 (gap 0.006 / 0.006), EC LV 7.0 Hz
+queue done Sun Dec 13 15:21:28 UTC 2026
