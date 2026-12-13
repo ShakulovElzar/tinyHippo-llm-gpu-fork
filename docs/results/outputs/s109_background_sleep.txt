@@ -1,0 +1,10 @@
+     0s sleep returned; sleeping True not slept 3 recall now []
+     0s second sleep refused: the last night is not over yet
+   126s night 1 over; not slept 1
+   133s recall [Hit(memory_id='f0', score=0.0830273459392678), Hit(memory_id='f1', score=-0.010686490988474556), Hit(memory_id='f2', score=-0.0674624132129508)]
+   133s night 2 started; not slept 1
+   139s recall during night 2 [Hit(memory_id='f2', score=0.04785917225808613), Hit(memory_id='f0', score=-0.0017693842543532274), Hit(memory_id='f1', score=-0.052160666234915935)]
+   139s still sleeping True
+   289s night 2 over; not slept 0
+   296s recall [Hit(memory_id='f3', score=0.05666282151142504), Hit(memory_id='f2', score=0.055641128464857026), Hit(memory_id='f0', score=-0.021140678548470952), Hit(memory_id='f1', score=-0.09658764494674851)]
+   302s after a restart [Hit(memory_id='f3', score=0.05666282151142504), Hit(memory_id='f2', score=0.055641128464857026), Hit(memory_id='f0', score=-0.021140678548470952), Hit(memory_id='f1', score=-0.09658764494674851)] nights 2

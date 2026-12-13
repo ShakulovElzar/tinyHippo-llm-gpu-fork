@@ -4362,6 +4362,10 @@ Without a rule: A1 grows over night 2 (+0.14, 8/8), A2 falls a little (−0.04, 
 The small loss of A2 is not comparable with §103 (−0.10): night 2 has half the rounds here.
 **Limits.** 1%, CPU. `--noise-seed` is not tested on the GPU. The synapses EC LII → EC LV stay silent in sleep by the design of the model; joining the nights is exact only because of this.
 
+**Sleep in the background, checked once with the real simulation** (2026-12-13 12:48, 1%, seed 202, two nights of 2 rounds; `s109_background_sleep.txt`; a check of the program, not of memory quality).
+`sleep` returns at once; a second `sleep` during the night is refused; a question during night 2 is answered from night 1 in 6 s; a fact stored during the night counts as "not slept" until the next night has replayed it;
+after a restart from the files on disk the same question gets the same scores. This closes step 4 of plan task 8 at 1%.
+
 ## §110. Forgetting without replay at 12% (DG 1%) (plan task 5.2; pre-registered 2026-12-13 10:25, before any run)
 
 **Question.** As §103 (1%, PASS), at the main scale and with correct weights on the GPU: is a fact that sleep goes on replaying protected, and one that it stops replaying partly overwritten by new facts?
