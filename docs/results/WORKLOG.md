@@ -4156,6 +4156,23 @@ Reported: errors to the partner against errors to each other fact, the whole cur
 **Limit.** With almost no learning the share is 0.5 by construction, so (b) shows that learning goes on to separate the pair, not that a confusion which exists in wake is repaired.
 Prediction: (a) 70%, (b) 65%.
 
+**Result (2026-12-13 05:49, 8 seeds, 1%, CPU; output `s105_pairs.txt`): both rules PASS.**
+(a) The pair is told apart: mean share M 0.75 (rule ≥ 0.60), above 0.5 on 8/8, p 0.0078. (b) More sleep helps: M − D1 +0.22 (rule ≥ 0.05), 8/8, p 0.0078.
+
+| Weights after | own fact | partner | each other fact | share |
+|---|---|---|---|---|
+| no learning | 0.10 | 0.10 | 0.10 | 0.51 |
+| 1 round | 0.12 | 0.11 | 0.10 | 0.53 |
+| 2 rounds | 0.17 | 0.11 | 0.09 | 0.62 |
+| 4 rounds | 0.25 | 0.13 | 0.08 | 0.66 |
+| 8 rounds | 0.37 | 0.12 | 0.06 | 0.75 |
+
+**Reading.** Learning raises the answers with the own fact by 0.27 and leaves the answers with the partner almost as they were (+0.02). Answers outside the pair fall.
+So the cortex learns what separates two similar facts, not only what they share. Similarity still costs something: after 8 rounds an error falls on the partner twice as often
+as on any other fact (0.12 against 0.06, 7/8, p 0.023).
+Single seeds have a bias without learning (share N from 0.33 to 0.78). It averages out (0.51), and the comparison with N on the same seed gives the same answer (+0.25, 8/8, p 0.0078, exploratory).
+**Not shown:** that sleep repairs a confusion that exists in wake (see the limit above), and that the model is better than a search on the codes: that search makes no error here. 12% is open.
+
 ## §106. How many facts fit? 10, 15, 20 facts with text codes (plan task 6; pre-registered 2026-12-13 04:57, before any run)
 
 **Question.** §78 fell apart at 15 and 20 facts, with the ring as input and one seed. Does the same happen with text codes and the repaired replay (§92)?
@@ -4171,3 +4188,5 @@ Gate: decoding of the replayed fact in sleep ≥ 0.80 in CA1 **and** EC LV (`ana
 Reported: facts held = F · (M − N) / (1 − N), decoding in sleep, AUC for off-topic questions, the curve over rounds.
 **Limit of the claim.** With G = 4F a fact has fewer CA3 cells when F grows. So the curve describes this model at 1%, not the cortex alone.
 Prediction: pilot G 80 passes 55%, G 40 passes 25%. If the pilot passes: F 10 holds 90%, F 15 60%, F 20 35%.
+**Correction before any result (05:55).** The model rounds EC LII to a multiple of G: 1,000 cells at G 40, 960 at G 80, 1,020 at G 60. The first start of G 80 stopped while the network was built, because the codes
+were made for 1,000 cells. Codes are now made per G with the same share of active cells (30%). 76 questions and off-topic questions per run. The rest of the plan is unchanged.
