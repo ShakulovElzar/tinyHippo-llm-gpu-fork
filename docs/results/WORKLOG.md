@@ -4405,7 +4405,7 @@ The threshold `min_score` for 12% comes from seed 202 (largest right − off-top
 **Already seen:** the same nights with the batch reading (§104): recall 0.85–0.94, N 0.06–0.17, AUC 0.81–0.90. The live confidence is another number (best correlation, not the gap), so (c) can fail.
 Prediction: (a) 97%, (b) 90%, (c) 80%.
 
-## §114. An important fact is replayed more often: is it remembered better? 12% (DG 1%) (plan task 3, step 3 = L6; pre-registered 2026-12-13 12:45, before any run)
+## §114. An important fact is replayed more often: is it remembered better? 12% (DG 1%) (plan task 3, step 3 = L6; pre-registered 2026-12-13 12:35, before any run)
 
 **Why.** L6 of the LLM plan: the LLM gives a fact an importance, and importance sets how often sleep replays it. Here only the mechanism is tested: the important facts are drawn at random per seed, so their content does not matter.
 Importance through the PRP modulator was tested in §81 and has no effect shown (PRP is shared by the whole cell).
@@ -4418,7 +4418,7 @@ PASS needs both. Reported without a rule: the price, that is the change of the o
 **It can fail:** with one replay a fact has one noisy event for its weights and its template, and facts with 6 replays may take the cells of the others. On (a) the dose curve of §104 makes a gain likely; its size with competition is not known.
 Prediction: (a) 88%, (b) 85%, both 76%.
 
-## §115. The true 12% DG on the GPU (removes the limit "DG 1%"; pre-registered 2026-12-13 12:45, before any run)
+## §115. The true 12% DG on the GPU (removes the limit "DG 1%"; pre-registered 2026-12-13 12:35, before any run)
 
 **Why.** Every 12% result in this fork has a DG of 1% (12,005 granule cells instead of 143,990). DG 11 gave wrong connections and DG 12 a runaway on NEST GPU (§74d, §77). DG 11 is the block bug (§79, §102), which is fixed in the library and in the backend.
 That the same bug caused the runaway at DG 12 is likely but was never shown. Step 0 here tests it.
