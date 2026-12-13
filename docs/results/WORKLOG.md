@@ -4412,6 +4412,22 @@ Prediction: (a) 97%, (b) 90%, (c) 80%.
 **Calibration (2026-12-13 12:46, seed 202, not part of the test; `s113_live12.txt`).** Recall@1 M 0.96, N 0.00; AUC 0.96; median 27 s per question, max 34 s.
 **Threshold `min_score` = 0.057** (fixed here, before any test seed): right answers kept 0.89, off-topic questions answered 0.10. It is the default of the backend at `scale=12`.
 
+**Result (2026-12-13 14:17, 4 test seeds, 12%, DG 1%, questions on the laptop CPU; output `s113_live12.txt`): all three rules PASS.**
+
+| Seed | recall@1 M | no learning | AUC | s per question | right, above 0.057 | off-topic answered |
+|---|---|---|---|---|---|---|
+| 2222 | 0.93 | 0.04 | 0.99 | 21 | 0.75 | 0.00 |
+| 2323 | 1.00 | 0.04 | 0.98 | 21 | 0.89 | 0.05 |
+| 2424 | 1.00 | 0.21 | 0.99 | 28 | 0.79 | 0.00 |
+| 2525 | 0.96 | 0.11 | 0.91 | 28 | 0.71 | 0.05 |
+| mean | **0.97** | 0.10 | **0.97** | | 0.79 | 0.03 |
+
+(a) M − N +0.87, 4/4. (b) Median time 21–28 s, the longest 36 s (goal < 60 s). (c) AUC 0.97, 4/4.
+**Reading.** One question alone, asked when the agent needs it, gets the right fact from the spiking cortex in 97% of the cases at 12%, against 46% at 1% (§108). "I do not remember" works at 12%: at the fixed threshold the memory is silent for 97% of the off-topic questions;
+the price is that it also stays silent for 20% of its own questions. A wrong fact above the threshold is rare (2%).
+The seconds were measured while another small job ran on the laptop.
+**Limits.** 10 facts, one night, DG 1%. The nights were run by scripts; `llm/gpu_night.py` (a night started by the backend) is not tested yet. A plain vector search finds the right fact for nearly every question, so this is not a claim to be better than it.
+
 ## §114. An important fact is replayed more often: is it remembered better? 12% (DG 1%) (plan task 3, step 3 = L6; pre-registered 2026-12-13 12:35, before any run)
 
 **Why.** L6 of the LLM plan: the LLM gives a fact an importance, and importance sets how often sleep replays it. Here only the mechanism is tested: the important facts are drawn at random per seed, so their content does not matter.

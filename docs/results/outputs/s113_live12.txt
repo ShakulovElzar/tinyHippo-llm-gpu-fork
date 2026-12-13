@@ -1,2 +1,18 @@
 seed 202: recall@1 M 0.964 N 0.000 | off-topic AUC M 0.96 | seconds per question: median 27.1, max 33.7 | 28 questions, 20 off-topic
   best threshold on this seed 0.0570: right 0.89, off-topic answered 0.10
+
+# test seeds
+seed 2222: recall@1 M 0.929 N 0.036 | off-topic AUC M 0.99 | seconds per question: median 20.8, max 22.0 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0414: right 0.89, off-topic answered 0.00
+seed 2323: recall@1 M 1.000 N 0.036 | off-topic AUC M 0.98 | seconds per question: median 21.0, max 30.8 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0559: right 0.93, off-topic answered 0.05
+seed 2424: recall@1 M 1.000 N 0.214 | off-topic AUC M 0.99 | seconds per question: median 28.4, max 30.2 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0377: right 1.00, off-topic answered 0.10
+seed 2525: recall@1 M 0.964 N 0.107 | off-topic AUC M 0.91 | seconds per question: median 28.5, max 35.7 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0402: right 0.79, off-topic answered 0.10
+# at the fixed threshold 0.057: seed, right answered, wrong answered (of the 28 questions), off-topic answered (of 20)
+2222 0.750 0.036 0.000
+2323 0.893 0.000 0.050
+2424 0.786 0.000 0.000
+2525 0.714 0.036 0.050
+mean 0.786 0.018 0.025
