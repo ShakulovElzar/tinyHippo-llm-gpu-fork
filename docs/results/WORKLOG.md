@@ -4234,3 +4234,15 @@ Prediction: PASS 60%.
 
 **Choice of η (07:29, seeds 202 and 303, `s107_calibration.txt`):** mean recall M 0.367 / 0.423 / 0.438 / 0.440 at η 0.1 / 0.2 / 0.3 / 0.5. By the rule η = 0.5 is tested. The lead over 0.3 is one answer in 480, so 0.3 is
 computed on the same seeds as a secondary number; it does not decide the test. The control η 0.1 is asked again with the same script and thread count.
+
+## §104. Questions as cues at 12% (DG 1%), rerun with correct weights, and the dose curve (pre-registered 2026-12-13 07:36, before any run; needs the GPU)
+
+**Why.** All earlier 12% runs had wrong weights on the inputs of CA1 (§102). This replaces §91 and §100. Old files stay and are never mixed with the new ones.
+**Config.** §91 (`--scale 12 --dg-scale 1`, 35 CA3 groups, codes `p91_*`, η 0.1) in the short form of §102: the whole network only for the 8F sleep blocks, then every question 4 times on the cortex alone.
+Arms N, D1, D2, D4 and M (0, 1, 2, 4, 8 rounds). Script `out/em/p104_one.sh F SEED`, one run at a time. New on the GPU and checked only on the CPU and at 1% so far: the neuron pool, shared generators, `cortex_probe.py`.
+**Step 0, before any result counts** (seed 202). (a) `p104_one.sh check 10 202`: every connection read back, all sources, targets, weights and delays right. (b) F 10, seed 202 runs to the end of the questions.
+(c) Gate as §91: decoding of the replayed fact in sleep ≥ 0.80 in EC LV (`analysis/sleep_loo.py`). Any of the three fails: stop.
+**Test.** Seeds 2222, 2323, 2424, 2525; F 10, then 6, then 3; threshold for "do not remember" per F from seed 202 (F 6 and F 3 each need a run on 202).
+**Rules.** Recall (as §91): mean recall@1 M − N ≥ 0.20 and M > N on ≥ 3/4. "Do not remember": mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4. Dose (as §100, F 10): mean recall@1 M − D1 ≥ 0.15 and M > D1 on ≥ 3/4.
+**Already seen:** §91 with the damaged wiring on 202, 2222 and 2323 (recall 0.79–0.96, N 0.00–0.11). With four seeds no p < 0.01 is possible; the rules are the ones of §91 and §100.
+Prediction: step 0 80%; recall F 10 90%, F 6 92%, F 3 92%; "do not remember" F 10 85%; dose 75%.
