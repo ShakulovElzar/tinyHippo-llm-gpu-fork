@@ -1,0 +1,11 @@
+eta 0.1: recall M 606 0.500 707 0.308 808 0.417 909 0.404 1414 0.371 1515 0.404 1616 0.267 1717 0.308 | mean D1 0.1234, D2 0.1651, D4 0.2510, M 0.3724, N 0.0948 | share of the pair M 0.738
+eta 0.5: recall M 606 0.600 707 0.450 808 0.475 909 0.492 1414 0.450 1515 0.554 1616 0.358 1717 0.517 | mean D1 0.2078, D2 0.3047, D4 0.3823, M 0.4870, N 0.0948 | share of the pair M 0.825
+eta 0.3: recall M 606 0.533 707 0.433 808 0.487 909 0.487 1414 0.450 1515 0.592 1616 0.308 1717 0.492 | mean D1 0.1802, D2 0.2594, D4 0.3672, M 0.4729, N 0.0948 | share of the pair M 0.802
+eta 0.5 - 0.1, recall M: +0.115, positive 8/8, sign-flip p 0.0078
+   without the first two seeds: +0.113, positive 6/6, p 0.0312
+eta 0.5 - 0.1, share M: +0.088, positive 8/8, sign-flip p 0.0078
+   without the first two seeds: +0.086, positive 6/6, p 0.0312
+eta 0.3 - 0.1, recall M: +0.101, positive 8/8, sign-flip p 0.0078
+   without the first two seeds: +0.108, positive 6/6, p 0.0312
+eta 0.3 - 0.1, share M: +0.064, positive 7/8, sign-flip p 0.0234
+   without the first two seeds: +0.060, positive 5/6, p 0.0938

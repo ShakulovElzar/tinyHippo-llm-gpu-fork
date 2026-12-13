@@ -4235,6 +4235,20 @@ Prediction: PASS 60%.
 **Choice of η (07:29, seeds 202 and 303, `s107_calibration.txt`):** mean recall M 0.367 / 0.423 / 0.438 / 0.440 at η 0.1 / 0.2 / 0.3 / 0.5. By the rule η = 0.5 is tested. The lead over 0.3 is one answer in 480, so 0.3 is
 computed on the same seeds as a secondary number; it does not decide the test. The control η 0.1 is asked again with the same script and thread count.
 
+**Result (2026-12-13 07:44, 8 seeds, 1%, CPU; output `s107_test.txt`): PASS.** Recall@1 M 0.487 at η 0.5 against 0.372 at η 0.1: +0.115 (rule ≥ 0.05), 8/8, p 0.0078. Without 606 and 707: +0.113, 6/6.
+
+| η | 1 round | 2 rounds | 4 rounds | 8 rounds | share of the pair | no learning |
+|---|---|---|---|---|---|---|
+| 0.1 | 0.12 | 0.17 | 0.25 | 0.37 | 0.74 | 0.09 |
+| 0.3 (secondary) | 0.18 | 0.26 | 0.37 | 0.47 | 0.80 | 0.09 |
+| 0.5 | 0.21 | 0.30 | 0.38 | 0.49 | 0.83 | 0.09 |
+
+**Reading.** The sleep is the same, only the weight step is larger. The memory was in the weights and the random wiring hid it, as the analysis of §106 said. Four rounds at η 0.5 give what eight gave at 0.1 (0.38 and 0.37).
+It is not the full repair: the learned part alone gives 0.94 with the ideal question code at η 0.1. The pair of similar facts is told apart better too (+0.09, 8/8, p 0.0078, exploratory).
+**Not shown:** that it helps at 12%, where the answer is already good, or with 20 facts (no gain on one seed, §106).
+**Cost check (written 07:45, before it is run).** A faster rate can also overwrite old facts faster. The 8 runs of §103 (two nights) are learned again at η 0.5 and asked the same way (`out/em/p107_forget.sh`). Exploratory, no PASS rule:
+A2 (not replayed in night 2) after night 2 at η 0.5 against 0.1. Expected: A2 falls more, because night 2 changes the weights more.
+
 ## §104. Questions as cues at 12% (DG 1%), rerun with correct weights, and the dose curve (pre-registered 2026-12-13 07:36, before any run; needs the GPU)
 
 **Why.** All earlier 12% runs had wrong weights on the inputs of CA1 (§102). This replaces §91 and §100. Old files stay and are never mixed with the new ones.
@@ -4245,4 +4259,5 @@ Arms N, D1, D2, D4 and M (0, 1, 2, 4, 8 rounds). Script `out/em/p104_one.sh F SE
 **Test.** Seeds 2222, 2323, 2424, 2525; F 10, then 6, then 3; threshold for "do not remember" per F from seed 202 (F 6 and F 3 each need a run on 202).
 **Rules.** Recall (as §91): mean recall@1 M − N ≥ 0.20 and M > N on ≥ 3/4. "Do not remember": mean AUC ≥ 0.70 and > 0.5 on ≥ 3/4. Dose (as §100, F 10): mean recall@1 M − D1 ≥ 0.15 and M > D1 on ≥ 3/4.
 **Already seen:** §91 with the damaged wiring on 202, 2222 and 2323 (recall 0.79–0.96, N 0.00–0.11). With four seeds no p < 0.01 is possible; the rules are the ones of §91 and §100.
+**Secondary (added after §107, before any run):** the same runs learned again at η 0.5 with `analysis/relearn.py`; reported next to η 0.1, it does not decide any rule.
 Prediction: step 0 80%; recall F 10 90%, F 6 92%, F 3 92%; "do not remember" F 10 85%; dose 75%.
