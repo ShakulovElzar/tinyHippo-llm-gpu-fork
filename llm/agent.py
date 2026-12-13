@@ -13,6 +13,7 @@ Credentials come from the environment (ANTHROPIC_API_KEY or an
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 from subprocess import SubprocessError
 
@@ -35,7 +36,7 @@ that they would expect you to know later; skip small talk.
 
 When a question may depend on something said earlier, call `recall` before answering. \
 Build the cue from the user's own key words (names, objects, verbs), in the user's \
-language; if nothing comes back, try once more with other words from the question. Recall results come with a score (for the model backend: the share of test trials in which the cortex gave this memory); if nothing relevant \
+language; if nothing comes back, try once more with other words from the question. Recall results come with a score (higher is better, the scale depends on the memory backend) and can be wrong; if nothing relevant \
 comes back, say that you do not remember rather than guessing.
 
 When the user asks you to forget something, `recall` it first, then call `forget` with \
@@ -136,13 +137,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backend", choices=sorted(BACKENDS), default="tfidf")
     ap.add_argument("--db", default=":memory:", help="SQLite file for the content store")
+    ap.add_argument("--scale", type=int, default=1, choices=[1, 12], help="tinyhippo-live: size of the model in %%; 12 runs the nights on the GPU box")
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     args = ap.parse_args()
 
     kw = {}
     if args.backend == "tinyhippo-live":     # sleep in the background; with --db the trained weights are kept next to the database
         work = Path("out/llm_live" if args.db == ":memory:" else args.db + ".model")
-        kw = dict(background=True, workdir=work, resume=args.db != ":memory:" and (work / "state.json").exists())
+        kw = dict(background=True, workdir=work, resume=args.db != ":memory:" and (work / "state.json").exists(), scale=args.scale,
+                  **({"night_cmd": (sys.executable, "llm/gpu_night.py")} if args.scale == 12 else {}))
     service = MemoryService(BACKENDS[args.backend](**kw), db_path=args.db)
     agent = MemoryAgent(service, effort=args.effort)
     print(f"memory agent ({args.backend}, {service.count()} memories). /sleep [n], /new, /quit")
