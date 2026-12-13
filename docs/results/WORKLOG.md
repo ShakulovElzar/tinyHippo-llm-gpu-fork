@@ -4404,3 +4404,27 @@ One question took 30 s there with two other simulations running (a speed check, 
 The threshold `min_score` for 12% comes from seed 202 (largest right − off-topic answered), fixed before the test seeds; right answers and answered off-topic questions at this threshold are reported.
 **Already seen:** the same nights with the batch reading (§104): recall 0.85–0.94, N 0.06–0.17, AUC 0.81–0.90. The live confidence is another number (best correlation, not the gap), so (c) can fail.
 Prediction: (a) 97%, (b) 90%, (c) 80%.
+
+## §114. An important fact is replayed more often: is it remembered better? 12% (DG 1%) (plan task 3, step 3 = L6; pre-registered 2026-12-13 12:45, before any run)
+
+**Why.** L6 of the LLM plan: the LLM gives a fact an importance, and importance sets how often sleep replays it. Here only the mechanism is tested: the important facts are drawn at random per seed, so their content does not matter.
+Importance through the PRP modulator was tested in §81 and has no effect shown (PRP is shared by the whole cell).
+**Choice of the night** (seed 202, recorded events drawn again, real cortex; `s114_design.txt`). With 40 events and 6 against 2 replays the important facts gain only about 0.13, because an equal night already gives 0.75–0.89, and two equal nights differ by 0.12.
+With **20 events** there is room: equal night 0.59; 2 important facts with 6 replays 0.93, the other 8 with 1 replay 0.28, all facts 0.41. With the templates of the night itself: 0.61, 0.94, 0.37.
+**Config.** §104 with 10 facts and 20 sleep events. Uneven night: 2 important facts 6 times each, the other 8 once each. Equal night: every fact twice. Mixed order. Questions 4 times each on the cortex alone, weights after sleep (M) and no learning (N).
+Seeds 2222, 2323, 2424, 2525, 2626, 2727, 2828, 2929, two runs each. Seed 202 runs first to check the chain and is not counted. Scripts `out/em/p114_one.sh SEED 6 1` and `SEED 2 2`, scorer `analysis/score_p114.py`.
+**Rules** (exact sign-flip, 8 seeds). (a) The important facts win: their recall in the uneven night − recall of the same facts in the equal night ≥ 0.15 and p < 0.01. (b) The others are not lost: their recall in the uneven night, M − N ≥ 0.10 and p < 0.01.
+PASS needs both. Reported without a rule: the price, that is the change of the other facts and of all facts together. The design run says that total recall falls; the gain is for the important facts only.
+**It can fail:** with one replay a fact has one noisy event for its weights and its template, and facts with 6 replays may take the cells of the others. On (a) the dose curve of §104 makes a gain likely; its size with competition is not known.
+Prediction: (a) 88%, (b) 85%, both 76%.
+
+## §115. The true 12% DG on the GPU (removes the limit "DG 1%"; pre-registered 2026-12-13 12:45, before any run)
+
+**Why.** Every 12% result in this fork has a DG of 1% (12,005 granule cells instead of 143,990). DG 11 gave wrong connections and DG 12 a runaway on NEST GPU (§74d, §77). DG 11 is the block bug (§79, §102), which is fixed in the library and in the backend.
+That the same bug caused the runaway at DG 12 is likely but was never shown. Step 0 here tests it.
+**Config.** §104, F 10, only `--dg-scale 12`; the neuron pool is larger (280,000), because there are about 270,000 neurons. Script `out/em/p115_one.sh`.
+**Step 0** (seed 202). (a) Build only: every connection read back, 0 differ. (b) 80 sleep blocks and the questions finish with 0 spike-overflow messages. (c) Decoding of the replayed fact in sleep ≥ 0.80 in CA1 and EC LV. Any of the three fails: stop, write what failed.
+**Test.** Seeds 2222, 2323, 2424, 2525. Rules as §104: recall@1 M − N ≥ 0.20 and M > N on ≥ 3/4; AUC of "do not remember" ≥ 0.70 and > 0.5 on ≥ 3/4.
+Reported next to §104 on the same seeds: the difference of recall and AUC between DG 12 and DG 1. Four seeds cannot show that they are equal.
+**What a PASS gives:** the main memory result without the limit "DG 1%". The other 12% results keep the limit. It says nothing new about pattern separation in DG: in this path the codes come from EC LII.
+Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
