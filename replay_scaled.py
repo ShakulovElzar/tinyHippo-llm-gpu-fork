@@ -6060,6 +6060,10 @@ Dentate gyrus (Phase 6.2):
         help="WORKLOG 67: draw the EC LII / EC LV / mPFC cell parameters from S (default: fixed seeds, "
              "so the cortical cells are the same in every --seed).")
     parser.add_argument(
+        "--noise-seed", type=int, default=None, metavar="S",
+        help="WORKLOG 109: input noise of the replay from S, after the network is built, so the wiring of --seed stays "
+             "(a later night of the same network). Default: the noise follows --seed.")
+    parser.add_argument(
         "--no-swr-rev", action="store_true",
         help="WORKLOG 67: forward event only (no reverse event drive), so --epoch-ms can be 500.")
     parser.add_argument(
@@ -6685,6 +6689,8 @@ def build_model(args, run):
         run.ec_code_gain = np.zeros((_P, N_ec_lii))
         for _p in range(_P):
             _c = np.asarray(args.ec_codes_data[_p], dtype=int)
+            if len(_c) == 0:   # WORKLOG 109: a free place, no fact stored yet
+                continue
             if _c.min() < 0 or _c.max() >= N_ec_lii:
                 raise ValueError(f"--ec-codes: pattern {_p} has a cell outside 0..{N_ec_lii - 1}")
             run.ec_code_gain[_p, _c] = 1.0
@@ -6982,6 +6988,8 @@ def run_consolidation(args, run):
 
     dg_residual_rng = (np.random.default_rng((args.seed if args.seed is not None else 42) + 61)
                         if run.dg_module is not None else None)
+    if args.noise_seed is not None:
+        sim.SetKernelStatus({"rng_seed": args.noise_seed})
     for epoch in range(run.n_epochs):
         epoch_t0 = epoch * run.SIM_MS
         if run.lii_lv_hook is not None:

@@ -4287,3 +4287,19 @@ cortex alone, with the weights saved in the HDF5 of the night. The answer is the
 So this checks the new path (own code per question, other baseline, separate process), not whether the memory exists. It fails if the code of a question or the baseline is wrong.
 **Not expected:** a useful "do not remember" at 1%; the AUC is reported without a rule, and `min_score` stays 0.
 Prediction: PASS 93%.
+
+## §109. A new night goes on from the earlier ones (plan task 8, step 3; pre-registered 2026-12-13 08:38, before any run longer than 13 events)
+
+**Why.** Until now every `sleep` simulated all nights again from the start, with all facts known from the first block. A real memory learns new facts later and goes on from what it has.
+**Method.** Each night is its own run. The EC LII → EC LV synapses are silent in sleep, so the weights of all nights together follow exactly from the recorded spikes (`analysis/join_nights.py`; control: one night joined gives the saved weights, difference 0).
+Two opt-in additions to the simulator: `--noise-seed` (new input noise, same wiring) and empty entries in `--ec-codes` (a free place without a fact). S0 digest `8631eb29…` is unchanged.
+**What stays the same between nights and what does not.** Cortex: the same cells and synapses (checked by the script). Hippocampus: the paths from EC LII follow the codes, so they are drawn again when new facts are stored.
+Before this section, two §103 and §105 nights with other facts and the same seed were compared: the EC LV pattern of a place is similar (r 0.81, 0.80; other places −0.09).
+**Design.** The facts and groups of §103, 10 rounds per night instead of 10 and 20. Night 1: only A1 and A2 are stored (6 facts, 60 events). Night 2, a new run: B is stored too; A1 and B are replayed (70 events), A2 is not.
+Questions on the cortex alone with the joined weights, 8 times each: after night 1 (D6), after night 2 (M), no learning (N). 1%, CPU, seeds 606, 707, 808, 909, 1414, 1515, 1616, 1717.
+Script `out/em/p109_one.sh SEED`, scorer `analysis/score_p109.py`.
+**Rules** (exact sign-flip, 8 seeds). (a) Night 1 is kept: recall of A2 after night 2, M − N ≥ 0.10 and p < 0.01. (b) Night 2 learns: recall of B, M − N ≥ 0.15 and p < 0.01. PASS needs both.
+**It can fail:** the hippocampus is drawn again in night 2, so A1, A2 and the places of B can get another EC LV pattern than in night 1; then the weights of night 1 point to patterns that are no longer used.
+**Already seen:** §103 (one long run): A2 0.39 → 0.29 (N 0.13), B 0.44 after 20 rounds. One smoke run of 13 events on seed 606: A2 0.25 (N 0.14), B 0.11 (N 0.06).
+Reported without a rule: the change of A1 and A2 over night 2, next to §103.
+Prediction: (a) 70%, (b) 85%, both 62%.
