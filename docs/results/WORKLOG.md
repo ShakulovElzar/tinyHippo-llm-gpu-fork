@@ -4446,6 +4446,20 @@ The same night learned again: recall@1 0.31 at η 0.1, **0.57 at η 0.5**, 0.42 
 **Secondary rule, added 2026-12-13 16:50, before any test seed has run:** the four test nights are also learned again at η 0.5 (`out/em/p112_eta.sh`, laptop CPU, questions twice each). Rules (a) and (b) are scored on them in the same way; (b) against F 10 at η 0.5 on the same seeds (§104 secondary, recall 0.95).
 The main verdict of §112 stays with η 0.1. Prediction at η 0.5: (a) 95%, (b) 55%.
 
+**Result (2026-12-13 18:50, 4 test seeds, GPU, 12%, DG 1%; output `s112_f20.txt`): (a) PASS, (b) FAIL.** Sleep is in order on every seed (decoding CA1 and EC LV 1.00).
+
+| | 2222 | 2323 | 2424 | 2525 | mean |
+|---|---|---|---|---|---|
+| recall@1, 20 facts, M | 0.38 | 0.36 | 0.28 | 0.31 | **0.33** |
+| no learning | 0.03 | 0.06 | 0.04 | 0.06 | 0.05 |
+| facts held, F 20 | 7.1 | 6.3 | 4.9 | 5.3 | **5.9** |
+| facts held, F 10 (§104) | 9.1 | 9.4 | 8.9 | 8.4 | **9.0** |
+
+(a) M − N +0.28 (rule ≥ 0.20), 4/4. (b) Twenty facts in the store give fewer facts in memory than ten, on 4/4 seeds. Dose 0.08, 0.11, 0.19, 0.33 after 1, 2, 4, 8 rounds: no plateau yet. AUC for off-topic questions 0.53, so there is no "I do not remember" at 20 facts.
+**Secondary, η 0.5** (laptop CPU): recall 0.49 against 0.05, (a) passes 4/4. Facts held 9.3 at F 20 against 9.5 at F 10, more on 2/4 only: (b) fails here as well.
+**Reading.** With this wiring the model holds about nine facts, however many are stored. A faster learning rule removes the loss at 20 facts, but does not add facts. Two causes are seen on seed 202: the replay wakes half the EC LII cells of a fact, and the EC LV patterns of different facts are more alike.
+**What this does not say:** it is not the capacity of the 1.44 M synapses. The CA3 and CA1 cells are divided among the facts by the setting G = 3.5 F, so more facts mean a weaker teacher for each. More rounds of sleep were not tested.
+
 ## §113. The live memory at 12% (DG 1%) (plan task 8; pre-registered 2026-12-13 11:26, before any answer of the backend at 12%)
 
 **What is new.** `tinyhippo-live` with `scale=12`: a night runs on the GPU (`llm/gpu_night.py` copies the facts there and brings back the spikes of EC LII and EC LV and the synapses, about 10 MB); a question runs on the laptop CPU, because the cortex alone is small.
