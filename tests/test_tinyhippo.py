@@ -189,10 +189,32 @@ def test_live_backend_question_goes_into_the_model(tmp_path):
         b.remember("d", "One too many.")
     b.sleep(1)                                                  # a second night: only its own rounds are simulated
     assert nights == [("0,1,0,1", "4", "night1.h5", False, [1, 1, 0]), ("0,1,2", "3", "night2.h5", True, [1, 1, 1])]
-    with h5py.File(tmp_path / "learned.h5") as f:
+    with h5py.File(tmp_path / "learned2.h5") as f:
         assert list(f.attrs["epoch_pattern"]) == [0, 1, 0, 1, 0, 1, 2]
     again = TinyHippoLiveBackend(n_slots=3, workdir=tmp_path, run=run, resume=True)
     assert again.recall("Fact one?", k=3) == b.recall("Fact one?", k=3) and len(again.recall("Fact one?", k=3)) == 3
     b.forget("b")
     b.remember("d", "A new fact in the free place.")
     assert {h.memory_id for h in b.recall("Fact one?", k=3)} == {"a", "c"}        # b is gone, d has not slept yet
+
+    # a night in the background: the old memory answers until it is over
+    import threading
+    go = threading.Event()
+
+    def slow(cmd, **kw):
+        if cmd[1] == "replay_scaled.py":
+            go.wait(20)
+        run(cmd, **kw)
+
+    b = TinyHippoLiveBackend(n_slots=3, workdir=tmp_path, run=slow, resume=True, background=True)
+    b.sleep(1)
+    assert b.sleeping and b.not_slept() == 1
+    with pytest.raises(RuntimeError):
+        b.sleep(1)
+    assert {h.memory_id for h in b.recall("Fact one?", k=3)} == {"a", "c"}
+    b.forget("a")
+    b.remember("e", "Stored during the night.")
+    go.set()
+    b._night.result(30)
+    assert not b.sleeping and b.not_slept() == 1                # "e" waits for the next night
+    assert {h.memory_id for h in b.recall("Fact one?", k=3)} == {"c", "d"}

@@ -13,6 +13,8 @@ Credentials come from the environment (ANTHROPIC_API_KEY or an
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
+from subprocess import SubprocessError
 
 import anthropic
 from anthropic import beta_tool
@@ -60,9 +62,10 @@ def build_tools(service: MemoryService) -> list:
             k: Maximum number of memories to return.
         """
         hits = service.recall(cue, k=max(1, min(int(k), 10)))
-        if not hits:
-            return "no matching memories"
-        return "\n".join(f"[{h.memory_id}] (score {h.score:.2f}) {h.text}" for h in hits)
+        new = getattr(service.backend, "not_slept", int)()
+        note = [f"({new} stored memories cannot be recalled yet: memory is still consolidating" + ("" if getattr(
+            service.backend, "sleeping", False) else ", it needs a sleep") + ")"] if new else []
+        return "\n".join([f"[{h.memory_id}] (score {h.score:.2f}) {h.text}" for h in hits] + note) or "no matching memories"
 
     @beta_tool
     def sleep(n_blocks: int = 1) -> str:
@@ -72,6 +75,8 @@ def build_tools(service: MemoryService) -> list:
             n_blocks: Number of consolidation blocks to run.
         """
         service.sleep(max(1, int(n_blocks)))
+        if getattr(service.backend, "sleeping", False):
+            return f"sleep of {n_blocks} block(s) started in the background; new facts can be recalled when it is over"
         return f"slept {n_blocks} block(s); total {service.sleep_blocks}"
 
     @beta_tool
@@ -134,7 +139,11 @@ def main() -> None:
     ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     args = ap.parse_args()
 
-    service = MemoryService(BACKENDS[args.backend](), db_path=args.db)
+    kw = {}
+    if args.backend == "tinyhippo-live":     # sleep in the background; with --db the trained weights are kept next to the database
+        work = Path("out/llm_live" if args.db == ":memory:" else args.db + ".model")
+        kw = dict(background=True, workdir=work, resume=args.db != ":memory:" and (work / "state.json").exists())
+    service = MemoryService(BACKENDS[args.backend](**kw), db_path=args.db)
     agent = MemoryAgent(service, effort=args.effort)
     print(f"memory agent ({args.backend}, {service.count()} memories). /sleep [n], /new, /quit")
     while True:
@@ -152,9 +161,13 @@ def main() -> None:
             continue
         if line.startswith("/sleep"):
             parts = line.split()
-            service.sleep(int(parts[1]) if len(parts) > 1 else 1)
+            try:
+                service.sleep(int(parts[1]) if len(parts) > 1 else 1)
+            except (RuntimeError, ValueError, SubprocessError) as e:
+                print(f"(no sleep: {e})")
+                continue
             agent.new_session()
-            print(f"(slept; total {service.sleep_blocks} blocks; new session)")
+            print("(sleep started in the background; new session)" if getattr(service.backend, "sleeping", False) else f"(slept; total {service.sleep_blocks} blocks; new session)")
             continue
         print(agent.send(line))
     service.close()

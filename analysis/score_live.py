@@ -17,7 +17,7 @@ b.load([str(em / f"p105_s{s}.h5")], b.night_flags(80, mem_path, em / f"p105_code
 lab, sec, M, N = np.array(probes["labels"]), [], [], []
 for q in probes["text"]:
     t = time.perf_counter(); b.recall(q, 1); sec.append(time.perf_counter() - t)
-    a = b.workdir / "question_answer.h5"; M.append([b.scores(a)[p] for p in range(10)]); N.append([b.scores(a, "N")[p] for p in range(10)])
+    a, ref = (b.workdir / f"{x}_answer.h5" for x in ("question", "reference1")); M.append([b.scores(a, ref)[p] for p in range(10)]); N.append([b.scores(a, ref, "N")[p] for p in range(10)])
 M, N, on = np.array(M), np.array(N), lab >= 0
 print(f"seed {s}: recall@1 M {np.mean(M.argmax(1)[on] == lab[on]):.3f} N {np.mean(N.argmax(1)[on] == lab[on]):.3f} | off-topic AUC M {auc(M.max(1)[on], M.max(1)[~on]):.2f}"
       f" | seconds per question: median {np.median(sec):.1f}, max {max(sec):.1f} | {on.sum()} questions, {(~on).sum()} off-topic", flush=True)
