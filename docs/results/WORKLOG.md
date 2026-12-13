@@ -4304,7 +4304,10 @@ The host of the GPU was released for use on 2026-12-13; one run at a time.
 | 10 | 0.09 | 0.32 | 0.57 | 0.81 | **0.91** | +0.82 | 4/4 | 0.86 | 0.69 | 0.10 |
 
 Recall stays near 0.9 from 6 to 10 facts. "Do not remember" is nearly perfect with 3 facts and weaker with 6 than with 10; this is not explained (6 facts get 48 sleep events, 10 facts 80).
-§104 is closed except for the secondary arm with η 0.5.
+
+**Secondary: the same nights learned again at η 0.5** (2026-12-13 14:18; F 10, four test seeds; both rates asked on the laptop CPU, so the numbers at 0.1 differ a little from the GPU table; `s104_eta.txt`).
+Recall@1 0.95 against 0.91 at η 0.1 (higher on 3/4, per seed +0.08, +0.01, −0.01, +0.10); AUC 0.91 against 0.88. A small gain near the ceiling, not a test. η stays 0.1, because 0.5 forgets faster over two nights (§107, 1%).
+§104 is closed.
 
 ## §108. The question goes into the model when it is asked (plan task 8, steps 1 and 2; pre-registered 2026-12-13 08:10, before any backend answer except one trial question on seed 202)
 
