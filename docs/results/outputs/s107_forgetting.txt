@@ -1,0 +1,9 @@
+606: A1 replayed 0.69 -> 0.78 | A2 not replayed 0.56 -> 0.23 | B 0.08 -> 0.32 | no learning 0.12 0.14 0.11 | effect +0.41
+707: A1 replayed 0.39 -> 0.41 | A2 not replayed 0.49 -> 0.19 | B 0.09 -> 0.47 | no learning 0.06 0.15 0.11 | effect +0.31
+808: A1 replayed 0.20 -> 0.48 | A2 not replayed 0.27 -> 0.11 | B 0.09 -> 0.61 | no learning 0.09 0.11 0.06 | effect +0.44
+909: A1 replayed 0.29 -> 0.33 | A2 not replayed 0.55 -> 0.20 | B 0.06 -> 0.44 | no learning 0.01 0.12 0.09 | effect +0.39
+1414: A1 replayed 0.14 -> 0.22 | A2 not replayed 0.58 -> 0.17 | B 0.17 -> 0.53 | no learning 0.06 0.05 0.14 | effect +0.48
+1515: A1 replayed 0.42 -> 0.69 | A2 not replayed 0.46 -> 0.28 | B 0.16 -> 0.53 | no learning 0.08 0.14 0.05 | effect +0.45
+1616: A1 replayed 0.32 -> 0.51 | A2 not replayed 0.40 -> 0.28 | B 0.10 -> 0.40 | no learning 0.08 0.10 0.07 | effect +0.32
+1717: A1 replayed 0.58 -> 0.58 | A2 not replayed 0.47 -> 0.14 | B 0.19 -> 0.43 | no learning 0.06 0.14 0.04 | effect +0.33
+effect mean +0.390, positive 8/8, sign-flip p 0.0078

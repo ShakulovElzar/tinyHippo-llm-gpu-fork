@@ -4249,6 +4249,19 @@ It is not the full repair: the learned part alone gives 0.94 with the ideal ques
 **Cost check (written 07:45, before it is run).** A faster rate can also overwrite old facts faster. The 8 runs of §103 (two nights) are learned again at η 0.5 and asked the same way (`out/em/p107_forget.sh`). Exploratory, no PASS rule:
 A2 (not replayed in night 2) after night 2 at η 0.5 against 0.1. Expected: A2 falls more, because night 2 changes the weights more.
 
+**Cost, result (07:50; `s107_forgetting.txt`, `s107_forgetting_compare.txt`): the higher rate forgets faster, and over two nights it remembers less in total.** Same spikes, 8 seeds, means:
+
+| | η 0.1 | η 0.5 | change | p |
+|---|---|---|---|---|
+| A2 after night 1 | 0.39 | 0.47 | +0.09 | 0.031 |
+| A2 after night 2 (not replayed in it) | 0.29 | 0.20 | −0.09 | 0.016 |
+| loss of A2 over night 2 | −0.10 | −0.27 | −0.18 | 0.0078 |
+| A1 after night 2 (replayed in both) | 0.56 | 0.50 | −0.06 | 0.031 |
+| all 10 facts after night 2 | 0.43 | 0.40 | −0.04 | 0.039 |
+
+**Decision.** η stays 0.1 in the model. η 0.5 is better only when all facts are replayed in one night. With nights that bring new facts it overwrites the old ones. This is the usual conflict between fast learning and stable memory.
+The §107 PASS holds for what it tested (one night, all facts replayed); it is not a reason to change the default.
+
 ## §104. Questions as cues at 12% (DG 1%), rerun with correct weights, and the dose curve (pre-registered 2026-12-13 07:36, before any run; needs the GPU)
 
 **Why.** All earlier 12% runs had wrong weights on the inputs of CA1 (§102). This replaces §91 and §100. Old files stay and are never mixed with the new ones.
