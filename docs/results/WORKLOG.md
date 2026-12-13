@@ -4405,6 +4405,9 @@ The threshold `min_score` for 12% comes from seed 202 (largest right − off-top
 **Already seen:** the same nights with the batch reading (§104): recall 0.85–0.94, N 0.06–0.17, AUC 0.81–0.90. The live confidence is another number (best correlation, not the gap), so (c) can fail.
 Prediction: (a) 97%, (b) 90%, (c) 80%.
 
+**Calibration (2026-12-13 12:46, seed 202, not part of the test; `s113_live12.txt`).** Recall@1 M 0.96, N 0.00; AUC 0.96; median 27 s per question, max 34 s.
+**Threshold `min_score` = 0.057** (fixed here, before any test seed): right answers kept 0.89, off-topic questions answered 0.10. It is the default of the backend at `scale=12`.
+
 ## §114. An important fact is replayed more often: is it remembered better? 12% (DG 1%) (plan task 3, step 3 = L6; pre-registered 2026-12-13 12:35, before any run)
 
 **Why.** L6 of the LLM plan: the LLM gives a fact an importance, and importance sets how often sleep replays it. Here only the mechanism is tested: the important facts are drawn at random per seed, so their content does not matter.

@@ -1,0 +1,2 @@
+seed 202: recall@1 M 0.964 N 0.000 | off-topic AUC M 0.96 | seconds per question: median 27.1, max 33.7 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0570: right 0.89, off-topic answered 0.10

@@ -242,9 +242,9 @@ class TinyHippoLiveBackend:
     the questions need only the cortex and run here.
     """
     name = "tinyhippo-live"
-    min_score = 0.0   # no useful threshold at 1% (§108)
     REPEATS = 8
-    SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94"), 12: (12005, "--scale 12 --dg-scale 1")}   # EC LII cells (30% per code), flags
+    # EC LII cells (30% per code), flags, min_score: no useful threshold at 1% (§108), at 12% from seed 202 (§113)
+    SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94", 0.0), 12: (12005, "--scale 12 --dg-scale 1", 0.057)}
     REFERENCE = ("How do magnets work?", "What is the best way to learn to swim?", "Why is the sky blue?", "How often should I water a cactus?",
                  "What does a carpenter do?", "How is cheese made?", "What is inflation?", "Why do cats purr?", "How do I change a flat tyre?",
                  "What is the square root of 81?", "How does a refrigerator cool food?", "What should I pack for a camping trip?")
@@ -254,7 +254,7 @@ class TinyHippoLiveBackend:
                  scale: int = 1, night_cmd: tuple[str, ...] = (sys.executable, "replay_scaled.py")) -> None:
         self.n_slots, self.workdir, self.seed, self.arms, self._run = n_slots, Path(workdir).resolve(), seed, arms, run
         self.background, self._night = background, None
-        (self.n_ec, self.scale_flags), self.night_cmd = self.SCALES[scale], night_cmd
+        (self.n_ec, self.scale_flags, self.min_score), self.night_cmd = self.SCALES[scale], night_cmd
         self.workdir.mkdir(parents=True, exist_ok=True)
         self._lock = Lock()
         self.forget_all() if not resume else self.__dict__.update(json.loads((self.workdir / "state.json").read_text()))
