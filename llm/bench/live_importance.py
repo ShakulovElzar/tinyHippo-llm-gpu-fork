@@ -21,8 +21,12 @@ new = lambda name: TinyHippoLiveBackend(workdir=ROOT / f"out/llm_live/{name}{sca
 a, b = new("importance"), new("equal")
 agent, said = MemoryAgent(MemoryService(a)), []
 for i in np.random.default_rng(seed).permutation(len(SAY)):
-    n = sum(m is not None for m in a.places); agent.new_session(); agent.send(SAY[i][0])
-    stored = a.places[n:a.places.index(None) if None in a.places else None]; assert len(stored) == 1, f"{SAY[i][0]} -> {stored}"
+    n, before = sum(m is not None for m in a.places), list(a.places)
+    for _ in range(5):                  # Claude sometimes splits a sentence into two facts; there are ten places, so the sentence is told again in a new session
+        a.places = list(before); agent.new_session(); agent.send(SAY[i][0]); stored = [m for m in a.places[n:] if m]
+        if len(stored) == 1: break
+        print(f"seed {seed}: told again, {len(stored)} facts stored from: {SAY[i][0]}", flush=True)
+    assert len(stored) == 1
     said.append(i); print(f"seed {seed}: {stored[0][2]:.2f} {stored[0][1]}", flush=True)
 for mid, text, _ in a.places: b.remember(mid, text)          # the control: the same texts in the same places, equal importance
 out = {}

@@ -4615,6 +4615,7 @@ The split of §114 (importance 1 and 0, 20 events: 6 and 1 replays) stays the sa
 **Part B, the whole chain at 12% (DG 1%)** (pre-registered 2026-12-13 17:48, before any run). `llm/bench/live_importance.py SEED`: an invented user tells Claude ten facts, two of them critical, in an order drawn per seed. Claude stores them and gives the importance.
 One short night (2 rounds = 20 events) with replays by importance; control: the same texts in the same places, the same seed and night length, equal importance. Then 22 questions in other words, each alone (3 per critical fact, 2 per other). Seeds 2222, 2323, 2424, 2525; nights on the GPU, questions on the laptop.
 **Changed 19:49, before any run: the true 12% DG instead of DG 1%.**
+**Changed 21:02, after seed 2222 and before any night of the other seeds:** on seed 2323 Claude stored the sentence about the son as two facts (both 0.95), and the script stopped, because it has ten places for ten sentences. Now a sentence that does not give exactly one fact is told again in a new session; every repeat is printed.
 Rule: recall@1 of the two critical facts, importance − equal, mean ≥ 0.15 and above 0 on ≥ 3/4 seeds. Reported: the change of the others. With four seeds no p < 0.01 is possible; the mechanism itself was tested on 8 seeds in §114.
 Prediction: 80%.
 
