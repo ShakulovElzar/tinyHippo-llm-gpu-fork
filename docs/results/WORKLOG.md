@@ -4401,6 +4401,19 @@ Seeds as §110, seed 202 first (not counted). Script `out/em/p110_one.sh pairs S
 **Already seen:** 1% (share 0.75; M − D1 +0.22) and recall 0.91–0.94 for 10 different facts at 12% (§104, three seeds).
 Prediction: (a) 95%, (b) 85%.
 
+**Result (2026-12-13 15:53, 8 seeds, GPU, 12%, DG 1%; output `s111_pairs.txt`): both rules PASS.** (a) Mean share M 0.97 (rule ≥ 0.60), above 0.5 on 8/8, p 0.0078. (b) M − D1 +0.23 (rule ≥ 0.05), 8/8, p 0.0078.
+
+| Weights | right fact | its similar partner | each other fact | share |
+|---|---|---|---|---|
+| no learning | 0.09 | 0.09 | 0.10 | 0.48 |
+| 1 round | 0.33 | 0.11 | 0.07 | 0.74 |
+| 2 rounds | 0.54 | 0.11 | 0.04 | 0.83 |
+| 4 rounds | 0.82 | 0.06 | 0.01 | 0.93 |
+| 8 rounds | **0.93** | 0.03 | 0.01 | **0.97** |
+
+**Reading.** More sleep separates similar facts: the right answer grows and the wrong answer "the similar fact" falls from 0.11 to 0.03. At 1% the share ended at 0.75 (§105), here at 0.97. The partner is still the most likely error (0.03 against 0.01 for another fact, p 0.055).
+**Limits.** DG 1%. Every round also adds recall in general; the test does not show a special mechanism for similar facts. A plain vector search tells these pairs apart without sleep (§105).
+
 ## §112. Do 20 facts fit at 12% (DG 1%)? (plan task 6; pre-registered 2026-12-13 11:07, before any run)
 
 **Why.** 10 facts are held at 12% (§104: recall 0.91). At 1% 20 facts failed because the replay of a fact came too late (§106).
