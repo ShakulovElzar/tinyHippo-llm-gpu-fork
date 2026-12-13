@@ -126,3 +126,55 @@ def test_unrelated_question_is_not_recalled(tmp_path):
     assert b.recall("Who founded the Glenn L. Martin Company?", k=1)[0].memory_id == "a"
     assert b.recall("Who founded Apple?", k=1) == []
     assert b.recall("Who created the iPhone?", k=1) == []
+
+
+def test_live_backend_question_goes_into_the_model(tmp_path):
+    """v3: the cue itself is coded and shown to the cortex; the answer is the sleep pattern the response matches, never a text match."""
+    import json
+    from llm.backends import TinyHippoLiveBackend
+
+    asked, nights = [], []
+
+    def h5(path, blocks, n_sleep, P):
+        """blocks: EC LV cell group (10 cells) active in each block, None = no extra activity."""
+        t, s = [], []
+        for b, grp in enumerate(blocks):
+            for c in range(50):
+                k = 5 if grp is not None and c // 10 == grp else 1
+                t += [b * 500.0 + 340.0] * k
+                s += [c] * k
+        with h5py.File(path, "w") as f:
+            f.attrs.update(n_epochs=len(blocks), n_patterns=P, epoch_ms=500.0, swr_fwd_start=300.0, epoch_pattern=np.arange(len(blocks)) % P)
+            g = f.create_group("ec_lv")
+            g.attrs.update(gid_first=0, n_cells=50)
+            g["spk_times"], g["spk_senders"] = np.array(t), np.array(s)
+            g = f.create_group("lii_lv")
+            g.attrs.update(arms="M:4", learn_until=n_sleep)
+            g["arm_of_epoch"] = np.r_[np.full(n_sleep, -1), np.zeros(len(blocks) - n_sleep)]
+
+    def run(cmd, **kw):
+        last = lambda flag: cmd[len(cmd) - cmd[::-1].index(flag)]
+        if cmd[1].endswith("make_ec_codes.py"):
+            texts = [m["text"] for m in json.load(open(cmd[3]))["memories"]]
+            asked.append(texts)
+            json.dump([[len(x)] for x in texts], open(cmd[6], "w"))
+        elif cmd[1] == "replay_scaled.py":
+            nights.append((last("--n-patterns"), last("--n-swr"), last("--sleep-until"), last("--lesion-at")))
+        else:
+            P, U, reps = int(last("--n-patterns")), int(last("--n-swr")), int(cmd[5])
+            n = len(json.load(open(last("--ec-cue-codes")))["codes"])
+            h5(cmd[3], [b % P for b in range(U)] + [None if n > 1 else 1] * (n * reps), U, P)   # the model answers fact 1
+
+    b = TinyHippoLiveBackend(n_slots=3, workdir=tmp_path, run=run)
+    assert isinstance(b, MemoryBackend) and BACKENDS["tinyhippo-live"] is TinyHippoLiveBackend
+    for i, x in (("a", "Fact one."), ("b", "Fact number two."), ("c", "The third fact.")):
+        b.remember(i, x)
+    with pytest.raises(CapacityError):
+        b.remember("d", "One too many.")
+    assert b.recall("Fact one?", k=1) == []                     # no sleep yet
+    b.sleep(2)
+    b.sleep(1)
+    assert nights == [("3", "6", "6", "6"), ("3", "9", "9", "9")]
+    assert b.recall("Fact one?", k=3)[0].memory_id == "b" and asked[-1] == ["Fact one?"]
+    b.forget("b")
+    assert "b" not in [h.memory_id for h in b.recall("Fact one?", k=3)]

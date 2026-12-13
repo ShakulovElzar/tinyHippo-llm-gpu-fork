@@ -4274,3 +4274,16 @@ Arms N, D1, D2, D4 and M (0, 1, 2, 4, 8 rounds). Script `out/em/p104_one.sh F SE
 **Already seen:** §91 with the damaged wiring on 202, 2222 and 2323 (recall 0.79–0.96, N 0.00–0.11). With four seeds no p < 0.01 is possible; the rules are the ones of §91 and §100.
 **Secondary (added after §107, before any run):** the same runs learned again at η 0.5 with `analysis/relearn.py`; reported next to η 0.1, it does not decide any rule.
 Prediction: step 0 80%; recall F 10 90%, F 6 92%, F 3 92%; "do not remember" F 10 85%; dose 75%.
+
+## §108. The question goes into the model when it is asked (plan task 8, steps 1 and 2; pre-registered 2026-12-13 08:10, before any backend answer except one trial question on seed 202)
+
+**Why.** In the v1 and v2 memory backends a text match (TF-IDF) picks the fact, and the model only adds a row of a table computed during sleep. So the model never sees the question.
+**New backend `tinyhippo-live`** (`llm/backends/tinyhippo.py`, opt-in). `sleep(n)`: text codes, then the sleep blocks on the whole network (config of §94 / §105, 1%). `recall(cue)`: the question gets its own code and is shown 8 times to the
+cortex alone, with the weights saved in the HDF5 of the night. The answer is the fact whose sleep pattern the EC LV response matches best. There is no text match.
+**One question alone needs another baseline.** The batch readout subtracts the mean over all test questions. Here the mean response to 12 fixed general questions is subtracted (asked once after sleep; none of them is in the test).
+**Test.** The 8 finished nights of §105 (10 facts in 5 similar pairs, seeds 606 ... 1717). Every question is asked alone, as a separate process: 30 questions and 18 off-topic. Arm N (weights without learning) is read from the same answer file.
+**Rule.** PASS if (a) mean recall@1 M − N ≥ 0.20 with exact sign-flip p < 0.01 (8 seeds) and (b) the median time of one `recall` is < 60 s (goal of task 8).
+**Already seen:** the same nights read one question at a time from the batch files (`analysis/live_readout.py`, 8 presentations, off-topic probes as baseline): 0.50, batch 0.55, no learning 0.10; AUC for off-topic 0.63.
+So this checks the new path (own code per question, other baseline, separate process), not whether the memory exists. It fails if the code of a question or the baseline is wrong.
+**Not expected:** a useful "do not remember" at 1%; the AUC is reported without a rule, and `min_score` stays 0.
+Prediction: PASS 93%.
