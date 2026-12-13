@@ -4525,6 +4525,7 @@ That the same bug caused the runaway at DG 12 is likely but was never shown. Ste
 Reported next to §104 on the same seeds: the difference of recall and AUC between DG 12 and DG 1. Four seeds cannot show that they are equal.
 **What a PASS gives:** the main memory result without the limit "DG 1%". The other 12% results keep the limit. It says nothing new about pattern separation in DG: in this path the codes come from EC LII.
 Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
+**From here on (decision 2026-12-13 19:49) every new run at 12% uses the true 12% DG (`--dg-scale 12`).** `tinyhippo-live` at `scale=12` is changed to it; results before this line keep the mark "DG 1%".
 
 **Step 0 (2026-12-13 19:34, seed 202): passed.** Output `s115_dg12_pilot.txt`. (a) All **84,867,650 connections** on the GPU are right (sources, targets, weights, delays). (b) 80 sleep blocks and the questions finish, 0 spike-overflow messages; before the fix this network ran away (§77).
 (c) Decoding of the replayed fact in sleep: CA3, CA1, EC LII, EC LV 1.00.
@@ -4541,6 +4542,7 @@ Seed 202 runs first with 1 round per night, only to check the chain. New and not
 Reported: day 1 after night 1; AUC, right answers and answered off-topic questions at the fixed threshold 0.057 (§113); seconds.
 **It can fail:** the hippocampus is drawn again in night 2 for the new set of facts; at 12% the EC LV pattern of a place may change more than at 1%, then the two nights teach against each other.
 Prediction: (a) 88%, (b) 92%, (c) 80%.
+**Changed 19:49, before any test seed:** the DG is the true 12% one (title: not DG 1%). The run of seed 202 at DG 1% was stopped after night 1 (it checked only the chain). The threshold is calibrated again on seed 202 of §115.
 
 ## §117. Claude talks with the live memory (plan task 8; 2026-12-13, a demonstration, no PASS rule)
 
@@ -4596,5 +4598,37 @@ The split of §114 (importance 1 and 0, 20 events: 6 and 1 replays) stays the sa
 
 **Part B, the whole chain at 12% (DG 1%)** (pre-registered 2026-12-13 17:48, before any run). `llm/bench/live_importance.py SEED`: an invented user tells Claude ten facts, two of them critical, in an order drawn per seed. Claude stores them and gives the importance.
 One short night (2 rounds = 20 events) with replays by importance; control: the same texts in the same places, the same seed and night length, equal importance. Then 22 questions in other words, each alone (3 per critical fact, 2 per other). Seeds 2222, 2323, 2424, 2525; nights on the GPU, questions on the laptop.
+**Changed 19:49, before any run: the true 12% DG instead of DG 1%.**
 Rule: recall@1 of the two critical facts, importance − equal, mean ≥ 0.15 and above 0 on ≥ 3/4 seeds. Reported: the change of the others. With four seeds no p < 0.01 is possible; the mechanism itself was tested on 8 seeds in §114.
 Prediction: 80%.
+
+## §119. The main 12% results again with the true 12% DG (pre-registered 2026-12-13 19:53, before any run)
+
+**Why.** The goal is a model in which every region has the same share of the rat hippocampus. With `--dg-scale 12` this is so: 143,990 granule cells, 31,675 CA3 and 55,195 CA1 pyramidal cells, 12,005 EC LII cells, all about 12%. §110, §111 and §114 ran with a DG of 1%. §115 repeats §104; this section repeats the other three.
+**Config.** Exactly the old tests (seeds, codes, questions, schedules, number of blocks), only `--dg-scale 12`. Script `out/em/p119_one.sh`. Model code unchanged.
+**Rules: the old ones, not changed** (8 seeds 2222 ... 2929, exact sign-flip).
+(1) `importance` = §114: (a) important facts, uneven − equal night ≥ 0.15 and p < 0.01; (b) the others M − N ≥ 0.10 and p < 0.01.
+(2) `pairs` = §111: (a) share M ≥ 0.60 and p < 0.01; (b) M − D1 ≥ 0.05 and p < 0.01.
+(3) `forget` = §110: effect ≥ 0.15 and p < 0.01; valid if A1 and A2 are ≥ N + 0.10 after night 1.
+Reported next to them: the result at DG 1% on the same seeds and the difference per seed. A difference of the main number below 0.10 is called "about the same", no test of equality.
+**It can fail:** the DG reaches CA3 also in sleep; with twelve times more granule cells the replayed event can be less clean or of another size. Step 0 of §115 (one seed) says decoding 1.00 and recall as before.
+Prediction: (1) 90%, (2) 95%, (3) 85%.
+
+## §120. Why the sleep gain is ×1.3: the band at 12%, true DG (plan task 7.2; pre-registered 2026-12-13 19:53, before any run)
+
+**Why.** `--sleep-ca1-ec-gain 1.3` makes CA1 → EC LII stronger in sleep. §87 explained the band 1.2–1.4 on one seed at 1%: below it sleep wakes too few cells of the fact, above it too many foreign cells. This was a description without a causal test, with the ring and not with text codes. The 12% band runs (§74c, §74e) had wrong weights (§102); this section replaces them.
+**Runs.** §115 (10 facts, 80 sleep events, seeds 2222, 2323, 2424, 2525) with gain 1.0, 1.5 and 2.0; 1.3 = the runs of §115. Script `out/em/p119_one.sh gain SEED G`. A spike overflow is recorded as a runaway, not as a failure of the script.
+**Measured per sleep event** in EC LII (learning window of the run): own cells that fire (share of the 3,600 of the fact), foreign share (cells that fire and are not in the code of the fact), mean spikes per cell.
+**Rules** (4 seeds, so size and direction, no p). (a) Too weak: recall@1 at 1.3 − recall at 1.0 ≥ 0.15 and above 0 on 4/4. (b) Too strong: recall at 1.3 − recall at 2.0 ≥ 0.15 and above 0 on 4/4.
+(c) The cause, tested offline by learning the weights again (`analysis/relearn.py` rule) from changed spikes: if at gain 2.0 the spikes of foreign cells are taken out, at least half of the loss against 1.3 comes back; if at gain 1.3 own cells are taken out at random down to the number at gain 1.0, at least half of the loss of gain 1.0 appears. (c) is tested only for a side on which (a) or (b) holds.
+**It can fail:** text codes have 3,600 cells per fact and sleep wakes only about a fifth of them, so a higher gain can also be better than 1.3. Then 1.3 is not the best value for text codes, and that is useful for the capacity task (§112: weak replay).
+Prediction: (a) 85%, (b) 50%.
+
+## §121. H17 and its no-plasticity twin with right connections (§69 again; pre-registered 2026-12-13 19:53, before any run)
+
+**Why.** §69 says that the G2 and G1 results of H17 come at least partly from the wiring, because the twin without learning has them too. Both arms ran with wrong connections (§86, §102), so this is not usable until repeated.
+**Runs.** As §69 (same flags, `--dg-scale 12`, `TINYHIPPO_GPU_GEN_POOL=1000000`), repaired library and backend; seeds 202 and 303 as before, plus 404 and 505. Script `out/em/p121_one.sh h17|twin SEED`.
+**Rules as §69, read on 4 seeds.** Learning claim for G2: H17 specificity > twin, H17 p < 0.01 and twin p ≥ 0.05 on at least 3 of 4 seeds. "At least partly wiring": the twin has p < 0.01 on at least one seed. Both can fail; then the result is "not decidable". The same for G1 in EC LV and mPFC.
+Prediction: at least partly wiring 75%, learning claim 5%.
+**Not repeated:** §67, §74c, §74e, §78 (12% parts). Their questions are answered with right connections by §115 (memory after the cut, learned in sleep), §120 (sleep gain) and §113, §116, §117 (LLM). The old 12% numbers must not be cited.
+

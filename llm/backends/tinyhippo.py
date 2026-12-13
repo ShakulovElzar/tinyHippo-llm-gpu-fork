@@ -248,14 +248,14 @@ class TinyHippoLiveBackend:
     ``resume=True`` goes on from the files in ``workdir`` (after a restart of the program).
     ``background=True``: ``sleep`` returns at once; until the night is over, recall uses the weights of the nights before
     (``sleeping`` tells). A program that ends waits for the night.
-    ``scale=12`` (DG 1%, config of §104): a night needs a GPU, ``night_cmd`` = the program that runs it (``llm/gpu_night.py``);
+    ``scale=12`` (with the true 12% DG, config of §115): a night needs a GPU, ``night_cmd`` = the program that runs it (``llm/gpu_night.py``);
     the questions need only the cortex and run here.
     """
     name = "tinyhippo-live"
     takes_importance = True
     REPEATS = 8
     # EC LII cells (30% per code), flags, min_score: no useful threshold at 1% (§108), at 12% from seed 202 (§113)
-    SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94", 0.0), 12: (12005, "--scale 12 --dg-scale 1", 0.057)}
+    SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94", 0.0), 12: (12005, "--scale 12 --dg-scale 12", 0.057)}
     REFERENCE = ("How do magnets work?", "What is the best way to learn to swim?", "Why is the sky blue?", "How often should I water a cactus?",
                  "What does a carpenter do?", "How is cheese made?", "What is inflation?", "Why do cats purr?", "How do I change a flat tyre?",
                  "What is the square root of 81?", "How does a refrigerator cool food?", "What should I pack for a camping trip?")

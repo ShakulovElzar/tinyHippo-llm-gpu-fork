@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""WORKLOG 108, 113: ask the live memory backend every question alone, in its own process run, on a finished night. Usage: score_live.py SEED [1|12]
-1: a §105 night at 1%; 12: a §104 night at 12% (slim copy out/em/p104_f10_sSEED_l.h5). Prints recall@1 with the learned weights (M) and without learning (N, same
+"""WORKLOG 108, 113: ask the live memory backend every question alone, in its own process run, on a finished night. Usage: score_live.py SEED [1|12] [NIGHT, default as below]
+1: a §105 night at 1%; 12: a night of 10 facts at 12% (slim copy, default out/em/p115_f10_sSEED_l.h5 with the true 12% DG; §113 used p104_f10_s%d_l.h5 and DG 1%). Prints recall@1 with the learned weights (M) and without learning (N, same
 input), the AUC of the best score (questions against off-topic), seconds; at 12% also every best score, for the threshold of "do not remember"."""
 import json, sys, time
 from pathlib import Path
@@ -10,10 +10,11 @@ sys.path[:0] = [str(ROOT), str(ROOT / "analysis")]
 from llm.backends import TinyHippoLiveBackend
 from score_t4 import auc
 s, scale = int(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 1; em = ROOT / "out/em"
-mem_path, name, night = {1: (ROOT / "llm/bench/mem_pairs10.json", "p105_{}_s%d.json", "p105_s%d.h5"), 12: (ROOT / "out/nous/mem10.json", "p91_{}_f10_s%d.json", "p104_f10_s%d_l.h5")}[scale]
+mem_path, name, night = {1: (ROOT / "llm/bench/mem_pairs10.json", "p105_{}_s%d.json", "p105_s%d.h5"), 12: (ROOT / "out/nous/mem10.json", "p91_{}_f10_s%d.json", "p115_f10_s%d_l.h5")}[scale]
+night = sys.argv[3] if len(sys.argv) > 3 else night
 probes = json.load(open(em / (name.format("probes") % s)))
 mem = sorted(json.load(open(mem_path))["memories"], key=lambda m: m["slot"])
-b = TinyHippoLiveBackend(workdir=ROOT / f"out/llm_live/{'p108' if scale == 1 else 'p113'}_s{s}", seed=s, arms="M:4,N:4", scale=scale)
+b = TinyHippoLiveBackend(workdir=ROOT / f"out/llm_live/{night % s}_live", seed=s, arms="M:4,N:4", scale=scale)
 for m in mem: b.remember(str(m["id"]), m["text"])
 b.load([str(em / (night % s))], b.night_flags(80, mem_path, em / (name.format("codes") % s)))
 lab, sec, M, N = np.array(probes["labels"]), [], [], []
@@ -25,5 +26,5 @@ print(f"seed {s}: recall@1 M {np.mean(right[on]):.3f} N {np.mean(N.argmax(1)[on]
       f" | seconds per question: median {np.median(sec):.1f}, max {max(sec):.1f} | {on.sum()} questions, {(~on).sum()} off-topic", flush=True)
 if scale == 12:
     thr = max(sorted(best), key=lambda t: np.mean((best >= t)[on] & right[on]) - np.mean(best[~on] >= t))
-    json.dump({"best": best.tolist(), "right": right.tolist(), "on": on.tolist()}, open(em / f"p113_s{s}.json", "w"))
+    json.dump({"best": best.tolist(), "right": right.tolist(), "on": on.tolist()}, open(em / f"{night % s}_live.json", "w"))
     print(f"  best threshold on this seed {thr:.4f}: right {np.mean((best >= thr)[on] & right[on]):.2f}, off-topic answered {np.mean(best[~on] >= thr):.2f}", flush=True)
