@@ -4155,3 +4155,19 @@ Script `out/em/p105_one.sh`, scorer `analysis/score_p105.py`.
 Reported: errors to the partner against errors to each other fact, the whole curve.
 **Limit.** With almost no learning the share is 0.5 by construction, so (b) shows that learning goes on to separate the pair, not that a confusion which exists in wake is repaired.
 Prediction: (a) 70%, (b) 65%.
+
+## §106. How many facts fit? 10, 15, 20 facts with text codes (plan task 6; pre-registered 2026-12-13 04:57, before any run)
+
+**Question.** §78 fell apart at 15 and 20 facts, with the ring as input and one seed. Does the same happen with text codes and the repaired replay (§92)?
+**Facts.** `out/nous/mem10/15/20.json` (the same first facts in each set), 2–3 questions per fact, questions for facts 10–19 written now (`llm/bench/t6_questions20.json`), 18 off-topic questions.
+**Checked first.** (1) The input does not set the limit: facts share 33–35% of their cells at every F (chance 30%), and a search on the codes finds the right fact for every question at F 20.
+(2) EC LII cells are shared out evenly between the facts that use them (about 97 per fact at F 10, 49 at F 20), so late facts are not at a disadvantage.
+Recall of a fact does not depend on its place in the list (§103, §105 runs: mean rank correlation 0.0). (3) The number of CA3 groups per fact can set the limit: 40 groups give 4 per fact at F 10, but 2 at F 20,
+and then the second correct impulse comes at 51 ms, after the learning window (30–50 ms).
+**Pilot** (seed 202, F 20, 4 rounds, `out/em/p106_one.sh 20 202 G K 4`): G 40 / K 94 (2 groups per fact) against G 80 / K 47 (4 groups per fact, Schaffer in-degree scaled as in §92).
+Gate: decoding of the replayed fact in sleep ≥ 0.80 in CA1 **and** EC LV (`analysis/sleep_loo.py`). Both pass: the higher EC LV value is used. None passes: the limit at 1% is the replay; stop and report that.
+**Test** (1%, CPU, 8 rounds, seeds 606, 707, 808, 909; F 20, 15, 10). If G 80 wins, G = 4F and K = 94 · 40 / G for every F; if G 40 wins, G 40 / K 94 for every F.
+**Rule per F.** The memory holds F facts if mean recall@1 M − N ≥ 0.20 and M > N on 4/4 seeds. Capacity = the largest F that holds. N = no learning, same seed.
+Reported: facts held = F · (M − N) / (1 − N), decoding in sleep, AUC for off-topic questions, the curve over rounds.
+**Limit of the claim.** With G = 4F a fact has fewer CA3 cells when F grows. So the curve describes this model at 1%, not the cortex alone.
+Prediction: pilot G 80 passes 55%, G 40 passes 25%. If the pilot passes: F 10 holds 90%, F 15 60%, F 20 35%.

@@ -1,0 +1,123 @@
+{
+ "source": "questions of t4_questions.json for facts 0-9; facts 10-19 of out/nous/mem20.json written 2026-12-13 for plan task 6, before any run; off_topic without the two questions that are facts 16 and 18",
+ "questions": {
+  "0": [
+   "Who founded the Glenn L. Martin Company?",
+   "Which person started the aircraft maker Glenn L. Martin Company?",
+   "Who was the founder of the Martin company?"
+  ],
+  "1": [
+   "Where did Ian Marter die?",
+   "In which city did the actor Ian Marter pass away?",
+   "What is the place of death of Ian Marter?"
+  ],
+  "2": [
+   "Who created Katniss Everdeen?",
+   "Which author invented the character Katniss?",
+   "Who is the creator of the Hunger Games heroine Katniss Everdeen?"
+  ],
+  "3": [
+   "What religion is Princess Alice, Duchess of Gloucester affiliated with?",
+   "Which church did the Duchess of Gloucester belong to?",
+   "What was Princess Alice's faith?"
+  ],
+  "4": [
+   "Who played Edward Cullen?",
+   "Which actor portrayed Edward Cullen in the films?",
+   "Who performed the role of the vampire Edward Cullen?"
+  ],
+  "5": [
+   "Who created Macbeth?",
+   "Who wrote the play Macbeth?",
+   "Which playwright is the author of Macbeth?"
+  ],
+  "6": [
+   "What position does Shawn Bradley play?",
+   "Which basketball position did Shawn Bradley play?",
+   "What was Shawn Bradley's role on the court?"
+  ],
+  "7": [
+   "Who is the author of Red Storm Rising?",
+   "Who wrote the novel Red Storm Rising?"
+  ],
+  "8": [
+   "What country is Meilen Tu a citizen of?",
+   "Which nationality does Meilen Tu have?",
+   "Where is the tennis player Meilen Tu a citizen?"
+  ],
+  "9": [
+   "Who is the author of Rising?",
+   "Who wrote the book Rising?"
+  ],
+  "10": [
+   "Where is Mount Fuji?",
+   "In which country can you find Mount Fuji?",
+   "Mount Fuji belongs to which country?"
+  ],
+  "11": [
+   "Which sea does the Danube flow into?",
+   "Where does the Danube end?",
+   "Into what body of water does the river Danube empty?"
+  ],
+  "12": [
+   "Where was Marie Curie born?",
+   "What is the birthplace of Marie Curie?",
+   "In which city was the physicist Marie Curie born?"
+  ],
+  "13": [
+   "Who designed the Eiffel Tower?",
+   "Which engineer is behind the Eiffel Tower?",
+   "Who was the designer of the tower in Paris?"
+  ],
+  "14": [
+   "Where was Johann Sebastian Bach born?",
+   "What is the birthplace of the composer Bach?",
+   "In which town was J. S. Bach born?"
+  ],
+  "15": [
+   "Which country does the Amazon river flow through?",
+   "Where is the Amazon river?",
+   "Through what country does the Amazon run?"
+  ],
+  "16": [
+   "Who discovered penicillin?",
+   "What did Alexander Fleming discover?",
+   "Which scientist found the first antibiotic, penicillin?"
+  ],
+  "17": [
+   "What is the capital of Canada?",
+   "Which city is the capital of Canada?",
+   "Where is the Canadian government seated?"
+  ],
+  "18": [
+   "Who painted the Mona Lisa?",
+   "Which artist made the Mona Lisa?",
+   "Who is the painter of the portrait Mona Lisa?"
+  ],
+  "19": [
+   "Where was Nikola Tesla born?",
+   "What is the birthplace of Nikola Tesla?",
+   "In which village was the inventor Tesla born?"
+  ]
+ },
+ "off_topic": [
+  "What is the capital of France?",
+  "How many legs does a spider have?",
+  "What is the boiling point of water?",
+  "When did the Second World War end?",
+  "What is the largest planet in the solar system?",
+  "How do I bake sourdough bread?",
+  "What is the speed of light?",
+  "Which language is spoken in Brazil?",
+  "What is the tallest mountain on Earth?",
+  "How many players are on a football team?",
+  "What does DNA stand for?",
+  "What is the currency of Japan?",
+  "How long is a marathon?",
+  "What is photosynthesis?",
+  "Which ocean is the largest?",
+  "Who composed the Moonlight Sonata?",
+  "What year did humans land on the Moon?",
+  "How many bones are in the human body?"
+ ]
+}
