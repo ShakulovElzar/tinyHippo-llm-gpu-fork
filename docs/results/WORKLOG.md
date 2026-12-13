@@ -4321,3 +4321,23 @@ Script `out/em/p109_one.sh SEED`, scorer `analysis/score_p109.py`.
 **Already seen:** §103 (one long run): A2 0.39 → 0.29 (N 0.13), B 0.44 after 20 rounds. One smoke run of 13 events on seed 606: A2 0.25 (N 0.14), B 0.11 (N 0.06).
 Reported without a rule: the change of A1 and A2 over night 2, next to §103.
 Prediction: (a) 70%, (b) 85%, both 62%.
+
+## §110. Forgetting without replay at 12% (DG 1%) (plan task 5.2; pre-registered 2026-12-13 10:25, before any run)
+
+**Question.** As §103 (1%, PASS), at the main scale and with correct weights on the GPU: is a fact that sleep goes on replaying protected, and one that it stops replaying partly overwritten by new facts?
+**The §103 schedule does not fit 12%.** Offline check on the recorded events of seed 202 (`analysis/forget_design.py`, linear, `s110_offline_design.txt`): with 10 rounds in night 1 and 20 in night 2 the effect is only +0.08, because both groups stay near 1.00.
+With 4 and 20 rounds it is +0.41. So night 1 has **5 rounds** (30 events: A1, A2) and night 2 **20 rounds** (140 events: A1, B). The linear check overestimates recall; the spiking cortex is at 0.70–0.85 after 4 rounds (§104).
+**Config.** §104 config and script flags, one run with `--sleep-schedule`; groups drawn per seed as in §103. Questions 4 times each, weights after night 1 (D3), after night 2 (M), no learning (N). Seeds 2222, 2323, 2424, 2525, 2626, 2727, 2828, 2929.
+Seed 202 runs first to check the chain; it is not counted. Script `out/em/p110_one.sh forget SEED`, scorer `analysis/score_p103.py` (arm D3).
+**Rule** (as §103). Effect = (change of A1 over night 2) − (change of A2). PASS: mean ≥ 0.15 and exact sign-flip p < 0.01 (8 seeds).
+**Validity:** mean recall of A1 and A2 after night 1 ≥ N + 0.10; otherwise "not decidable".
+**It can fail:** at 12% the code of a fact is spread over more cells, so new facts may not overwrite it.
+Prediction: PASS 70%.
+
+## §111. Similar facts at 12% (DG 1%) (plan task 5.3; pre-registered 2026-12-13 10:25, before any run)
+
+As §105 (1%, PASS) with the §104 config: 5 pairs of similar facts (`llm/bench/mem_pairs10.json`), 8 rounds of sleep, questions 4 times each, weights after 1, 2, 4, 8 rounds and without learning. Codes for 12,005 cells, 3,600 per fact, made the same way.
+Seeds as §110, seed 202 first (not counted). Script `out/em/p110_one.sh pairs SEED`, scorer `analysis/score_p105.py`.
+**Rules** (as §105, exact sign-flip, 8 seeds). share = own / (own + partner). (a) The pair is told apart: mean share M ≥ 0.60 and p < 0.01. (b) More sleep helps: mean share M − D1 ≥ 0.05 and p < 0.01.
+**Already seen:** 1% (share 0.75; M − D1 +0.22) and recall 0.91–0.94 for 10 different facts at 12% (§104, three seeds).
+Prediction: (a) 95%, (b) 85%.

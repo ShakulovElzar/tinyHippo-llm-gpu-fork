@@ -1,0 +1,5 @@
+p104_f10_s202_l.h5 night 1 2 rounds, night 2 10: A1 (replayed) 0.91 -> 0.96 | A2 (not) 0.95 -> 0.53 | B 1.00 | effect +0.47
+p104_f10_s202_l.h5 night 1 4 rounds, night 2 10: A1 (replayed) 0.96 -> 0.99 | A2 (not) 1.00 -> 0.87 | B 1.00 | effect +0.16
+p104_f10_s202_l.h5 night 1 4 rounds, night 2 20: A1 (replayed) 0.96 -> 0.98 | A2 (not) 1.00 -> 0.61 | B 1.00 | effect +0.41
+p104_f10_s202_l.h5 night 1 10 rounds, night 2 10: A1 (replayed) 1.00 -> 1.00 | A2 (not) 1.00 -> 0.92 | B 0.96 | effect +0.08
+p104_f10_s202_l.h5 night 1 10 rounds, night 2 20: A1 (replayed) 1.00 -> 1.00 | A2 (not) 1.00 -> 0.92 | B 0.98 | effect +0.08
