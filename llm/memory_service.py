@@ -75,10 +75,12 @@ class MemoryService:
         return self.db.execute("SELECT value FROM state WHERE key='sleep_blocks'").fetchone()[0]
 
     def remember(self, text: str, session: str | None = None,
-                 memory_id: str | None = None) -> str:
+                 memory_id: str | None = None, importance: float | None = None) -> str:
+        """importance 0-1: how often sleep replays the fact; only a backend that sleeps (``takes_importance``) uses it."""
         mid = memory_id or uuid.uuid4().hex[:12]
         t0 = time.perf_counter()
-        self.backend.remember(mid, text)
+        extra = {"importance": min(max(float(importance), 0.0), 1.0)} if importance is not None and getattr(self.backend, "takes_importance", False) else {}
+        self.backend.remember(mid, text, **extra)
         self.db.execute("INSERT INTO memories VALUES (?, ?, ?, ?, ?)",
                         (mid, text, session, time.time(), self.sleep_blocks))
         self._log("remember", t0)

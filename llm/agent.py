@@ -45,13 +45,16 @@ the id of the matching memory."""
 
 def build_tools(service: MemoryService) -> list:
     @beta_tool
-    def remember(fact: str) -> str:
+    def remember(fact: str, importance: float = 0.5) -> str:
         """Store one self-contained fact in long-term memory.
 
         Args:
             fact: The fact, phrased so it is understandable on its own.
+            importance: How bad it would be for the user if this were forgotten, from 0 to 1. Sleep replays important facts more often, at the cost of the
+                others, so use the whole range: about 0.9 for health, safety, promises and what the user asks to keep in mind, 0.5 for ordinary facts
+                about their life, 0.1 for details that hardly matter.
         """
-        mid = service.remember(fact)
+        mid = service.remember(fact, importance=importance)
         return f"stored as {mid}"
 
     @beta_tool

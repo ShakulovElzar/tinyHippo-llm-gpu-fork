@@ -225,11 +225,21 @@ class TinyHippoCortexBackend(TinyHippoBackend):
             self.table = cortex_table(str(self.last_h5))
 
 
+def replay_order(importance: list[float], rounds: int) -> list[int]:
+    """The night of §114: which fact is replayed in each event, as indexes into ``importance`` (0-1). The night has rounds x facts events whatever the importance
+    is; every fact gets at least one, importance 1 gets six times the replays of importance 0. Equal importance: all facts in turn."""
+    n = [1] * len(importance)
+    for _ in range((rounds - 1) * len(n)):
+        i = max(range(len(n)), key=lambda i: (1 + 5 * importance[i]) / n[i])
+        n[i] += 1
+    return [i for _, i in sorted(((e + 0.5) / n[i], i) for i in range(len(n)) for e in range(n[i]))]
+
+
 class TinyHippoLiveBackend:
     """v3 (plan task 8, WORKLOG §108, §109): the question itself goes into the model when it is asked; no text match picks a fact.
 
     ``remember``: the fact takes a free place (= CA3 sequence group) and keeps it. ``sleep(n)``: one more night, n rounds in which the
-    whole network (config of §94 / §105, 1%) replays every stored fact once; the weights go on from the earlier nights
+    whole network (config of §94 / §105, 1%) replays the stored facts, an important one more often (§114); the weights go on from the earlier nights
     (``analysis/join_nights.py``). Then a few questions about nothing stored are asked once: their mean EC LV response is the
     baseline that one single question needs.
     ``recall(cue)``: the cue gets a code the same way as the facts and is shown ``REPEATS`` times to the cortex alone with the learned
@@ -242,6 +252,7 @@ class TinyHippoLiveBackend:
     the questions need only the cortex and run here.
     """
     name = "tinyhippo-live"
+    takes_importance = True
     REPEATS = 8
     # EC LII cells (30% per code), flags, min_score: no useful threshold at 1% (§108), at 12% from seed 202 (§113)
     SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94", 0.0), 12: (12005, "--scale 12 --dg-scale 1", 0.057)}
@@ -263,12 +274,12 @@ class TinyHippoLiveBackend:
         with self._lock:
             (self.workdir / "state.json").write_text(json.dumps({"places": self.places, "brain": self.brain}, ensure_ascii=False))
 
-    def remember(self, memory_id: str, text: str) -> None:
+    def remember(self, memory_id: str, text: str, importance: float = 0.5) -> None:
         if memory_id in [m and m[0] for m in self.places]:
             return
         if None not in self.places:
             raise CapacityError(f"all {self.n_slots} places are taken")
-        self.places[self.places.index(None)] = [memory_id, text]
+        self.places[self.places.index(None)] = [memory_id, text, importance]
         self._save()
 
     def forget(self, memory_id: str) -> None:
@@ -277,7 +288,7 @@ class TinyHippoLiveBackend:
         self._save()
 
     def forget_all(self) -> None:
-        self.places: list = [None] * self.n_slots   # [id, text] per place
+        self.places: list = [None] * self.n_slots   # [id, text, importance 0-1] per place
         # after the last finished night, replaced as a whole: the id it replayed in each place, the HDF5 of all nights, its flags
         self.brain: dict = {"slept": [None] * self.n_slots, "nights": [], "flags": []}
         self._save()
@@ -302,7 +313,7 @@ class TinyHippoLiveBackend:
         return sum(1 for p, m in enumerate(self.places) if m and m[0] != self.brain["slept"][p])
 
     def sleep(self, n_blocks: int) -> None:
-        """One more night of n_blocks rounds; one round = one sleep event per stored fact. About 28 min for 10 facts and 8 rounds on a laptop."""
+        """One more night with n_blocks sleep events per stored fact on average; important facts get more of them (``replay_order``). About 28 min for 10 facts and 8 rounds on a laptop."""
         if self.sleeping:
             raise RuntimeError("the last night is not over yet")
         last, self._night = self._night, None
@@ -325,8 +336,8 @@ class TinyHippoLiveBackend:
             {"id": places[p][0], "text": places[p][1], "slot": p} for p in here]}, ensure_ascii=False, indent=1), encoding="utf-8")
         code = dict(zip(here, self._codes([places[p][1] for p in here], f"night{k}")))
         codes.write_text(json.dumps([code.get(p, []) for p in range(self.n_slots)]))
-        u = n_blocks * len(here)
-        flags = self.night_flags(u, mem, codes) + ["--sleep-schedule", ",".join(map(str, here * n_blocks))]
+        order = [here[i] for i in replay_order([(places[p] + [0.5])[2] for p in here], n_blocks)]
+        flags = self.night_flags(len(order), mem, codes) + ["--sleep-schedule", ",".join(map(str, order))]
         if k > 1:
             flags += ["--noise-seed", str(self.seed + 100000 * (k - 1))]
         self._do([*self.night_cmd, *flags, "--out-hdf5", h5], f"night{k}.log")

@@ -4543,3 +4543,12 @@ Talk 2: seven questions in other words, each in a new session without the first 
 **What belongs to Claude and not to the memory:** `recall` returns up to 3–5 of the 6 facts and Claude reads their texts, so it can pass over a wrong first hit and says "I don't know" by itself (at 1% the memory has no threshold, §108). For the antibiotics Claude itself put the word "penicillin" into the cue.
 So the right answers of Claude are not a measure of the memory; the first hit is. One talk, one seed.
 **Next:** the same talk at 12%, where the memory is right in 97% of the cases and has a threshold (§113), with nights on the GPU after its queue.
+
+## §118. The LLM gives a fact its importance (plan task 3, step 3 b = L6; pre-registered 2026-12-13 17:45, before any run)
+
+**New code** (model unchanged). The tool `remember` has an argument `importance` (0–1), filled by Claude. `tinyhippo-live` keeps it with the fact and turns it into replays (`replay_order`): the night keeps its length, every fact gets at least one replay, importance 1 gets six times the replays of importance 0 (the split tested in §114).
+Without an importance all facts are equal and the night is the same as before.
+**Part A, the score alone** (`llm/bench/llm_importance.py`, no simulation): 18 invented sentences in three classes fixed beforehand (critical, ordinary, trivial), each in its own new session, twice. A fact that Claude does not store counts as 0.
+Rule: AUC ≥ 0.90 for critical against ordinary and ≥ 0.80 for ordinary against trivial.
+**Part B, the whole chain** at 12% on the GPU is planned after part A and after the queue, with its own rule.
+Prediction for A: critical / ordinary 90%, ordinary / trivial 90%.

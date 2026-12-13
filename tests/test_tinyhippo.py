@@ -218,3 +218,19 @@ def test_live_backend_question_goes_into_the_model(tmp_path):
     b._night.result(30)
     assert not b.sleeping and b.not_slept() == 1                # "e" waits for the next night
     assert {h.memory_id for h in b.recall("Fact one?", k=3)} == {"c", "d"}
+
+
+def test_importance_sets_the_number_of_replays(tmp_path):
+    """§114: the night keeps its length; an important fact gets more of it, nobody gets nothing."""
+    from llm.agent import build_tools
+    from llm.backends import TinyHippoLiveBackend
+    from llm.backends.tinyhippo import replay_order
+    n = replay_order([1.0, 0.0, 1.0] + [0.0] * 7, 2)
+    assert [n.count(i) for i in range(10)] == [6, 1, 6, 1, 1, 1, 1, 1, 1, 1]       # the split tested in §114
+    assert replay_order([0.5] * 3, 2) == [0, 1, 2, 0, 1, 2] and replay_order([0.9, 0.1], 1) == [0, 1]
+    b = TinyHippoLiveBackend(n_slots=3, workdir=tmp_path)
+    remember = build_tools(MemoryService(b))[0]
+    remember.call({"fact": "The user is allergic to penicillin.", "importance": 0.9})
+    remember.call({"fact": "The user saw a pigeon."})
+    again = TinyHippoLiveBackend(n_slots=3, workdir=tmp_path, resume=True)
+    assert [m and m[2] for m in again.places] == [0.9, 0.5, None]
