@@ -4280,6 +4280,22 @@ Prediction: step 0 80%; recall F 10 90%, F 6 92%, F 3 92%; "do not remember" F 1
 Calibration seed, not part of the test: recall@1 M 0.91, N 0.06; after 1, 2, 4 rounds 0.21, 0.55, 0.85; AUC 0.84. **Threshold for "do not remember" at F 10: 0.0223** (fixed here, before any test seed).
 The host of the GPU was released for use on 2026-12-13; one run at a time.
 
+**Result, 10 facts (2026-12-13 10:43, 4 test seeds, GPU, 12%, DG 1%; output `s104_f10.txt`): all three rules PASS.**
+
+| Seed | no learning | 1 round | 2 | 4 | 8 rounds (M) | AUC | right above the threshold | off-topic questions answered |
+|---|---|---|---|---|---|---|---|---|
+| 2222 | 0.06 | 0.29 | 0.54 | 0.70 | 0.92 | 0.86 | 0.71 | 0.11 |
+| 2323 | 0.06 | 0.24 | 0.48 | 0.84 | 0.94 | 0.90 | 0.77 | 0.11 |
+| 2424 | 0.17 | 0.44 | 0.71 | 0.88 | 0.91 | 0.86 | 0.70 | 0.09 |
+| 2525 | 0.06 | 0.32 | 0.54 | 0.82 | 0.85 | 0.81 | 0.59 | 0.10 |
+| mean | 0.09 | 0.32 | 0.57 | 0.81 | **0.91** | 0.86 | 0.69 | 0.10 |
+
+- Recall: M − N +0.82 (rule ≥ 0.20), 4/4. "Do not remember": AUC 0.86 (rule ≥ 0.70), 4/4. Dose: M − D1 +0.58 (rule ≥ 0.15), 4/4.
+- **Reading.** With correct weights the cortex alone names the right fact for 91% of the questions. Every doubling of sleep adds recall on every seed. So the good numbers of §91 did not come from the wiring bug.
+- With the threshold fixed on seed 202 the model answers 10% of the off-topic questions, and gives the right answer to 69% of the real ones; it keeps silent or errs on the rest. The threshold costs about a quarter of the right answers.
+- Four seeds cannot give p < 0.01; the claim rests on the size of the effect, on 4/4 and on the 1% tests with 8 seeds.
+- F 6 and F 3 are running.
+
 ## §108. The question goes into the model when it is asked (plan task 8, steps 1 and 2; pre-registered 2026-12-13 08:10, before any backend answer except one trial question on seed 202)
 
 **Why.** In the v1 and v2 memory backends a text match (TF-IDF) picks the fact, and the model only adds a row of a table computed during sleep. So the model never sees the question.
