@@ -227,10 +227,10 @@ class TinyHippoCortexBackend(TinyHippoBackend):
 
 def replay_order(importance: list[float], rounds: int) -> list[int]:
     """The night of §114: which fact is replayed in each event, as indexes into ``importance`` (0-1). The night has rounds x facts events whatever the importance
-    is; every fact gets at least one, importance 1 gets six times the replays of importance 0. Equal importance: all facts in turn."""
+    is; every fact gets at least one, the rest goes in the ratio 36 ** importance: 0.9 gets about 4 times the replays of 0.5. Equal importance: all facts in turn."""
     n = [1] * len(importance)
     for _ in range((rounds - 1) * len(n)):
-        i = max(range(len(n)), key=lambda i: (1 + 5 * importance[i]) / n[i])
+        i = max(range(len(n)), key=lambda i: 36 ** importance[i] / n[i])
         n[i] += 1
     return [i for _, i in sorted(((e + 0.5) / n[i], i) for i in range(len(n)) for e in range(n[i]))]
 

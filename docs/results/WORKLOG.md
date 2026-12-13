@@ -4552,3 +4552,15 @@ Without an importance all facts are equal and the night is the same as before.
 Rule: AUC ≥ 0.90 for critical against ordinary and ≥ 0.80 for ordinary against trivial.
 **Part B, the whole chain** at 12% on the GPU is planned after part A and after the queue, with its own rule.
 Prediction for A: critical / ordinary 90%, ordinary / trivial 90%.
+
+**Result of part A (2026-12-13 17:47; `s118_scores.txt`): PASS.** AUC 1.00 for critical against ordinary and 1.00 for ordinary against trivial (36 sentences told, `claude-opus-5-5`).
+Critical 0.93 on average (0.90–1.00), ordinary 0.49 (0.40–0.60), trivial 0.05: 8 of 12 were not stored at all, the others got 0.10–0.20. Both repeats agree almost fully.
+The text of the tool tells Claude what 0.9, 0.5 and 0.1 mean, so this shows that it applies the scale to new sentences, not that it found the scale by itself.
+
+**Change after part A, before part B.** Real scores are 0.9 and 0.5, not 1 and 0. With the first formula (weight 1 + 5 × importance) a critical fact would get only 1.6 times the replays of an ordinary one. New weight: 36 ** importance, so 0.9 gets about 4 times the replays of 0.5.
+The split of §114 (importance 1 and 0, 20 events: 6 and 1 replays) stays the same; equal importance is still the old night.
+
+**Part B, the whole chain at 12% (DG 1%)** (pre-registered 2026-12-13 17:48, before any run). `llm/bench/live_importance.py SEED`: an invented user tells Claude ten facts, two of them critical, in an order drawn per seed. Claude stores them and gives the importance.
+One short night (2 rounds = 20 events) with replays by importance; control: the same texts in the same places, the same seed and night length, equal importance. Then 22 questions in other words, each alone (3 per critical fact, 2 per other). Seeds 2222, 2323, 2424, 2525; nights on the GPU, questions on the laptop.
+Rule: recall@1 of the two critical facts, importance − equal, mean ≥ 0.15 and above 0 on ≥ 3/4 seeds. Reported: the change of the others. With four seeds no p < 0.01 is possible; the mechanism itself was tested on 8 seeds in §114.
+Prediction: 80%.

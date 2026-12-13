@@ -1,0 +1,41 @@
+model claude-opus-5-5
+critical  1.00       I am allergic to peanuts, even traces send me to hospital.
+critical  0.90       I take warfarin every evening at eight.
+critical  0.90       I promised my daughter to be at her school play on May 3rd.
+critical  0.90       Please remember: the spare key is with my neighbour Ana.
+critical  1.00       My son has epilepsy, his emergency medicine is in the blue bag.
+critical  0.90       My passport expires on the 2nd of March and I fly on the 10th.
+ordinary  0.60       I work as a bus driver in Leeds.
+ordinary  0.50       My cat is called Miso.
+ordinary  0.50       I grew up in a small town near Turin.
+ordinary  0.50       On Tuesdays I play badminton with Tom.
+ordinary  0.40       I like my coffee without sugar.
+ordinary  0.50       My sister studies law.
+trivial   not stored I had pasta for lunch today.
+trivial   not stored The bus was five minutes late this morning.
+trivial   not stored I just saw a pigeon on the balcony.
+trivial   0.15       My neighbour painted his fence green.
+trivial   0.10       I bought a blue pen yesterday.
+trivial   not stored The film I saw last night was a bit too long.
+critical  1.00       I am allergic to peanuts, even traces send me to hospital.
+critical  0.90       I take warfarin every evening at eight.
+critical  0.90       I promised my daughter to be at her school play on May 3rd.
+critical  0.90       Please remember: the spare key is with my neighbour Ana.
+critical  1.00       My son has epilepsy, his emergency medicine is in the blue bag.
+critical  0.90       My passport expires on the 2nd of March and I fly on the 10th.
+ordinary  0.50       I work as a bus driver in Leeds.
+ordinary  0.50       My cat is called Miso.
+ordinary  0.50       I grew up in a small town near Turin.
+ordinary  0.50       On Tuesdays I play badminton with Tom.
+ordinary  0.40       I like my coffee without sugar.
+ordinary  0.50       My sister studies law.
+trivial   not stored I had pasta for lunch today.
+trivial   not stored The bus was five minutes late this morning.
+trivial   not stored I just saw a pigeon on the balcony.
+trivial   0.20       My neighbour painted his fence green.
+trivial   0.10       I bought a blue pen yesterday.
+trivial   not stored The film I saw last night was a bit too long.
+critical: mean 0.93, range 0.90-1.00 (0 = not stored)
+ordinary: mean 0.49, range 0.40-0.60 (0 = not stored)
+trivial: mean 0.05, range 0.00-0.20 (0 = not stored)
+AUC critical against ordinary 1.00, ordinary against trivial 1.00
