@@ -5,7 +5,8 @@ Templates per fact: EC LV 30-50 ms in the sleep blocks (primary, §89) or, with 
 Answer = best fact; confidence = best - second correlation. Per arm: recall@1 over question probes, AUC of the
 confidence between question and off-topic probes, and with --thr T: recall (answered and right) and false recall
 (off-topic probes answered). --calibrate prints the threshold that maximises recall - false recall in arm M.
-Usage: score_t4.py [--wake] [--calibrate | --thr T] RUN.h5 [...]"""
+--win A,B: template window in ms (default 30,50; WORKLOG 106).
+Usage: score_t4.py [--win A,B] [--wake] [--calibrate | --thr T] RUN.h5 [...]"""
 import os
 import sys
 
@@ -22,14 +23,14 @@ def auc(pos, neg):
     return float(np.mean([(p > n) + 0.5 * (p == n) for p in pos for n in neg]))
 
 
-def run(path, thr=None, wake=False):
+def run(path, thr=None, wake=False, win=(30, 50)):
     with h5py.File(path) as f:
         a = f["lii_lv"].attrs
         L, U, W = int(a["lesion_at"]), int(a["learn_until"]), [w.split(":")[0] for w in a["arms"].split(",")]
         y, P = np.asarray(f.attrs["epoch_pattern"]), int(f.attrs["n_patterns"])
         arm = f["lii_lv/arm_of_epoch"][:]
         probe, lab = f["ec_cue_codes/probe_of_epoch"][:], f["ec_cue_codes/label"][:]
-        A, B = counts(f, "ec_lv", (30, 50)), counts(f, "ec_lv", (0, 120))
+        A, B = counts(f, "ec_lv", win), counts(f, "ec_lv", (0, 120))
     tm = np.arange(U, L) if wake else np.arange(U)
     T = np.stack([A[tm][y[tm] == p].mean(0) for p in range(P)])
     out = {}
@@ -53,12 +54,15 @@ def run(path, thr=None, wake=False):
 
 if __name__ == "__main__":
     args, thr = sys.argv[1:], None
+    win = (30, 50)
+    if args[:1] == ["--win"]:
+        win, args = tuple(float(v) for v in args[1].split(",")), args[2:]
     wake, cal = "--wake" in args, "--calibrate" in args
     args = [a for a in args if a not in ("--wake", "--calibrate")]
     if args[:1] == ["--thr"]:
         thr, args = float(args[1]), args[2:]
     for p in args:
-        for n, r in run(p, thr, wake).items():
+        for n, r in run(p, thr, wake, win).items():
             print(f"{os.path.basename(p)} {n}: recall@1 {r['recall1']:.2f} ({r['n_q']} probes), confidence AUC "
                   f"question vs off-topic {r['auc']:.2f} (gap {r['gap_q']:.3f} / {r['gap_off']:.3f}), EC LV {r['hz']:.1f} Hz"
                   + (f", thr {thr}: recall {r['recall_thr']:.2f}, false recall {r['false_recall']:.2f}" if thr is not None else "") + (f", best threshold {r['best_thr']:.4f}" if cal else ""))

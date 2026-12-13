@@ -4192,3 +4192,42 @@ Prediction: pilot G 80 passes 55%, G 40 passes 25%. If the pilot passes: F 10 ho
 were made for 1,000 cells. Codes are now made per G with the same share of active cells (30%). 76 questions and off-topic questions per run. The rest of the plan is unchanged.
 **Second correction before any result (06:21).** Both pilot runs finished the simulation, then failed when the file was written: the fact files with 15 and 20 facts had no field `agent`. Nothing was saved and nothing was read.
 New fact files with the same texts: `llm/bench/mem_t6_{10,15,20}.json`. The whole chain (sleep, file, questions, score) was then checked on one short block per fact, and the pilot was started again with the same settings.
+
+### §106 result (2026-12-13 06:48): pilot FAIL, no test run; the reason is found
+
+Seed 202, F 20, 4 rounds. Decoding of the replayed fact in sleep, chance 0.05 (`s106_pilot.txt`):
+
+| G (groups per fact) | CA1 | EC LII | EC LV 30–50 ms (gate ≥ 0.80) | EC LV 50–70 ms | recall M / N |
+|---|---|---|---|---|---|
+| 40 (2) | 0.99 | 0.79 | **0.01** | 0.89 | 0.09 / 0.06 |
+| 80 (4) | 0.96 | 0.88 | **0.53** | 0.53 | 0.07 / 0.06 |
+| 40 (4) at F 10, first 4 rounds, three §105 runs | 1.00 | 0.95–1.00 | 0.95–1.00 | 0.93–0.95 | |
+
+- By the rule the test is not run. 1% with this replay does not hold 20 facts. 15 facts were not tested. The prediction (G 80 passes, 55%) was wrong.
+- The check before the pilot was right about the cause of the first loss: with 2 groups per fact EC LV gets the right fact at 50–70 ms, after the learning window.
+
+**Exploratory, no new simulation.** The synapses EC LII → EC LV are silent in sleep, so their weights can be computed again from the recorded spikes with another window or learning rate (`analysis/relearn.py`;
+control: the window and rate of the run give the saved weights back, largest difference 6e-8). With the window 50–70 ms the learned weights of G 40 hold the facts (0.76 of the questions without spiking noise), but the spiking EC LV
+answers 0.10 (N 0.05), and 0.12 at G 80 (N 0.07). So the late window explains the first loss only. A second loss is in the answer.
+**Where the answer is lost** (F 10, seeds 606 and 707, `s106_answer_loss.txt`; real EC LII spikes of one question):
+
+| Recall from | 606 | 707 |
+|---|---|---|
+| learned part of the weights (w − 1) | 0.82 | 0.76 |
+| whole weights, with the random wiring (w) | 0.73 | 0.33 |
+| the same with a threshold (strongest 50% of cells) | 0.63 | 0.34 |
+| spiking EC LV | 0.51 | 0.30 |
+
+- The random wiring gives each question its own EC LV pattern. Its spread is 3 times that of the learned part (4.4 against 1.5), so it hides the answer.
+- This is not noise of one presentation: the sum of 8 presentations gives 0.51 instead of 0.37 (8 seeds, `s106_pooled.txt`), and the learned part alone gives 0.94 with the ideal question code.
+
+## §107. A higher learning rate for EC LII → EC LV (pre-registered 2026-12-13 07:03, before any spiking recall at another rate at F 10)
+
+**Question.** Does a larger learned part make the answer visible above the random wiring? The rate η 0.1 was fixed in §67 for 3 facts and never tuned.
+**Method.** No new sleep runs for the test: the 8 runs of §105 (10 facts, seeds 606, 707, 808, 909, 1414, 1515, 1616, 1717), weights learned again with another η from the same spikes, questions on the cortex alone.
+**Choice of η on other seeds:** §105 runs with seeds 202 and 303 (running now). η from 0.1, 0.2, 0.3, 0.5; the one with the highest mean recall@1 M is used. If that is 0.1, stop: no effect.
+**Rule.** Recall@1 M at the chosen η minus recall@1 M at 0.1, one presentation, same seed: PASS if mean ≥ 0.05 and exact sign-flip p < 0.01 (8 seeds). Arm N does not depend on η.
+Reported: share of the pair (§105 measure), AUC for off-topic questions is not available in these runs (no off-topic probes).
+**Already seen:** the linear numbers at η 0.1–3 on seeds 606 and 707 (table file above: with the random wiring 0.73 → 0.81 and 0.33 → 0.51 at η 0.3), and F 20, seed 202: no clear gain (0.10 → 0.10, 0.12 → 0.14).
+So the result without 606 and 707 is also reported. A rate that is too high can fail: at η 1 the linear recall falls, because the last events overwrite the first.
+Prediction: PASS 60%.

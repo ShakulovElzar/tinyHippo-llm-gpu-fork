@@ -1,0 +1,10 @@
+606 eta 0.1: learned part only 0.82 | with the baseline part 0.73 | and a threshold (top 50% / 20% drive) 0.63 0.46 | sd of drive: learned 1.58, baseline 4.42
+606 eta 0.3: learned part only 0.82 | with the baseline part 0.81 | and a threshold (top 50% / 20% drive) 0.69 0.54 | sd of drive: learned 3.17, baseline 4.42
+606 eta 1.0: learned part only 0.74 | with the baseline part 0.74 | and a threshold (top 50% / 20% drive) 0.62 0.42 | sd of drive: learned 3.55, baseline 4.42
+606 eta 3.0: learned part only 0.59 | with the baseline part 0.50 | and a threshold (top 50% / 20% drive) 0.37 0.21 | sd of drive: learned 4.07, baseline 4.42
+606 spiking EC LV 0.51
+707 eta 0.1: learned part only 0.76 | with the baseline part 0.33 | and a threshold (top 50% / 20% drive) 0.34 0.28 | sd of drive: learned 1.50, baseline 4.46
+707 eta 0.3: learned part only 0.68 | with the baseline part 0.51 | and a threshold (top 50% / 20% drive) 0.42 0.33 | sd of drive: learned 2.97, baseline 4.46
+707 eta 1.0: learned part only 0.57 | with the baseline part 0.41 | and a threshold (top 50% / 20% drive) 0.39 0.32 | sd of drive: learned 3.47, baseline 4.46
+707 eta 3.0: learned part only 0.38 | with the baseline part 0.27 | and a threshold (top 50% / 20% drive) 0.25 0.23 | sd of drive: learned 4.00, baseline 4.46
+707 spiking EC LV 0.3
