@@ -1,0 +1,3 @@
+# WORKLOG 115/116: live questions on the seed 202 night with the true 12% DG: analysis/score_live.py 202 12
+seed 202: recall@1 M 0.893 N 0.107 | off-topic AUC M 0.97 | seconds per question: median 21.7, max 24.9 | 28 questions, 20 off-topic
+  best threshold on this seed 0.0640: right 0.82, off-topic answered 0.00

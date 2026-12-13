@@ -4543,6 +4543,8 @@ Reported: day 1 after night 1; AUC, right answers and answered off-topic questio
 **It can fail:** the hippocampus is drawn again in night 2 for the new set of facts; at 12% the EC LV pattern of a place may change more than at 1%, then the two nights teach against each other.
 Prediction: (a) 88%, (b) 92%, (c) 80%.
 **Changed 19:49, before any test seed:** the DG is the true 12% one (title: not DG 1%). The run of seed 202 at DG 1% was stopped after night 1 (it checked only the chain). The threshold is calibrated again on seed 202 of §115.
+**Calibration with the true DG (20:10, seed 202, not part of a test; `s115_live12_dg12.txt`).** Live questions one by one: recall@1 0.89, no learning 0.11, AUC 0.97, 22 s per question. The best threshold of this seed is 0.064 (right 0.82, off-topic 0.00).
+The old threshold 0.057 gives exactly the same answers here, so `min_score` stays 0.057 and §116 and §118 can be compared with §113.
 
 ## §117. Claude talks with the live memory (plan task 8; 2026-12-13, a demonstration, no PASS rule)
 
