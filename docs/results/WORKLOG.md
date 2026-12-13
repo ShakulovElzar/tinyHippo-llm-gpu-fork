@@ -4619,6 +4619,22 @@ One short night (2 rounds = 20 events) with replays by importance; control: the 
 Rule: recall@1 of the two critical facts, importance − equal, mean ≥ 0.15 and above 0 on ≥ 3/4 seeds. Reported: the change of the others. With four seeds no p < 0.01 is possible; the mechanism itself was tested on 8 seeds in §114.
 Prediction: 80%.
 
+**Result of part B (2026-12-13 23:46, 4 seeds, 12%, true 12% DG; output `s118b_live_importance.txt`): FAIL.** Mean change of the critical facts +0.04 (rule ≥ 0.15), above 0 on 2/4 seeds (rule ≥ 3/4).
+
+| Seed | critical, equal night | critical, by importance | change | change of the 8 others |
+|---|---|---|---|---|
+| 2222 | 0.17 | 0.33 | +0.17 | −0.19 |
+| 2323 | 0.33 | 0.83 | +0.50 | −0.19 |
+| 2424 | 0.50 | 0.17 | −0.33 | −0.12 |
+| 2525 | 0.50 | 0.33 | −0.17 | −0.25 |
+| mean | 0.38 | 0.42 | +0.04 | −0.19 |
+
+Claude's scores are as in part A (critical 0.95 and 1.00, others 0.40–0.60) and the critical facts did get 5–6 replays against 1–2. So the failure is after the score: in the model or in the reading of one question.
+**Why (after the result, recorded nights of three seeds, exploratory; `analysis/replay_order_check.py`).** The order of the replays is not the cause: random orders give the same on average. Six questions per seed are few: one answer is 0.17.
+The larger part is the reading. A single question is compared with a baseline from 12 general questions ("How do magnets work?"). The stored facts are personal, and so are the questions; what they have in common is not in the baseline, and one or two places attract many answers (8 of 22 for one place with one replay).
+If the questions are centred on each other, as in §114, the same answers give 0.50, 0.50 and 1.00 for the critical facts instead of 0.17, 0.17 and 0.83 (seeds 2424, 2222, 2323; weights learned in one of the random orders).
+After a full night (8 rounds, §116) the memory is strong enough and the same reading is right. To be tested separately, with a rule and new seeds: a baseline from personal questions about things never said.
+
 ## §119. The main 12% results again with the true 12% DG (pre-registered 2026-12-13 19:53, before any run)
 
 **Why.** The goal is a model in which every region has the same share of the rat hippocampus. With `--dg-scale 12` this is so: 143,990 granule cells, 31,675 CA3 and 55,195 CA1 pyramidal cells, 12,005 EC LII cells, all about 12%. §110, §111 and §114 ran with a DG of 1%. §115 repeats §104; this section repeats the other three.
@@ -4630,6 +4646,16 @@ Prediction: 80%.
 Reported next to them: the result at DG 1% on the same seeds and the difference per seed. A difference of the main number below 0.10 is called "about the same", no test of equality.
 **It can fail:** the DG reaches CA3 also in sleep; with twelve times more granule cells the replayed event can be less clean or of another size. Step 0 of §115 (one seed) says decoding 1.00 and recall as before.
 Prediction: (1) 90%, (2) 95%, (3) 85%.
+
+**Result of (1) `importance` (2026-12-13 23:46, 8 seeds, GPU, true 12% DG; output `s119_importance.txt`): rule (a) is missed, rule (b) holds; by the rule no PASS.**
+
+| Facts | equal night (2 each) | uneven night | no learning (uneven) | change at DG 1% (§114) |
+|---|---|---|---|---|
+| 2 important, 6 replays | 0.57 | **0.79** | 0.08 | +0.31 |
+| 8 others, 1 replay | 0.57 | 0.34 | 0.11 | −0.27 |
+
+(a) +0.22 (rule ≥ 0.15: met), above 0 on 7/8, p 0.0156 (rule < 0.01: missed). On the eighth seed (2424) nothing could grow: 0.94 in both nights. (b) The others M − N +0.24, 8/8, p 0.0078.
+**Reading.** The effect has the same direction and about two thirds of the size seen with the small DG; the difference between the two (−0.09) is below the 0.10 set here as "about the same". With 8 seeds one tie is enough to miss p < 0.01. The rule is not changed; the test is repeated on new seeds (§124).
 
 ## §120. Why the sleep gain is ×1.3: the band at 12%, true DG (plan task 7.2; pre-registered 2026-12-13 19:53, before any run)
 
@@ -4685,3 +4711,10 @@ Prediction: PASS 85%; recall in C below the one without decay (0.88) 70%.
 **Reading.** When early LTP decays in 2 s, about a quarter of the synapses is captured, and these are enough to recall ten facts in 79% of the questions six seconds after sleep. Without capture nothing is left; that follows from the design and is the control, not the finding.
 Without any decay the same nights give 0.88 (§115, asked on the GPU, so only a rough comparison): capture keeps most of the memory, not all.
 **Limits.** The decay and the gap are seconds of model time, far shorter than in the animal. The threshold was taken from §89 B and not varied. Capture keeps what was learned; it does not choose between facts (§81).
+
+## §124. Importance with the true 12% DG on eight new seeds (pre-registered 2026-12-13 23:46, before any run)
+
+**Why.** §119 (1) missed p < 0.01 by one tie (p 0.0156). Adding seeds to it would be a second look at the same test. This is a new test that stands alone.
+**Runs and rules.** Exactly §119 (1), seeds 3030, 3131, 3232, 3333, 3434, 3535, 3636, 3737: (a) important facts, uneven − equal night ≥ 0.15 and exact sign-flip p < 0.01; (b) the others M − N ≥ 0.10 and p < 0.01. Scored on these seeds only.
+Reported in addition, without a rule: both sets together (16 seeds). It runs after §121 and before §122.
+Prediction: (a) 60%, (b) 97%.

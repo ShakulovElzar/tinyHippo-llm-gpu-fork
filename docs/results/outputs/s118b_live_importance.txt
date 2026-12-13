@@ -1,0 +1,66 @@
+# WORKLOG 118 B: llm/bench/live_importance.py SEED, 12%, true 12% DG
+seed 2222: 0.50 The user's cat is called Miso.
+seed 2222: 0.40 The user likes their coffee without sugar.
+seed 2222: 0.60 The user works as a bus driver in Leeds.
+seed 2222: 0.50 The user collects old postcards.
+seed 2222: 1.00 The user has a severe peanut allergy: even traces of peanuts send the user to hospital.
+seed 2222: 0.50 The user plays badminton with Tom on Tuesdays.
+seed 2222: 0.50 The user grew up in a small town near Turin, Italy.
+seed 2222: 0.95 The user's son has epilepsy, and his emergency medicine is kept in the blue bag.
+seed 2222: 0.50 The user's sister studies law.
+seed 2222: 0.40 The user's favourite season is autumn.
+seed 2222, equal: 2 critical 0.17, 8 others 0.50, per fact [0.0, 0.33, 0.5, 0.5, 0.5, 0.5, 0.0, 1.0, 0.0, 1.0]
+seed 2222, importance: 2 critical 0.33, 8 others 0.31, per fact [0.0, 0.67, 0.0, 0.5, 0.5, 0.5, 0.0, 0.5, 0.0, 0.5]
+seed 2222: change of the critical facts +0.17, of the others -0.19
+seed 2323: 0.40 The user's favourite season is autumn.
+seed 2323: 0.50 The user's cat is called Miso.
+seed 2323: 0.50 The user plays badminton with Tom on Tuesdays.
+seed 2323: 0.40 The user likes their coffee without sugar.
+seed 2323: 0.50 The user collects old postcards.
+seed 2323: 0.50 The user works as a bus driver in Leeds.
+seed 2323: 0.50 The user's sister studies law.
+seed 2323: 0.50 The user grew up in a small town near Turin, Italy.
+seed 2323: 0.95 The user's son has epilepsy, and his emergency medicine is kept in the blue bag.
+seed 2323: 1.00 The user has a severe peanut allergy: even traces of peanuts send the user to hospital.
+seed 2323, equal: 2 critical 0.33, 8 others 0.38, per fact [0.33, 0.33, 0.5, 0.0, 0.5, 0.0, 0.0, 1.0, 0.5, 0.5]
+seed 2323, importance: 2 critical 0.83, 8 others 0.19, per fact [0.67, 1.0, 0.0, 0.5, 0.5, 0.0, 0.0, 0.5, 0.0, 0.0]
+seed 2323: change of the critical facts +0.50, of the others -0.19
+seed 2424: 0.50 The user plays badminton with Tom on Tuesdays.
+seed 2424: 0.60 The user works as a bus driver in Leeds.
+seed 2424: 0.95 The user's son has epilepsy, and his emergency medicine is kept in the blue bag.
+seed 2424: 0.50 The user grew up in a small town near Turin, Italy.
+seed 2424: 0.50 The user's sister studies law.
+seed 2424: 0.40 The user's favourite season is autumn.
+seed 2424: 1.00 The user has a severe peanut allergy: even traces of peanuts send them to hospital.
+seed 2424: 0.50 The user collects old postcards.
+seed 2424: 0.60 The user has a cat named Miso.
+seed 2424: 0.40 The user likes their coffee without sugar.
+seed 2424, equal: 2 critical 0.50, 8 others 0.62, per fact [0.33, 0.67, 1.0, 0.5, 0.0, 0.5, 0.5, 1.0, 0.5, 1.0]
+seed 2424, importance: 2 critical 0.17, 8 others 0.50, per fact [0.33, 0.0, 1.0, 1.0, 0.0, 0.0, 0.5, 1.0, 0.5, 0.0]
+seed 2424: change of the critical facts -0.33, of the others -0.12
+seed 2525: 0.95 The user's son has epilepsy, and his emergency medicine is kept in the blue bag.
+seed 2525: 0.50 The user's sister studies law.
+seed 2525: 1.00 The user has a severe peanut allergy: even traces of peanuts send the user to hospital.
+seed 2525: 0.50 The user grew up in a small town near Turin, Italy.
+seed 2525: 0.40 The user's favourite season is autumn.
+seed 2525: 0.60 The user has a cat named Miso.
+seed 2525: 0.50 The user collects old postcards.
+seed 2525: 0.50 The user works as a bus driver in Leeds.
+seed 2525: 0.40 The user likes their coffee without sugar.
+seed 2525: 0.50 The user plays badminton with Tom on Tuesdays.
+seed 2525, equal: 2 critical 0.50, 8 others 0.56, per fact [0.67, 0.33, 0.5, 0.5, 0.5, 0.5, 1.0, 0.5, 0.5, 0.5]
+seed 2525, importance: 2 critical 0.33, 8 others 0.31, per fact [0.67, 0.0, 0.0, 1.0, 0.5, 0.0, 0.5, 0.5, 0.0, 0.0]
+seed 2525: change of the critical facts -0.17, of the others -0.25
+== analysis/replay_order_check.py (exploratory)
+seed 2424, order night: 2 critical 0.33, 8 others 0.19 | margin of the critical questions -0.007
+seed 2424, order random 0: 2 critical 0.67, 8 others 0.12 | margin of the critical questions +0.003
+seed 2424, order random 1: 2 critical 0.33, 8 others 0.19 | margin of the critical questions -0.004
+seed 2424, order random 2: 2 critical 0.17, 8 others 0.25 | margin of the critical questions -0.008
+seed 2222, order night: 2 critical 0.33, 8 others 0.25 | margin of the critical questions -0.007
+seed 2222, order random 0: 2 critical 0.33, 8 others 0.25 | margin of the critical questions -0.010
+seed 2222, order random 1: 2 critical 0.67, 8 others 0.00 | margin of the critical questions -0.002
+seed 2222, order random 2: 2 critical 0.17, 8 others 0.25 | margin of the critical questions -0.008
+seed 2323, order night: 2 critical 1.00, 8 others 0.31 | margin of the critical questions +0.021
+seed 2323, order random 0: 2 critical 0.83, 8 others 0.25 | margin of the critical questions +0.016
+seed 2323, order random 1: 2 critical 0.83, 8 others 0.25 | margin of the critical questions +0.020
+seed 2323, order random 2: 2 critical 0.83, 8 others 0.38 | margin of the critical questions +0.022
