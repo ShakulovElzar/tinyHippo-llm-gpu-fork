@@ -4294,7 +4294,17 @@ The host of the GPU was released for use on 2026-12-13; one run at a time.
 - **Reading.** With correct weights the cortex alone names the right fact for 91% of the questions. Every doubling of sleep adds recall on every seed. So the good numbers of §91 did not come from the wiring bug.
 - With the threshold fixed on seed 202 the model answers 10% of the off-topic questions, and gives the right answer to 69% of the real ones; it keeps silent or errs on the rest. The threshold costs about a quarter of the right answers.
 - Four seeds cannot give p < 0.01; the claim rests on the size of the effect, on 4/4 and on the 1% tests with 8 seeds.
-- F 6 and F 3 are running.
+
+**Result, 6 and 3 facts (2026-12-13 11:32, same four seeds; output `s104_f6_f3.txt`; thresholds from seed 202: 0.0233 and 0.0445): both rules PASS for both.**
+
+| Facts | no learning | 1 round | 2 | 4 | 8 rounds (M) | M − N | M > N | AUC | right above the threshold | off-topic questions answered |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 | 0.34 | 0.79 | 0.94 | 0.99 | **1.00** | +0.66 | 4/4 | 0.98 | 0.97 | 0.06 |
+| 6 | 0.17 | 0.31 | 0.46 | 0.67 | **0.90** | +0.73 | 4/4 | 0.78 | 0.52 | 0.10 |
+| 10 | 0.09 | 0.32 | 0.57 | 0.81 | **0.91** | +0.82 | 4/4 | 0.86 | 0.69 | 0.10 |
+
+Recall stays near 0.9 from 6 to 10 facts. "Do not remember" is nearly perfect with 3 facts and weaker with 6 than with 10; this is not explained (6 facts get 48 sleep events, 10 facts 80).
+§104 is closed except for the secondary arm with η 0.5.
 
 ## §108. The question goes into the model when it is asked (plan task 8, steps 1 and 2; pre-registered 2026-12-13 08:10, before any backend answer except one trial question on seed 202)
 
