@@ -4532,6 +4532,20 @@ Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
 Calibration seed, not part of the test: recall@1 0.90 (DG 1%: 0.91), no learning 0.12 (0.06), AUC 0.92 (0.84). One run takes 12 min (DG 1%: 10.5), 4.5 GB of memory is enough; only the check of every connection is slow (31 min, 12 GB of GPU memory).
 **This closes the open cause of §77:** with the block bug fixed, DG 12 runs normally. The four test seeds follow after the live tests (§116, §118).
 
+**Result (2026-12-13 20:49, 4 test seeds, GPU, 12%, true 12% DG; output `s115_dg12_test.txt`): PASS.** No spike overflow; decoding of the replayed fact in sleep 1.00 in CA3, CA1, EC LII and EC LV on every seed.
+
+| Seed | recall@1, DG 12% | no learning | AUC | recall@1, DG 1% (§104) | AUC, DG 1% |
+|---|---|---|---|---|---|
+| 2222 | 0.84 | 0.10 | 0.81 | 0.92 | 0.86 |
+| 2323 | 0.93 | 0.14 | 0.87 | 0.94 | 0.90 |
+| 2424 | 0.93 | 0.16 | 0.90 | 0.91 | 0.86 |
+| 2525 | 0.82 | 0.08 | 0.84 | 0.85 | 0.81 |
+| mean | **0.88** | 0.12 | **0.86** | 0.91 | 0.86 |
+
+M − N +0.76 (rule ≥ 0.20), 4/4; AUC 0.86 (rule ≥ 0.70), 4/4. Dose 0.35, 0.55, 0.77, 0.88 after 1, 2, 4, 8 rounds (DG 1%: 0.32, 0.57, 0.81, 0.91).
+**Reading.** The main memory result holds with every region at 12% of the rat: ten facts, learned only in sleep, are recalled by the cortex alone in 88% of the questions. The limit "DG 1%" is gone from it. The recall is 0.02 lower than with the small DG on average (lower on 3/4 seeds); four seeds cannot tell this from chance.
+**Limits.** 10 facts, one night, batch reading. The DG is active but the facts are not separated by it here: their codes come from EC LII.
+
 ## §116. Two days of the live memory at 12% (DG 1%): the backend starts its own nights on the GPU (plan task 8; pre-registered 2026-12-13 14:32, before any run at 12%)
 
 **Why.** §113 used nights that were run by scripts, and several nights in a row were tested only at 1% (§109). This is the whole chain as an agent uses it, at the main scale.
