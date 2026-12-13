@@ -4288,6 +4288,19 @@ So this checks the new path (own code per question, other baseline, separate pro
 **Not expected:** a useful "do not remember" at 1%; the AUC is reported without a rule, and `min_score` stays 0.
 Prediction: PASS 93%.
 
+**Result (2026-12-13 08:54, 8 seeds, 1%, CPU; output `s108_live.txt`): PASS.** (a) Recall@1 M 0.458, no learning 0.079: +0.379 (rule ≥ 0.20), 8/8, p 0.0078. (b) One answer takes 6.5 s (median), the longest 8.1 s (goal < 60 s).
+
+| Seed | 606 | 707 | 808 | 909 | 1414 | 1515 | 1616 | 1717 |
+|---|---|---|---|---|---|---|---|---|
+| M | 0.53 | 0.43 | 0.53 | 0.43 | 0.50 | 0.60 | 0.30 | 0.33 |
+| no learning | 0.03 | 0.03 | 0.13 | 0.13 | 0.13 | 0.03 | 0.10 | 0.03 |
+
+**Reading.** The question now goes through the spiking cortex when it is asked, and the learned weights choose the fact. No server that stays in memory is needed at 1%: the cortex alone is built again for each question in seconds.
+The live answer is somewhat lower than the batch reading of the same nights (0.46 against 0.55, not tested): it has no mean over the other test questions, only the fixed baseline.
+More than half of the answers are still wrong at 1%. The AUC for off-topic questions is 0.63 (0.55–0.72), so the backend cannot say "I do not remember" at 1%; it always gives its best match.
+**Whole chain once** (`llm/bench/live_e2e.py`, new seed 2626, facts of §106, output `s108_e2e_s2626.txt`; a demonstration, no rule): remember 10 facts, sleep 8 rounds (24 min), 28 questions one at a time: 12 right (0.43), 5.1 s per answer.
+**Not shown:** 12%, the GPU, the agent itself, and a comparison with a plain vector search (which finds the right fact for nearly every question, §105).
+
 ## §109. A new night goes on from the earlier ones (plan task 8, step 3; pre-registered 2026-12-13 08:38, before any run longer than 13 events)
 
 **Why.** Until now every `sleep` simulated all nights again from the start, with all facts known from the first block. A real memory learns new facts later and goes on from what it has.

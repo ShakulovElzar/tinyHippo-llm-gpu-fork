@@ -224,17 +224,19 @@ class TinyHippoCortexBackend(TinyHippoBackend):
 
 
 class TinyHippoLiveBackend:
-    """v3 (plan task 8, WORKLOG §108): the question itself goes into the model when it is asked; no text match picks a fact.
+    """v3 (plan task 8, WORKLOG §108, §109): the question itself goes into the model when it is asked; no text match picks a fact.
 
-    ``sleep(n)``: text codes of the stored facts (30% of EC LII), then n more rounds of sleep on the whole network (config of
-    §94 / §105, 1%). Each sleep runs the whole night again. Then a few questions about nothing stored are asked once: their
-    mean EC LV response is the baseline that one single question needs.
-    ``recall(cue)``: the cue gets a code the same way and is shown ``REPEATS`` times to the cortex alone with the learned weights
-    (``cortex_probe.py``). Score = correlation of EC LV (minus the baseline) with the sleep pattern of each fact.
+    ``remember``: the fact takes a free place (= CA3 sequence group) and keeps it. ``sleep(n)``: one more night, n rounds in which the
+    whole network (config of §94 / §105, 1%) replays every stored fact once; the weights go on from the earlier nights
+    (``analysis/join_nights.py``). Then a few questions about nothing stored are asked once: their mean EC LV response is the
+    baseline that one single question needs.
+    ``recall(cue)``: the cue gets a code the same way as the facts and is shown ``REPEATS`` times to the cortex alone with the learned
+    weights (``cortex_probe.py``). Score = correlation of EC LV (minus the baseline) with the sleep pattern of each fact.
     Needs at least two facts (the sleep patterns are centred on their mean). Tested with 10.
+    ``resume=True`` goes on from the files in ``workdir`` (after a restart of the program).
     """
     name = "tinyhippo-live"
-    min_score = 0.0   # no useful threshold at 1% (AUC 0.63, §108)
+    min_score = 0.0   # no useful threshold at 1% (§108)
     REPEATS = 8
     K_CODE = 300      # of the 1,000 EC LII cells at 1%
     REFERENCE = ("How do magnets work?", "What is the best way to learn to swim?", "Why is the sky blue?", "How often should I water a cactus?",
@@ -242,73 +244,86 @@ class TinyHippoLiveBackend:
                  "What is the square root of 81?", "How does a refrigerator cool food?", "What should I pack for a camping trip?")
 
     def __init__(self, n_slots: int = 10, workdir: str | os.PathLike = "out/llm_live", seed: int = 202,
-                 arms: str = "M:4", run=subprocess.run) -> None:
+                 arms: str = "M:4", run=subprocess.run, resume: bool = False) -> None:
         self.n_slots, self.workdir, self.seed, self.arms, self._run = n_slots, Path(workdir).resolve(), seed, arms, run
-        self.memories: dict[str, str] = {}
-        self.forget_all()
+        self.workdir.mkdir(parents=True, exist_ok=True)
+        self.forget_all() if not resume else self.__dict__.update(json.loads((self.workdir / "state.json").read_text()))
+
+    def _save(self) -> None:
+        (self.workdir / "state.json").write_text(json.dumps({k: getattr(self, k) for k in ("places", "slept", "nights", "flags")}, ensure_ascii=False))
 
     def remember(self, memory_id: str, text: str) -> None:
-        if memory_id not in self.memories and len(self.memories) >= self.n_slots:
+        if memory_id in [m and m[0] for m in self.places]:
+            return
+        if None not in self.places:
             raise CapacityError(f"all {self.n_slots} places are taken")
-        self.memories[memory_id] = text
+        self.places[self.places.index(None)] = [memory_id, text]
+        self._save()
 
     def forget(self, memory_id: str) -> None:
-        """Not recalled from now on; the next sleep leaves it out."""
-        self.memories.pop(memory_id, None)
+        """Not recalled and not replayed from now on. The trace in the cortex stays until a new fact in this place overwrites it."""
+        self.places = [None if m and m[0] == memory_id else m for m in self.places]
+        self._save()
 
     def forget_all(self) -> None:
-        self.memories.clear()
-        self.rounds = 0
-        self.night: dict | None = None   # the last sleep: ids in pattern order, files
+        self.places: list = [None] * self.n_slots   # [id, text] per place
+        self.slept: list = [None] * self.n_slots    # the id that the last night replayed in each place
+        self.nights: list[str] = []
+        self.flags: list[str] = []                  # of the last night
+        self._save()
 
     def _do(self, cmd: list, log: str) -> None:
         with open(self.workdir / log, "w") as f:
             self._run([str(c) for c in cmd], cwd=REPO, check=True, stdout=f, stderr=subprocess.STDOUT)
 
-    def _codes(self, texts: list[str], tag: str, ids: list[str] | None = None) -> tuple[Path, Path]:
+    def _codes(self, texts: list[str], tag: str) -> list[list[int]]:
         """Text -> EC LII cells, the same projection for facts and questions. Runs in its own venv (sentence-transformers)."""
-        mem, codes = self.workdir / f"{tag}_texts.json", self.workdir / f"{tag}_codes.json"
-        mem.write_text(json.dumps({"source": "llm memory service", "agent": "llm", "n_slots": len(texts), "memories": [
-            {"id": ids[i] if ids else str(i), "text": t, "slot": i} for i, t in enumerate(texts)]}, ensure_ascii=False, indent=1), encoding="utf-8")
-        self._do([REPO / "out/emb_venv/bin/python", "analysis/make_ec_codes.py", "text", mem, self.K_CODE, self.seed, codes], f"{tag}_codes.log")
-        return mem, codes
-
-    def flags(self, n_patterns: int, n_blocks: int, mem: Path, codes: Path) -> list:
-        u = n_blocks
-        return [*(REPO / "hpc/flags/p67.flags").read_text().split(), "--n-patterns", n_patterns, "--n-groups", 40, "--schaffer-k", 94,
-                "--ec-memories", mem, "--ec-codes", codes, "--sleep-until", u, "--lii-lv-learn-until", u, "--lesion-at", u, "--cue-from", u,
-                "--n-swr", u, "--sleep-ca1-ec-gain", 1.3, "--save-epoch-weights", "--post-lesion-arms", self.arms,
-                "--seed", self.seed, "--cortex-seed", self.seed]
+        src, out = self.workdir / f"{tag}_texts.json", self.workdir / f"{tag}_codes.json"
+        src.write_text(json.dumps({"memories": [{"text": t, "slot": i} for i, t in enumerate(texts)]}), encoding="utf-8")
+        self._do([REPO / "out/emb_venv/bin/python", "analysis/make_ec_codes.py", "text", src, self.K_CODE, self.seed, out], f"{tag}_codes.log")
+        return json.loads(out.read_text())
 
     def sleep(self, n_blocks: int) -> None:
-        """n_blocks rounds; one round = one sleep event per stored fact. About 28 min for 10 facts and 8 rounds on a laptop."""
-        if len(self.memories) < 2:
+        """One more night of n_blocks rounds; one round = one sleep event per stored fact. About 28 min for 10 facts and 8 rounds on a laptop."""
+        here = [p for p, m in enumerate(self.places) if m]
+        if len(here) < 2:
             raise ValueError("the live backend needs at least two stored facts")
-        rounds, tag = self.rounds + n_blocks, f"s{self.seed}_r{self.rounds + n_blocks}"
-        self.workdir.mkdir(parents=True, exist_ok=True)
-        ids = list(self.memories)
-        mem, codes = self._codes([self.memories[i] for i in ids], tag, ids)
-        h5 = self.workdir / f"{tag}.h5"
-        self._do([sys.executable, "replay_scaled.py", *self.flags(len(ids), rounds * len(ids), mem, codes), "--out-hdf5", h5], f"{tag}.log")
-        self.load(ids, rounds, mem, codes, h5)
+        k = len(self.nights) + 1
+        mem, codes, h5 = (self.workdir / f"night{k}{x}" for x in ("_facts.json", "_codes_by_place.json", ".h5"))
+        mem.write_text(json.dumps({"source": "llm memory service", "agent": "llm", "n_slots": self.n_slots, "memories": [
+            {"id": self.places[p][0], "text": self.places[p][1], "slot": p} for p in here]}, ensure_ascii=False, indent=1), encoding="utf-8")
+        code = dict(zip(here, self._codes([self.places[p][1] for p in here], f"night{k}")))
+        codes.write_text(json.dumps([code.get(p, []) for p in range(self.n_slots)]))
+        u = n_blocks * len(here)
+        flags = self.night_flags(u, mem, codes) + ["--sleep-schedule", ",".join(map(str, here * n_blocks))]
+        if k > 1:
+            flags += ["--noise-seed", str(self.seed + 100000 * (k - 1))]
+        self._do([sys.executable, "replay_scaled.py", *flags, "--out-hdf5", h5], f"night{k}.log")
+        self.load([*self.nights, str(h5)], flags)
 
-    def load(self, ids: list[str], rounds: int, mem: Path, codes: Path, h5: Path) -> None:
-        """Use a finished night: its weights are in the HDF5."""
-        self.workdir.mkdir(parents=True, exist_ok=True)
-        self.rounds = rounds
-        self.night = dict(ids=ids, flags=self.flags(len(ids), rounds * len(ids), mem, codes), h5=h5)
-        self.reference = self._ask(list(self.REFERENCE), 1, "reference")
+    def night_flags(self, n_events: int, mem: Path, codes: Path) -> list[str]:
+        u = n_events
+        return [str(x) for x in (*(REPO / "hpc/flags/p67.flags").read_text().split(), "--n-patterns", self.n_slots, "--n-groups", 40, "--schaffer-k", 94,
+                "--ec-memories", mem, "--ec-codes", codes, "--sleep-until", u, "--lii-lv-learn-until", u, "--lesion-at", u, "--cue-from", u,
+                "--n-swr", u, "--sleep-ca1-ec-gain", 1.3, "--save-epoch-weights", "--post-lesion-arms", self.arms,
+                "--seed", self.seed, "--cortex-seed", self.seed)]
+
+    def load(self, nights: list[str], flags: list[str]) -> None:
+        """Use these finished nights: their learned weights together."""
+        self._do([sys.executable, "analysis/join_nights.py", self.workdir / "learned.h5", *nights], "join.log")
+        self.nights, self.flags, self.slept = nights, flags, [m and m[0] for m in self.places]
+        self._ask(list(self.REFERENCE), 1, "reference")
+        self._save()
 
     def _ask(self, texts: list[str], repeats: int, tag: str) -> Path:
-        _, codes = self._codes(texts, tag)
         cue, out = self.workdir / f"{tag}_cues.json", self.workdir / f"{tag}_answer.h5"
-        cue.write_text(json.dumps({"codes": json.loads(codes.read_text()), "labels": [-1] * len(texts)}))
-        self._do([sys.executable, "cortex_probe.py", self.night["h5"], out, "--repeats", repeats, *self.night["flags"], "--ec-cue-codes", cue],
+        cue.write_text(json.dumps({"codes": self._codes(texts, tag), "labels": [-1] * len(texts)}))
+        self._do([sys.executable, "cortex_probe.py", self.workdir / "learned.h5", out, "--repeats", repeats, *self.flags, "--ec-cue-codes", cue],
                  f"{tag}_answer.log")
         return out
 
-    def scores(self, answer: Path, arm: str = "M") -> np.ndarray:
-        """Correlation of one question's mean EC LV response (0-120 ms, minus the baseline) with the sleep pattern (30-50 ms) of each fact."""
+    def scores(self, answer: Path, arm: str = "M") -> dict[int, float]:
+        """Per place with a sleep pattern: correlation of the question's mean EC LV response (0-120 ms, minus the baseline) with the pattern (30-50 ms)."""
         import h5py
         sys.path.insert(0, str(REPO / "analysis"))
         import score_reinstate as R
@@ -319,13 +334,17 @@ class TinyHippoLiveBackend:
                 return R.counts(f, "ec_lv", (0, 120))[f["lii_lv/arm_of_epoch"][:] == k].mean(0)
 
         with h5py.File(answer, "r") as f:
-            U, P, y = int(f["lii_lv"].attrs["learn_until"]), int(f.attrs["n_patterns"]), np.asarray(f.attrs["epoch_pattern"])
-            A = R.counts(f, "ec_lv", (30, 50))[:U]
-        T = np.stack([A[y[:U] == p].mean(0) for p in range(P)])
-        return R.unit(T - T.mean(0)) @ R.unit((response(answer) - response(self.reference))[None])[0]
+            U = int(f["lii_lv"].attrs["learn_until"])
+            A, y = R.counts(f, "ec_lv", (30, 50))[:U], np.asarray(f.attrs["epoch_pattern"])[:U]
+        p = np.unique(y)
+        T = np.stack([A[y == q].mean(0) for q in p])
+        s = R.unit(T - T.mean(0)) @ R.unit((response(answer) - response(self.workdir / "reference_answer.h5"))[None])[0]
+        return {int(q): float(v) for q, v in zip(p, s)}
 
     def recall(self, cue: str, k: int) -> list[Hit]:
-        if self.night is None:
+        if not self.nights:
             return []
         s = self.scores(self._ask([cue], self.REPEATS, "question"))
-        return [Hit(i, float(s[p])) for p in np.argsort(-s) if (i := self.night["ids"][p]) in self.memories][:k]
+        # a place answers only for the fact that the last night replayed there
+        hits = [Hit(m[0], s[p]) for p, m in enumerate(self.places) if m and m[0] == self.slept[p]]
+        return sorted(hits, key=lambda h: -h.score)[:k]
