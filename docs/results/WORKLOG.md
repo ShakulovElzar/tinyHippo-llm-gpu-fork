@@ -4275,6 +4275,11 @@ Arms N, D1, D2, D4 and M (0, 1, 2, 4, 8 rounds). Script `out/em/p104_one.sh F SE
 **Secondary (added after §107, before any run):** the same runs learned again at η 0.5 with `analysis/relearn.py`; reported next to η 0.1, it does not decide any rule.
 Prediction: step 0 80%; recall F 10 90%, F 6 92%, F 3 92%; "do not remember" F 10 85%; dose 75%.
 
+**Step 0 (2026-12-13 10:02, seed 202, GPU, 12%, DG 1%): passed.** (a) All 58,003,435 connections on the GPU are right: sources, targets, weights, delays (`s104_check_f10_s202.txt`). (b) The run finished: 8.4 min for the network run, 2.1 min for 192 questions × 5 arms.
+(c) Decoding of the replayed fact in sleep: CA3 1.00, CA1 1.00, EC LII 0.99, EC LV 1.00 (rule ≥ 0.80).
+Calibration seed, not part of the test: recall@1 M 0.91, N 0.06; after 1, 2, 4 rounds 0.21, 0.55, 0.85; AUC 0.84. **Threshold for "do not remember" at F 10: 0.0223** (fixed here, before any test seed).
+The host of the GPU was released for use on 2026-12-13; one run at a time.
+
 ## §108. The question goes into the model when it is asked (plan task 8, steps 1 and 2; pre-registered 2026-12-13 08:10, before any backend answer except one trial question on seed 202)
 
 **Why.** In the v1 and v2 memory backends a text match (TF-IDF) picks the fact, and the model only adds a row of a table computed during sleep. So the model never sees the question.
