@@ -4188,5 +4188,5 @@ Gate: decoding of the replayed fact in sleep ≥ 0.80 in CA1 **and** EC LV (`ana
 Reported: facts held = F · (M − N) / (1 − N), decoding in sleep, AUC for off-topic questions, the curve over rounds.
 **Limit of the claim.** With G = 4F a fact has fewer CA3 cells when F grows. So the curve describes this model at 1%, not the cortex alone.
 Prediction: pilot G 80 passes 55%, G 40 passes 25%. If the pilot passes: F 10 holds 90%, F 15 60%, F 20 35%.
-**Correction before any result (05:55).** The model rounds EC LII to a multiple of G: 1,000 cells at G 40, 960 at G 80, 1,020 at G 60. The first start of G 80 stopped while the network was built, because the codes
+**Correction before any result (05:51).** The model rounds EC LII to a multiple of G: 1,000 cells at G 40, 960 at G 80, 1,020 at G 60. The first start of G 80 stopped while the network was built, because the codes
 were made for 1,000 cells. Codes are now made per G with the same share of active cells (30%). 76 questions and off-topic questions per run. The rest of the plan is unchanged.
