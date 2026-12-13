@@ -1,0 +1,12 @@
+2222: important 0.54 -> 0.88 | others 0.54 -> 0.26 | all 0.54 -> 0.38 | no learning: important 0.25 -> 0.17, others 0.11 -> 0.06
+2323: important 0.46 -> 1.00 | others 0.44 -> 0.23 | all 0.44 -> 0.39 | no learning: important 0.04 -> 0.08, others 0.08 -> 0.08
+2424: important 0.67 -> 0.81 | others 0.70 -> 0.44 | all 0.69 -> 0.52 | no learning: important 0.10 -> 0.04, others 0.17 -> 0.08
+2525: important 0.21 -> 0.58 | others 0.58 -> 0.33 | all 0.50 -> 0.38 | no learning: important 0.12 -> 0.04, others 0.08 -> 0.05
+2626: important 0.58 -> 1.00 | others 0.55 -> 0.23 | all 0.55 -> 0.39 | no learning: important 0.00 -> 0.04, others 0.09 -> 0.03
+2727: important 0.77 -> 1.00 | others 0.59 -> 0.34 | all 0.63 -> 0.47 | no learning: important 0.06 -> 0.12, others 0.07 -> 0.11
+2828: important 0.77 -> 1.00 | others 0.77 -> 0.41 | all 0.77 -> 0.53 | no learning: important 0.15 -> 0.19, others 0.17 -> 0.08
+2929: important 0.35 -> 0.58 | others 0.70 -> 0.45 | all 0.63 -> 0.47 | no learning: important 0.00 -> 0.00, others 0.15 -> 0.07
+important: mean change +0.312, positive 8/8, sign-flip p 0.0078
+others: mean change -0.269, positive 0/8, sign-flip p 0.0078
+all: mean change -0.153, positive 0/8, sign-flip p 0.0078
+others in the uneven night, M - no learning: mean +0.266, positive 8/8, sign-flip p 0.0078

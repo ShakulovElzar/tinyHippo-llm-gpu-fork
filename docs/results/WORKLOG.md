@@ -4488,6 +4488,19 @@ PASS needs both. Reported without a rule: the price, that is the change of the o
 **It can fail:** with one replay a fact has one noisy event for its weights and its template, and facts with 6 replays may take the cells of the others. On (a) the dose curve of §104 makes a gain likely; its size with competition is not known.
 Prediction: (a) 88%, (b) 85%, both 76%.
 
+**Result (2026-12-13 17:34, 8 seeds, GPU, 12%, DG 1%; output `s114_importance.txt`): PASS, both rules.**
+
+| Facts | equal night (2 each) | uneven night | no learning (uneven) |
+|---|---|---|---|
+| 2 important, 6 replays | 0.54 | **0.86** | 0.09 |
+| 8 others, 1 replay | 0.61 | 0.34 | 0.07 |
+| all 10 | 0.59 | 0.44 | |
+
+(a) The important facts win: +0.31 (rule ≥ 0.15), 8/8, p 0.0078. (b) The others are not lost: M − N +0.27 (rule ≥ 0.10), 8/8, p 0.0078.
+**The price:** the others lose 0.27 (8/8, p 0.0078) and all facts together lose 0.15 (8/8, p 0.0078). A short night of 20 events can be given to a few facts, it does not make the memory larger.
+**Reading.** Importance works through the number of replays: the same facts in the same network are remembered better when sleep repeats them more often. This is what the PRP modulator could not do (§81). The important facts were drawn at random, so their content plays no role.
+**Limits.** DG 1%, one split (6 against 1), one short night. The LLM does not give the importance yet; this is the next step (plan task 3, step 3 b).
+
 ## §115. The true 12% DG on the GPU (removes the limit "DG 1%"; pre-registered 2026-12-13 12:35, before any run)
 
 **Why.** Every 12% result in this fork has a DG of 1% (12,005 granule cells instead of 143,990). DG 11 gave wrong connections and DG 12 a runaway on NEST GPU (§74d, §77). DG 11 is the block bug (§79, §102), which is fixed in the library and in the backend.
