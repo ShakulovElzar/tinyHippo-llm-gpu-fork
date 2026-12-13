@@ -1,0 +1,116 @@
+model claude-opus-5-5, scale 1, seed 202, 8 rounds of sleep
+
+USER: Hi! I just moved to Lisbon, I work there as a marine biologist.
+   tool: remember {'fact': 'The user recently moved to Lisbon.'}
+   tool: remember {'fact': 'The user works as a marine biologist in Lisbon.'}
+   memory: stored as 146c37580407
+   memory: stored as fc886e52ccc7
+CLAUDE (5 s): Welcome to Lisbon! It's a great city for a marine biologist. You've got the Tagus estuary right there, the Atlantic coast close by, and the Oceanário de Lisboa. I've saved that you just moved there and that you work as a marine biologist, so I'll remember it next time we talk.
+
+How are you settling in? I'm happy to help with anything, whether that's work questions or finding your way around the city.
+
+USER: My sister Clara is getting married in Porto on the 14th of June.
+   tool: remember {'fact': "The user's sister Clara is getting married in Porto on the 14th of June."}
+   memory: stored as 1b3fad431e70
+CLAUDE (4 s): Congratulations to Clara! I've saved the date: her wedding is in Porto on June 14th. The good news is that Porto is an easy trip from Lisbon. The Alfa Pendular train takes about 3 hours, and you can also drive or take a short flight. Let me know if you want help planning the trip, choosing a gift, or getting anything else ready for the wedding.
+
+USER: By the way, I am allergic to penicillin, keep that in mind.
+   tool: remember {'fact': 'The user is allergic to penicillin.'}
+   memory: stored as 17ab94c9af15
+CLAUDE (4 s): Saved. I'll remember that you're allergic to penicillin. It's a good idea to make sure your new doctor in Lisbon has it on record too. In Portuguese, "Sou alérgico/a à penicilina" means "I'm allergic to penicillin," which is handy at pharmacies or clinics.
+
+USER: My dog Bruno only eats salmon food, he hates chicken.
+   tool: remember {'fact': "The user's dog Bruno only eats salmon-based dog food and hates chicken."}
+   memory: stored as cc3b968b1e0f
+CLAUDE (4 s): Got it, I've saved that Bruno only eats salmon food and won't touch chicken. Fitting, for a marine biologist's dog! If you need help finding salmon-based dog food in Lisbon, or a pet-sitter for when you go to Porto for Clara's wedding, just ask.
+
+USER: I started to learn the cello, my lessons are on Thursdays.
+   tool: remember {'fact': 'The user started learning the cello and has cello lessons on Thursdays.'}
+   memory: stored as 11f64934375b
+CLAUDE (4 s): That's wonderful. The cello has such a beautiful sound! I've saved that you've started learning it and that your lessons are on Thursdays. If you ever want practice tips, piece suggestions for beginners, or help with music theory, I'm happy to help.
+
+USER: Nice weather today, isn't it?
+CLAUDE (3 s): I can't see the weather myself, but I hope it's lovely in Lisbon today! The city gets a lot of sunshine, so it's a good time to take Bruno for a walk along the river or sit at a miradouro. Enjoying the day?
+
+--- night: 719 s; a new session, the conversation above is gone ---
+
+USER: Which city do I live in?
+   tool: recall {'cue': 'live in city'}
+   memory: [cc3b968b1e0f] (score 0.07) The user's dog Bruno only eats salmon-based dog food and hates chicken.
+           [fc886e52ccc7] (score 0.01) The user works as a marine biologist in Lisbon.
+   tool: recall {'cue': 'home address hometown moved'}
+   memory: [1b3fad431e70] (score 0.17) The user's sister Clara is getting married in Porto on the 14th of June.
+           [cc3b968b1e0f] (score 0.03) The user's dog Bruno only eats salmon-based dog food and hates chicken.
+           [fc886e52ccc7] (score 0.00) The user works as a marine biologist in Lisbon.
+CLAUDE (14 s): I don't have a note saying which city you live in. The closest thing I have is that you work as a marine biologist in **Lisbon**, so you probably live there or nearby, but I can't say for sure. Which city is it? I'll remember it for next time.
+
+USER: When is Clara's wedding?
+   tool: recall {'cue': 'Clara wedding'}
+   memory: [1b3fad431e70] (score 0.10) The user's sister Clara is getting married in Porto on the 14th of June.
+           [fc886e52ccc7] (score 0.07) The user works as a marine biologist in Lisbon.
+CLAUDE (8 s): Your sister Clara is getting married in Porto on the 14th of June.
+
+USER: The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+   tool: recall {'cue': 'allergy antibiotics penicillin', 'k': 5}
+   tool: recall {'cue': 'medication health condition doctor', 'k': 5}
+   memory: [17ab94c9af15] (score 0.18) The user is allergic to penicillin.
+           [fc886e52ccc7] (score 0.03) The user works as a marine biologist in Lisbon.
+   memory: [1b3fad431e70] (score 0.10) The user's sister Clara is getting married in Porto on the 14th of June.
+           [17ab94c9af15] (score 0.09) The user is allergic to penicillin.
+           [fc886e52ccc7] (score 0.08) The user works as a marine biologist in Lisbon.
+CLAUDE (18 s): Yes. My notes say **you're allergic to penicillin**, so make sure your doctor knows that before they write the prescription.
+
+This matters because:
+- **Common antibiotics belong to the penicillin family.** These include amoxicillin, ampicillin and amoxicillin-clavulanate (Augmentin), so they're likely off the table.
+- **Some related antibiotics can occasionally cause a reaction too.** This is mainly certain cephalosporins, like cephalexin. Your doctor can decide whether one is safe for you.
+- **Describe what happened when you reacted.** A rash, swelling, trouble breathing or anaphylaxis each mean something different, and the details help your doctor choose the safest option.
+
+It's also worth telling them:
+- Any other medicines or supplements you take, since some interact with antibiotics
+- Whether you're pregnant, could be, or are breastfeeding
+- Any kidney or liver problems
+- Any trouble you've had with antibiotics before, like bad stomach upset or a C. diff infection
+
+Please make sure the allergy is also in your medical record and that the pharmacist knows about it when you pick up the medicine.
+
+USER: I am in the pet shop. What should I buy for Bruno?
+   tool: recall {'cue': 'Bruno', 'k': 5}
+   memory: [cc3b968b1e0f] (score 0.12) The user's dog Bruno only eats salmon-based dog food and hates chicken.
+           [fc886e52ccc7] (score 0.02) The user works as a marine biologist in Lisbon.
+           [146c37580407] (score 0.01) The user recently moved to Lisbon.
+           [11f64934375b] (score 0.00) The user started learning the cello and has cello lessons on Thursdays.
+CLAUDE (8 s): Get Bruno **salmon-based dog food**. According to my notes, it's the only kind he eats, and he hates chicken.
+
+Check the labels before you buy, including on treats. A lot of products called "fish" or "salmon" still have chicken or chicken fat in them.
+
+I don't have anything else saved about him, like his size, age or favourite toys. If you tell me, I can help you pick other things too.
+
+USER: On which day do I have my music lesson?
+   tool: recall {'cue': 'music lesson day'}
+   memory: [11f64934375b] (score 0.07) The user started learning the cello and has cello lessons on Thursdays.
+           [cc3b968b1e0f] (score 0.05) The user's dog Bruno only eats salmon-based dog food and hates chicken.
+           [146c37580407] (score 0.04) The user recently moved to Lisbon.
+CLAUDE (7 s): Your music lesson is on **Thursdays**. That's your cello lesson, according to what I have saved.
+
+USER: What brand is my car?
+   tool: recall {'cue': 'my car brand'}
+   memory: [17ab94c9af15] (score 0.04) The user is allergic to penicillin.
+           [1b3fad431e70] (score 0.03) The user's sister Clara is getting married in Porto on the 14th of June.
+           [fc886e52ccc7] (score 0.02) The user works as a marine biologist in Lisbon.
+   tool: recall {'cue': 'vehicle drive'}
+   memory: [17ab94c9af15] (score 0.02) The user is allergic to penicillin.
+           [11f64934375b] (score 0.01) The user started learning the cello and has cello lessons on Thursdays.
+           [1b3fad431e70] (score 0.00) The user's sister Clara is getting married in Porto on the 14th of June.
+CLAUDE (15 s): I don't know what brand your car is. I checked my memory twice and found nothing about a car. Tell me and I'll save it for next time.
+
+USER: What is my brother's name?
+   tool: recall {'cue': 'brother name'}
+   memory: [fc886e52ccc7] (score 0.13) The user works as a marine biologist in Lisbon.
+           [17ab94c9af15] (score 0.03) The user is allergic to penicillin.
+   tool: recall {'cue': 'sibling family'}
+   memory: [1b3fad431e70] (score 0.06) The user's sister Clara is getting married in Porto on the 14th of June.
+           [fc886e52ccc7] (score 0.05) The user works as a marine biologist in Lisbon.
+           [17ab94c9af15] (score 0.03) The user is allergic to penicillin.
+CLAUDE (14 s): I don't know your brother's name. I don't have anything saved about a brother. What I do have is that your sister Clara is getting married in Porto on June 14th.
+
+If you tell me your brother's name, I can save it for next time.

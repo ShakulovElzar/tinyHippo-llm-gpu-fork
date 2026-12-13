@@ -4509,3 +4509,24 @@ Seed 202 runs first with 1 round per night, only to check the chain. New and not
 Reported: day 1 after night 1; AUC, right answers and answered off-topic questions at the fixed threshold 0.057 (§113); seconds.
 **It can fail:** the hippocampus is drawn again in night 2 for the new set of facts; at 12% the EC LV pattern of a place may change more than at 1%, then the two nights teach against each other.
 Prediction: (a) 88%, (b) 92%, (c) 80%.
+
+## §117. Claude talks with the live memory (plan task 8; 2026-12-13, a demonstration, no PASS rule)
+
+**What.** `llm/bench/live_talk.py`: Claude (`claude-opus-5-5`) has the tools `remember`, `recall`, `sleep`, `forget` on top of `tinyhippo-live`. Talk 1: an invented user says five things about themself and one sentence about the weather. Then a night of 8 rounds.
+Talk 2: seven questions in other words, each in a new session without the first talk, two of them about things never said.
+**At 1%** (seed 202, laptop CPU, 17:10–17:24; `s117_talk_1pct.txt`). Claude stored 6 facts and left the weather out. The night took 12 min, an answer 7–18 s.
+
+| Question | first answer of the memory | Claude |
+|---|---|---|
+| city | wrong (the dog); the right fact is second | "probably Lisbon, I cannot say for sure" |
+| wedding of the sister | right | right |
+| antibiotics | right (penicillin allergy) | right |
+| food for the dog | right | right |
+| day of the music lesson | right | right |
+| brand of the car (never said) | unrelated facts, low score | "I don't know" |
+| name of the brother (never said) | unrelated facts | "I don't know" |
+
+**Reading.** The whole chain works with a real LLM: it chooses what to store, sleep trains the model, and in a new session the spiking cortex gives the fact back. 4 of 5 first answers of the memory are right.
+**What belongs to Claude and not to the memory:** `recall` returns up to 3–5 of the 6 facts and Claude reads their texts, so it can pass over a wrong first hit and says "I don't know" by itself (at 1% the memory has no threshold, §108). For the antibiotics Claude itself put the word "penicillin" into the cue.
+So the right answers of Claude are not a measure of the memory; the first hit is. One talk, one seed.
+**Next:** the same talk at 12%, where the memory is right in 97% of the cases and has a threshold (§113), with nights on the GPU after its queue.
