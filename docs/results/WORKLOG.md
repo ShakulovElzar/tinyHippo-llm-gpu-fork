@@ -4432,6 +4432,20 @@ Recall@1 is low: 0.07, 0.10, 0.21, 0.29 after 1, 2, 4, 8 rounds, no learning 0.0
 **Expected from the pilot:** (a) is near its limit (+0.24 against ≥ 0.20), (b) will probably fail: about 5 facts held against 9 at F 10.
 **First look at the cause** (the recorded nights of seed 202): at F 20 a sleep event wakes 5.0% of the EC LII cells against 8.2% at F 10, because a fact has half the CA1 cells. The mean change of a synapse is 0.082 against 0.127. So the input that teaches the cortex is weaker.
 
+**Cause, checked on the recorded night of seed 202** (2026-12-13 16:48, laptop CPU, no new simulation of sleep; `s112_eta_s202.txt`).
+
+| | F 10 | F 20 |
+|---|---|---|
+| a sleep event wakes of the fact's own EC LII cells | 21% | 10% |
+| ... and of the other EC LII cells | 2.6% | 2.9% |
+| EC LV pattern: two events of the same fact / of different facts (r) | 0.64 / 0.18 | 0.49 / 0.26 |
+
+The questions are not the limit: their codes still find the right sleep pattern of EC LII every time. Two things are weaker: the replay of the fact in EC LII (half), and the difference between the EC LV patterns.
+The same night learned again: recall@1 0.31 at η 0.1, **0.57 at η 0.5**, 0.42 at η 1.0 (no learning 0.05). So a part of the limit is slow learning from a weak signal, not missing room; another part stays.
+
+**Secondary rule, added 2026-12-13 16:50, before any test seed has run:** the four test nights are also learned again at η 0.5 (`out/em/p112_eta.sh`, laptop CPU, questions twice each). Rules (a) and (b) are scored on them in the same way; (b) against F 10 at η 0.5 on the same seeds (§104 secondary, recall 0.95).
+The main verdict of §112 stays with η 0.1. Prediction at η 0.5: (a) 95%, (b) 55%.
+
 ## §113. The live memory at 12% (DG 1%) (plan task 8; pre-registered 2026-12-13 11:26, before any answer of the backend at 12%)
 
 **What is new.** `tinyhippo-live` with `scale=12`: a night runs on the GPU (`llm/gpu_night.py` copies the facts there and brings back the spikes of EC LII and EC LV and the synapses, about 10 MB); a question runs on the laptop CPU, because the cortex alone is small.
