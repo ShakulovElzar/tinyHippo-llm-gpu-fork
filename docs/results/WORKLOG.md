@@ -4231,3 +4231,6 @@ Reported: share of the pair (§105 measure), AUC for off-topic questions is not 
 **Already seen:** the linear numbers at η 0.1–3 on seeds 606 and 707 (table file above: with the random wiring 0.73 → 0.81 and 0.33 → 0.51 at η 0.3), and F 20, seed 202: no clear gain (0.10 → 0.10, 0.12 → 0.14).
 So the result without 606 and 707 is also reported. A rate that is too high can fail: at η 1 the linear recall falls, because the last events overwrite the first.
 Prediction: PASS 60%.
+
+**Choice of η (07:29, seeds 202 and 303, `s107_calibration.txt`):** mean recall M 0.367 / 0.423 / 0.438 / 0.440 at η 0.1 / 0.2 / 0.3 / 0.5. By the rule η = 0.5 is tested. The lead over 0.3 is one answer in 480, so 0.3 is
+computed on the same seeds as a secondary number; it does not decide the test. The control η 0.1 is asked again with the same script and thread count.

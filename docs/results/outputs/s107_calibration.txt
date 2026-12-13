@@ -1,0 +1,10 @@
+eta 0.1: recall M 202 0.350 303 0.383 | mean D1 0.1708, D2 0.1937, D4 0.2604, M 0.3667, N 0.0917 | share of the pair M 0.705
+eta 0.2: recall M 202 0.400 303 0.446 | mean D1 0.1896, D2 0.2437, D4 0.3417, M 0.4229, N 0.0917 | share of the pair M 0.739
+eta 0.3: recall M 202 0.412 303 0.463 | mean D1 0.2229, D2 0.2708, D4 0.3937, M 0.4375, N 0.0917 | share of the pair M 0.776
+eta 0.5: recall M 202 0.408 303 0.471 | mean D1 0.2292, D2 0.3167, D4 0.3958, M 0.4396, N 0.0917 | share of the pair M 0.751
+eta 0.2 - 0.1, recall M: +0.056, positive 2/2, sign-flip p 0.5000
+eta 0.2 - 0.1, share M: +0.033, positive 2/2, sign-flip p 0.5000
+eta 0.3 - 0.1, recall M: +0.071, positive 2/2, sign-flip p 0.5000
+eta 0.3 - 0.1, share M: +0.070, positive 2/2, sign-flip p 0.5000
+eta 0.5 - 0.1, recall M: +0.073, positive 2/2, sign-flip p 0.5000
+eta 0.5 - 0.1, share M: +0.046, positive 2/2, sign-flip p 0.5000
