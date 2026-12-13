@@ -4381,6 +4381,18 @@ Seed 202 runs first to check the chain; it is not counted. Script `out/em/p110_o
 **It can fail:** at 12% the code of a fact is spread over more cells, so new facts may not overwrite it.
 Prediction: PASS 70%.
 
+**Result (2026-12-13 14:30, 8 seeds, GPU, 12%, DG 1%; output `s110_forget.txt`): PASS.** Effect +0.37 (rule ≥ 0.15), 8/8, p 0.0078. Valid: after night 1 both groups are far above no learning.
+
+| Facts | after night 1 | after night 2 | no learning |
+|---|---|---|---|
+| A1, replayed in both nights | 0.76 | 0.99 | 0.10 |
+| A2, replayed in night 1 only | 0.89 | 0.75 | 0.11 |
+| B, replayed in night 2 only | 0.07 | 0.97 | 0.11 |
+
+**Reading.** A fact that sleep stops replaying is partly overwritten by new facts (−0.14, lower on 7/8, equal on one), but most of it stays. A fact that sleep goes on replaying is kept and even grows (+0.23). As §103 at 1%, now at the main scale and with correct weights.
+The effect is the sum of both: about 60% of it is the gain of A1 and 40% the loss of A2. The four new facts are learned almost completely in one night of 20 rounds.
+**Limits.** DG 1%. One network per seed. The weights do not decay with time, so here a fact is lost only when others overwrite it.
+
 ## §111. Similar facts at 12% (DG 1%) (plan task 5.3; pre-registered 2026-12-13 10:25, before any run)
 
 As §105 (1%, PASS) with the §104 config: 5 pairs of similar facts (`llm/bench/mem_pairs10.json`), 8 rounds of sleep, questions 4 times each, weights after 1, 2, 4, 8 rounds and without learning. Codes for 12,005 cells, 3,600 per fact, made the same way.

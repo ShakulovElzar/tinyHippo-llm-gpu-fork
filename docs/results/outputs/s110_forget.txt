@@ -1,0 +1,11 @@
+2222: A1 replayed 0.69 -> 0.97 | A2 not replayed 0.75 -> 0.58 | B 0.18 -> 1.00 | no learning 0.12 0.11 0.18 | effect +0.45
+2323: A1 replayed 0.88 -> 0.97 | A2 not replayed 0.78 -> 0.69 | B 0.10 -> 0.98 | no learning 0.03 0.09 0.06 | effect +0.19
+2424: A1 replayed 0.86 -> 0.94 | A2 not replayed 0.91 -> 0.72 | B 0.02 -> 1.00 | no learning 0.19 0.16 0.20 | effect +0.27
+2525: A1 replayed 0.56 -> 1.00 | A2 not replayed 1.00 -> 1.00 | B 0.00 -> 0.83 | no learning 0.03 0.16 0.06 | effect +0.44
+2626: A1 replayed 0.69 -> 1.00 | A2 not replayed 0.78 -> 0.59 | B 0.06 -> 1.00 | no learning 0.16 0.00 0.12 | effect +0.50
+2727: A1 replayed 0.75 -> 1.00 | A2 not replayed 0.97 -> 0.75 | B 0.06 -> 1.00 | no learning 0.00 0.19 0.04 | effect +0.47
+2828: A1 replayed 0.96 -> 1.00 | A2 not replayed 0.97 -> 0.89 | B 0.02 -> 1.00 | no learning 0.14 0.08 0.08 | effect +0.12
+2929: A1 replayed 0.69 -> 1.00 | A2 not replayed 0.97 -> 0.75 | B 0.08 -> 0.98 | no learning 0.09 0.06 0.10 | effect +0.53
+effect mean +0.370, positive 8/8, sign-flip p 0.0078
+p110_s2222.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.34 sp/cell) | CA1 1.00 (1.01 sp/cell) | EC LII 1.00 (0.11 sp/cell) | EC LV 1.00 (0.26 sp/cell)
+p110_s2626.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.31 sp/cell) | CA1 1.00 (0.95 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.24 sp/cell)
