@@ -4560,6 +4560,21 @@ Prediction: (a) 88%, (b) 92%, (c) 80%.
 **Calibration with the true DG (20:10, seed 202, not part of a test; `s115_live12_dg12.txt`).** Live questions one by one: recall@1 0.89, no learning 0.11, AUC 0.97, 22 s per question. The best threshold of this seed is 0.064 (right 0.82, off-topic 0.00).
 The old threshold 0.057 gives exactly the same answers here, so `min_score` stays 0.057 and §116 and §118 can be compared with §113.
 
+**Result (2026-12-14 00:50, 4 test seeds, 12%, true 12% DG; output `s116_two_days.txt`): all three rules PASS.**
+
+| Seed | day 1 after night 1 | day 1 after night 2 | day 2 after night 2 | no learning (day 1 / day 2) | AUC | right, above 0.057 | off-topic answered |
+|---|---|---|---|---|---|---|---|
+| 2222 | 1.00 | 1.00 | 1.00 | 0.00 / 0.08 | 0.99 | 0.89 | 0.00 |
+| 2323 | 1.00 | 1.00 | 1.00 | 0.07 / 0.23 | 1.00 | 1.00 | 0.00 |
+| 2424 | 1.00 | 1.00 | 1.00 | 0.13 / 0.00 | 1.00 | 0.89 | 0.00 |
+| 2525 | 1.00 | 1.00 | 0.92 | 0.00 / 0.08 | 1.00 | 0.96 | 0.00 |
+| mean | 1.00 | **1.00** | **0.98** | 0.05 / 0.10 | **1.00** | **0.94** | **0.00** |
+
+(a) M − N +0.95, 4/4. (b) +0.88, 4/4. (c) The chain ran from `remember` to the answer without a step by hand on 4/4 seeds. Median 22–36 s per question, the longest 41 s.
+**Reading.** This is the memory as an agent uses it: facts of two days, two nights started by the backend itself, each question alone. The first hit is right in 111 of 112 questions, and at the threshold fixed before (§113) it gives no wrong fact and answers none of the 72 off-topic questions. The price is silence on 6% of its own questions.
+The hippocampus drawn again for night 2 does not disturb the facts of day 1.
+**Limits.** Ten facts, two nights. Night 2 replays the facts of day 1 as well, so this shows that they are kept with replay, not without it (that is §110, §119). These ten facts are another set than in §115, and each question is shown 8 times instead of 4, so the recall of the two sections cannot be compared directly.
+
 ## §117. Claude talks with the live memory (plan task 8; 2026-12-13, a demonstration, no PASS rule)
 
 **What.** `llm/bench/live_talk.py`: Claude (`claude-opus-5-5`) has the tools `remember`, `recall`, `sleep`, `forget` on top of `tinyhippo-live`. Talk 1: an invented user says five things about themself and one sentence about the weather. Then a night of 8 rounds.

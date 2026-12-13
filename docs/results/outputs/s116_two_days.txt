@@ -1,0 +1,28 @@
+# WORKLOG 116: llm/bench/live_days.py SEED, 12%, true 12% DG; nights started by the backend on the GPU, questions one by one on the laptop
+== seed 202, 1 round per night (chain check, not counted)
+seed 202: night 1 over after 883 s
+seed 202 after night 1: facts of day 1 M 0.533 N 0.200
+seed 202: night 2 over after 1852 s
+seed 202 after night 2: facts of day 1 M 0.733 N 0.000 | facts of day 2 M 0.385 N 0.308
+seed 202: AUC 0.75 | above min_score 0.057: right 0.00, wrong 0.00, off-topic answered 0.00 | seconds per question: median 24.4, max 34.0
+== test seeds, 8 rounds per night
+seed 2222: night 1 over after 651 s
+seed 2222 after night 1: facts of day 1 M 1.000 N 0.000
+seed 2222: night 2 over after 2225 s
+seed 2222 after night 2: facts of day 1 M 1.000 N 0.000 | facts of day 2 M 1.000 N 0.077
+seed 2222: AUC 0.99 | above min_score 0.057: right 0.89, wrong 0.00, off-topic answered 0.00 | seconds per question: median 21.9, max 41.4
+seed 2323: night 1 over after 698 s
+seed 2323 after night 1: facts of day 1 M 1.000 N 0.267
+seed 2323: night 2 over after 2168 s
+seed 2323 after night 2: facts of day 1 M 1.000 N 0.067 | facts of day 2 M 1.000 N 0.231
+seed 2323: AUC 1.00 | above min_score 0.057: right 1.00, wrong 0.00, off-topic answered 0.00 | seconds per question: median 35.7, max 40.1
+seed 2424: night 1 over after 689 s
+seed 2424 after night 1: facts of day 1 M 1.000 N 0.267
+seed 2424: night 2 over after 2181 s
+seed 2424 after night 2: facts of day 1 M 1.000 N 0.133 | facts of day 2 M 1.000 N 0.000
+seed 2424: AUC 1.00 | above min_score 0.057: right 0.89, wrong 0.00, off-topic answered 0.00 | seconds per question: median 28.6, max 37.1
+seed 2525: night 1 over after 689 s
+seed 2525 after night 1: facts of day 1 M 1.000 N 0.067
+seed 2525: night 2 over after 2100 s
+seed 2525 after night 2: facts of day 1 M 1.000 N 0.000 | facts of day 2 M 0.923 N 0.077
+seed 2525: AUC 1.00 | above min_score 0.057: right 0.96, wrong 0.00, off-topic answered 0.00 | seconds per question: median 28.6, max 29.7
