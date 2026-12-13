@@ -4671,3 +4671,17 @@ Questions as §115 on the cortex alone, 4 times each, laptop CPU for both arms. 
 **Rule** (4 seeds). D = (M − N) with capture − (M − N) without: mean ≥ 0.15 and above 0 on 4/4. Reported: share of captured synapses, recall next to §115 (no decay).
 **It can fail:** B forgets by construction, so the open question is C. PRP is shared by the whole cell: with ten facts every EC LV cell reaches the threshold early, and then foreign growth is captured as well.
 Prediction: PASS 85%; recall in C below the one without decay (0.88) 70%.
+
+**Result (2026-12-13 23:00, 4 test seeds, 12%, true 12% DG, questions on the laptop CPU; output `s123_capture12.txt`): PASS.** D = +0.70 (rule ≥ 0.15), 4/4.
+
+| Seed | capture on | capture blocked | no learning | captured synapses |
+|---|---|---|---|---|
+| 2222 | 0.69 | 0.05 | 0.05 | 25% |
+| 2323 | 0.92 | 0.15 | 0.16 | 27% |
+| 2424 | 0.88 | 0.15 | 0.15 | 31% |
+| 2525 | 0.69 | 0.04 | 0.04 | 27% |
+| mean | **0.79** | 0.10 | 0.10 | 27% |
+
+**Reading.** When early LTP decays in 2 s, about a quarter of the synapses is captured, and these are enough to recall ten facts in 79% of the questions six seconds after sleep. Without capture nothing is left; that follows from the design and is the control, not the finding.
+Without any decay the same nights give 0.88 (§115, asked on the GPU, so only a rough comparison): capture keeps most of the memory, not all.
+**Limits.** The decay and the gap are seconds of model time, far shorter than in the animal. The threshold was taken from §89 B and not varied. Capture keeps what was learned; it does not choose between facts (§81).
