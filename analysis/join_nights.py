@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WORKLOG 109 (plan task 8, step 3): join sleep nights of one network, run one after another, into one learning file for cortex_probe.py.
 The EC LII -> EC LV synapses are silent in sleep, so the weights of all nights together follow exactly from the recorded spikes (relearn.py).
-The nights share --seed, --cortex-seed, --n-patterns and --n-groups; checked here: the synapses are the same (their order in the files may differ). Usage: join_nights.py OUT.h5 NIGHT1.h5 NIGHT2.h5 ..."""
+The nights share --seed, --cortex-seed, --n-patterns and --n-groups; checked here: the synapses are the same (their order in the files may differ). Usage: join_nights.py [--final] OUT.h5 NIGHT1.h5 NIGHT2.h5 ...  (--final: without the weights after every event)"""
 import os, sys
 import h5py, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,7 @@ from relearn import learn
 KEYS = ("ec_lii", "ec_lv")
 
 
-def join(nights, out):
+def join(nights, out, every=True):
     spk, syn, pattern, t0 = {(k, d): [] for k in KEYS for d in ("spk_times", "spk_senders")}, [], [], 0.0
     for path in nights:
         with h5py.File(path) as f:
@@ -30,9 +30,12 @@ def join(nights, out):
         g = h.create_group("lii_lv"); g.attrs.update(dict(f["lii_lv"].attrs))
         g.attrs.update({a: len(pattern) for a in ("learn_until", "sleep_until", "lesion_at")})
         g["pre_gid"], g["post_gid"] = syn[0]
-        W = learn(h, g.attrs["win_post"]).astype(np.float32)
-        g["w_M"] = W[-1]; h.create_dataset("epoch_weights/lii_lv_M", data=W, compression="gzip")
+        W = learn(h, g.attrs["win_post"], every=every).astype(np.float32)
+        g["w_M"] = W[-1]
+        if every:
+            h.create_dataset("epoch_weights/lii_lv_M", data=W, compression="gzip")
 
 
 if __name__ == "__main__":
-    join(sys.argv[2:], sys.argv[1]); print(f"{sys.argv[1]}: {len(sys.argv) - 2} nights joined")
+    args = [a for a in sys.argv[1:] if a != "--final"]
+    join(args[1:], args[0], every="--final" not in sys.argv); print(f"{args[0]}: {len(args) - 1} nights joined")

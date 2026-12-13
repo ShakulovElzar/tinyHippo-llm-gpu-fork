@@ -4370,3 +4370,13 @@ CA3 groups G = 3.5 F (70 instead of 35; 3–4 groups per fact) and Schaffer in-d
 **Rules.** (a) 20 facts are held: mean recall@1 M − N ≥ 0.20 and M > N on 4/4. (b) More facts in the store give more facts in memory: facts held = F · (M − N) / (1 − N) is larger at F 20 than at F 10 (§104) on the same seed, 4/4.
 (a) without (b) means that 20 facts share the place of 10. Reported: the dose curve, AUC for off-topic questions.
 Prediction: gate 75%; (a) 70%, (b) 55%.
+
+## §113. The live memory at 12% (DG 1%) (plan task 8; pre-registered 2026-12-13 11:26, before any answer of the backend at 12%)
+
+**What is new.** `tinyhippo-live` with `scale=12`: a night runs on the GPU (`llm/gpu_night.py` copies the facts there and brings back the spikes of EC LII and EC LV and the synapses, about 10 MB); a question runs on the laptop CPU, because the cortex alone is small.
+One question took 30 s there with two other simulations running (a speed check, the answer was not read).
+**Test** (as §108). The four test nights of §104 with 10 facts (seeds 2222, 2323, 2424, 2525). Every question is asked alone, in its own process, 8 presentations, fixed baseline: 28 questions and 20 off-topic. Script `analysis/score_live.py SEED 12`.
+**Rules.** (a) mean recall@1 M − N ≥ 0.20 and M > N on 4/4. (b) Median time of one `recall` < 60 s on the laptop. (c) "Do not remember" for a single question: AUC of the best score (questions against off-topic) ≥ 0.70 on average and > 0.5 on 4/4.
+The threshold `min_score` for 12% comes from seed 202 (largest right − off-topic answered), fixed before the test seeds; right answers and answered off-topic questions at this threshold are reported.
+**Already seen:** the same nights with the batch reading (§104): recall 0.85–0.94, N 0.06–0.17, AUC 0.81–0.90. The live confidence is another number (best correlation, not the gap), so (c) can fail.
+Prediction: (a) 97%, (b) 90%, (c) 80%.

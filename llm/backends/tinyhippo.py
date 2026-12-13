@@ -238,19 +238,23 @@ class TinyHippoLiveBackend:
     ``resume=True`` goes on from the files in ``workdir`` (after a restart of the program).
     ``background=True``: ``sleep`` returns at once; until the night is over, recall uses the weights of the nights before
     (``sleeping`` tells). A program that ends waits for the night.
+    ``scale=12`` (DG 1%, config of §104): a night needs a GPU, ``night_cmd`` = the program that runs it (``llm/gpu_night.py``);
+    the questions need only the cortex and run here.
     """
     name = "tinyhippo-live"
     min_score = 0.0   # no useful threshold at 1% (§108)
     REPEATS = 8
-    K_CODE = 300      # of the 1,000 EC LII cells at 1%
+    SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94"), 12: (12005, "--scale 12 --dg-scale 1")}   # EC LII cells (30% per code), flags
     REFERENCE = ("How do magnets work?", "What is the best way to learn to swim?", "Why is the sky blue?", "How often should I water a cactus?",
                  "What does a carpenter do?", "How is cheese made?", "What is inflation?", "Why do cats purr?", "How do I change a flat tyre?",
                  "What is the square root of 81?", "How does a refrigerator cool food?", "What should I pack for a camping trip?")
 
     def __init__(self, n_slots: int = 10, workdir: str | os.PathLike = "out/llm_live", seed: int = 202,
-                 arms: str = "M:4", run=subprocess.run, resume: bool = False, background: bool = False) -> None:
+                 arms: str = "M:4", run=subprocess.run, resume: bool = False, background: bool = False,
+                 scale: int = 1, night_cmd: tuple[str, ...] = (sys.executable, "replay_scaled.py")) -> None:
         self.n_slots, self.workdir, self.seed, self.arms, self._run = n_slots, Path(workdir).resolve(), seed, arms, run
         self.background, self._night = background, None
+        (self.n_ec, self.scale_flags), self.night_cmd = self.SCALES[scale], night_cmd
         self.workdir.mkdir(parents=True, exist_ok=True)
         self._lock = Lock()
         self.forget_all() if not resume else self.__dict__.update(json.loads((self.workdir / "state.json").read_text()))
@@ -280,13 +284,13 @@ class TinyHippoLiveBackend:
 
     def _do(self, cmd: list, log: str) -> None:
         with open(self.workdir / log, "w") as f:
-            self._run([str(c) for c in cmd], cwd=REPO, check=True, stdout=f, stderr=subprocess.STDOUT)
+            self._run([str(c) for c in cmd], cwd=REPO, check=True, stdout=f, stderr=subprocess.STDOUT, env={**os.environ, "N_EC": str(self.n_ec)})
 
     def _codes(self, texts: list[str], tag: str) -> list[list[int]]:
         """Text -> EC LII cells, the same projection for facts and questions. Runs in its own venv (sentence-transformers)."""
         src, out = self.workdir / f"{tag}_texts.json", self.workdir / f"{tag}_codes.json"
         src.write_text(json.dumps({"memories": [{"text": t, "slot": i} for i, t in enumerate(texts)]}), encoding="utf-8")
-        self._do([REPO / "out/emb_venv/bin/python", "analysis/make_ec_codes.py", "text", src, self.K_CODE, self.seed, out], f"{tag}_codes.log")
+        self._do([REPO / "out/emb_venv/bin/python", "analysis/make_ec_codes.py", "text", src, self.n_ec * 3 // 10, self.seed, out], f"{tag}_codes.log")
         return json.loads(out.read_text())
 
     @property
@@ -325,12 +329,12 @@ class TinyHippoLiveBackend:
         flags = self.night_flags(u, mem, codes) + ["--sleep-schedule", ",".join(map(str, here * n_blocks))]
         if k > 1:
             flags += ["--noise-seed", str(self.seed + 100000 * (k - 1))]
-        self._do([sys.executable, "replay_scaled.py", *flags, "--out-hdf5", h5], f"night{k}.log")
+        self._do([*self.night_cmd, *flags, "--out-hdf5", h5], f"night{k}.log")
         self.load([*self.brain["nights"], str(h5)], flags, places)
 
     def night_flags(self, n_events: int, mem: Path, codes: Path) -> list[str]:
         u = n_events
-        return [str(x) for x in (*(REPO / "hpc/flags/p67.flags").read_text().split(), "--n-patterns", self.n_slots, "--n-groups", 40, "--schaffer-k", 94,
+        return [str(x) for x in (*(REPO / "hpc/flags/p67.flags").read_text().split(), "--n-patterns", self.n_slots, *self.scale_flags.split(),
                 "--ec-memories", mem, "--ec-codes", codes, "--sleep-until", u, "--lii-lv-learn-until", u, "--lesion-at", u, "--cue-from", u,
                 "--n-swr", u, "--sleep-ca1-ec-gain", 1.3, "--save-epoch-weights", "--post-lesion-arms", self.arms,
                 "--seed", self.seed, "--cortex-seed", self.seed)]
@@ -338,7 +342,7 @@ class TinyHippoLiveBackend:
     def load(self, nights: list[str], flags: list[str], places: list | None = None) -> None:
         """Use these finished nights: their learned weights together. places: what the last one replayed (default: the stored facts)."""
         k = len(nights)
-        self._do([sys.executable, "analysis/join_nights.py", self.workdir / f"learned{k}.h5", *nights], "join.log")
+        self._do([sys.executable, "analysis/join_nights.py", "--final", self.workdir / f"learned{k}.h5", *nights], "join.log")
         self._ask(list(self.REFERENCE), 1, f"reference{k}", k, flags)
         self.brain = {"slept": [m and m[0] for m in places or self.places], "nights": nights, "flags": flags}
         self._save()
