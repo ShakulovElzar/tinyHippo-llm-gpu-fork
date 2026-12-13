@@ -4466,3 +4466,14 @@ That the same bug caused the runaway at DG 12 is likely but was never shown. Ste
 Reported next to §104 on the same seeds: the difference of recall and AUC between DG 12 and DG 1. Four seeds cannot show that they are equal.
 **What a PASS gives:** the main memory result without the limit "DG 1%". The other 12% results keep the limit. It says nothing new about pattern separation in DG: in this path the codes come from EC LII.
 Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
+
+## §116. Two days of the live memory at 12% (DG 1%): the backend starts its own nights on the GPU (plan task 8; pre-registered 2026-12-13 14:40, before any run at 12%)
+
+**Why.** §113 used nights that were run by scripts, and several nights in a row were tested only at 1% (§109). This is the whole chain as an agent uses it, at the main scale.
+**Test.** `llm/bench/live_days.py SEED`. Day 1: `remember` 5 facts, `sleep(8)`; day 2: 5 more facts, `sleep(8)`, which replays all 10 (80 events). The backend starts each night on the GPU (`llm/gpu_night.py`), brings the spikes back, joins the nights
+and asks every question alone on the laptop CPU: the 14–15 questions of day 1 after night 1; all 28 and 18 off-topic after night 2. Facts `mem_t6_10.json`, seeds 2222, 2323, 2424, 2525 (new nights; the facts differ from §104).
+Seed 202 runs first with 1 round per night, only to check the chain. New and not tested on a GPU so far: `gpu_night.py`, `--noise-seed`, empty places.
+**Rules.** (a) Day 1 is kept: recall@1 of its facts after night 2, M − N ≥ 0.20 and M > N on 4/4. (b) Day 2 is learned: the same for its facts. (c) The chain runs from `remember` to the answer without a step by hand, 4/4.
+Reported: day 1 after night 1; AUC, right answers and answered off-topic questions at the fixed threshold 0.057 (§113); seconds.
+**It can fail:** the hippocampus is drawn again in night 2 for the new set of facts; at 12% the EC LV pattern of a place may change more than at 1%, then the two nights teach against each other.
+Prediction: (a) 88%, (b) 92%, (c) 80%.
