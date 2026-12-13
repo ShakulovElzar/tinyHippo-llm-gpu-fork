@@ -4467,7 +4467,7 @@ Reported next to §104 on the same seeds: the difference of recall and AUC betwe
 **What a PASS gives:** the main memory result without the limit "DG 1%". The other 12% results keep the limit. It says nothing new about pattern separation in DG: in this path the codes come from EC LII.
 Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
 
-## §116. Two days of the live memory at 12% (DG 1%): the backend starts its own nights on the GPU (plan task 8; pre-registered 2026-12-13 14:40, before any run at 12%)
+## §116. Two days of the live memory at 12% (DG 1%): the backend starts its own nights on the GPU (plan task 8; pre-registered 2026-12-13 14:32, before any run at 12%)
 
 **Why.** §113 used nights that were run by scripts, and several nights in a row were tested only at 1% (§109). This is the whole chain as an agent uses it, at the main scale.
 **Test.** `llm/bench/live_days.py SEED`. Day 1: `remember` 5 facts, `sleep(8)`; day 2: 5 more facts, `sleep(8)`, which replays all 10 (80 events). The backend starts each night on the GPU (`llm/gpu_night.py`), brings the spikes back, joins the nights
