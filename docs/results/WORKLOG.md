@@ -4127,6 +4127,21 @@ The check has no spiking cortex, and §94 shows that at 1% the spiking cortex lo
 **Limit of the claim.** This is protection by replay against overwriting. It does not show that sleep is better than the same events in wake. 1% is the pilot; the main test is 12% on the GPU.
 Prediction: PASS 65%, not decidable 20%.
 
+**Result (2026-12-13 03:56, 8 seeds, 1%, CPU; output `s103_forgetting.txt`): PASS.** Effect +0.265 (rule ≥ 0.15), positive 8/8, sign-flip p 0.0078.
+The test is valid: recall after night 1 is 0.39 against 0.10 without learning (+0.29, 8/8).
+
+| Facts | After night 1 | After night 2 | Change | Seeds | p |
+|---|---|---|---|---|---|
+| A1, replayed in both nights | 0.40 | 0.56 | +0.17 | 8/8 up | 0.0078 |
+| A2, replayed in night 1 only | 0.39 | 0.29 | −0.10 | 7/8 down | 0.016 |
+| B, replayed in night 2 only | 0.09 | 0.44 | +0.35 | 8/8 up | 0.0078 |
+
+The rows of the table are exploratory; only the difference between A1 and A2 was pre-registered.
+**Reading.** Facts that sleep goes on replaying get stronger while new facts are learned; facts that it stops replaying get weaker. The split was random, so replay is the cause of the difference.
+About two thirds of the effect is the gain of A1 and one third is the loss of A2. The loss is partial: A2 is still above no learning after 140 events without replay (+0.16, 7/8).
+The offline check predicted a larger loss (to 0.16–0.38 from 0.64–0.69); the spiking cortex starts lower, so it has less to lose.
+**Not shown:** that sleep is better than the same events in wake, and that the result holds at 12%. At 1% recall differs much between seeds (A1 after night 1: 0.17–0.75).
+
 ## §105. Are similar facts told apart, and does more sleep help? (plan task 5.3; pre-registered 2026-12-12 23:04, before any run)
 
 (§104 is kept for the 12% rerun of §91 on the GPU.)
