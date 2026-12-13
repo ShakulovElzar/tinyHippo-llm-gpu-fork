@@ -4190,3 +4190,5 @@ Reported: facts held = F · (M − N) / (1 − N), decoding in sleep, AUC for of
 Prediction: pilot G 80 passes 55%, G 40 passes 25%. If the pilot passes: F 10 holds 90%, F 15 60%, F 20 35%.
 **Correction before any result (05:51).** The model rounds EC LII to a multiple of G: 1,000 cells at G 40, 960 at G 80, 1,020 at G 60. The first start of G 80 stopped while the network was built, because the codes
 were made for 1,000 cells. Codes are now made per G with the same share of active cells (30%). 76 questions and off-topic questions per run. The rest of the plan is unchanged.
+**Second correction before any result (06:21).** Both pilot runs finished the simulation, then failed when the file was written: the fact files with 15 and 20 facts had no field `agent`. Nothing was saved and nothing was read.
+New fact files with the same texts: `llm/bench/mem_t6_{10,15,20}.json`. The whole chain (sleep, file, questions, score) was then checked on one short block per fact, and the pilot was started again with the same settings.
