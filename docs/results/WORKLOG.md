@@ -4348,6 +4348,20 @@ Script `out/em/p109_one.sh SEED`, scorer `analysis/score_p109.py`.
 Reported without a rule: the change of A1 and A2 over night 2, next to §103.
 Prediction: (a) 70%, (b) 85%, both 62%.
 
+**Result (2026-12-13 12:24, 8 seeds; output `s109_nights.txt`): both rules PASS.**
+
+| Facts | after night 1 | after night 2 | no learning |
+|---|---|---|---|
+| A1, replayed in both nights | 0.52 | 0.66 | 0.11 |
+| A2, replayed in night 1 only | 0.53 | 0.48 | 0.12 |
+| B, learned in night 2 | 0.07 | 0.38 | 0.11 |
+
+(a) Night 1 is kept: A2 after night 2, M − N +0.36, 8/8, p 0.0078. (b) Night 2 learns: B, M − N +0.27, 8/8, p 0.0078.
+Without a rule: A1 grows over night 2 (+0.14, 8/8), A2 falls a little (−0.04, 7/8 lower, p 0.039).
+**Reading.** The memory can learn new facts later and go on from the earlier nights; the old nights are not simulated again. The hippocampus drawn again in night 2 does not break the memory of night 1.
+The small loss of A2 is not comparable with §103 (−0.10): night 2 has half the rounds here.
+**Limits.** 1%, CPU. `--noise-seed` is not tested on the GPU. The synapses EC LII → EC LV stay silent in sleep by the design of the model; joining the nights is exact only because of this.
+
 ## §110. Forgetting without replay at 12% (DG 1%) (plan task 5.2; pre-registered 2026-12-13 10:25, before any run)
 
 **Question.** As §103 (1%, PASS), at the main scale and with correct weights on the GPU: is a fact that sleep goes on replaying protected, and one that it stops replaying partly overwritten by new facts?

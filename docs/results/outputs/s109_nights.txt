@@ -1,0 +1,13 @@
+606: A1 0.69 -> 0.81, no learning 0.08 | A2 0.53 -> 0.52, no learning 0.20 | B 0.09 -> 0.39, no learning 0.12
+707: A1 0.42 -> 0.48, no learning 0.17 | A2 0.58 -> 0.61, no learning 0.08 | B 0.06 -> 0.44, no learning 0.09
+808: A1 0.55 -> 0.67, no learning 0.11 | A2 0.42 -> 0.41, no learning 0.06 | B 0.04 -> 0.43, no learning 0.09
+909: A1 0.44 -> 0.56, no learning 0.06 | A2 0.69 -> 0.66, no learning 0.19 | B 0.07 -> 0.36, no learning 0.08
+1414: A1 0.34 -> 0.53, no learning 0.09 | A2 0.41 -> 0.20, no learning 0.05 | B 0.12 -> 0.44, no learning 0.18
+1515: A1 0.59 -> 0.84, no learning 0.17 | A2 0.51 -> 0.49, no learning 0.14 | B 0.03 -> 0.27, no learning 0.09
+1616: A1 0.54 -> 0.71, no learning 0.08 | A2 0.64 -> 0.58, no learning 0.17 | B 0.09 -> 0.40, no learning 0.11
+1717: A1 0.58 -> 0.67, no learning 0.08 | A2 0.42 -> 0.39, no learning 0.11 | B 0.08 -> 0.31, no learning 0.09
+mean after night 1 / after night 2 / no learning: A1 0.52 0.66 0.11 | A2 0.53 0.48 0.12 | B 0.07 0.38 0.11
+(a) A2 after night 2 - no learning: mean +0.357, positive 8/8, sign-flip p 0.0078
+(b) B after night 2 - no learning: mean +0.272, positive 8/8, sign-flip p 0.0078
+A1 change over night 2: mean +0.138, positive 8/8, sign-flip p 0.0078
+A2 change over night 2: mean -0.044, positive 1/8, sign-flip p 0.0391
