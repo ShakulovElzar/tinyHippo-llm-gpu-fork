@@ -4642,4 +4642,5 @@ Prediction: at least partly wiring 75%, learning claim 5%.
 **Secondary:** the same nights learned again at η 0.5 (`relearn.py`, laptop CPU), same definition of the edge.
 **It can fail:** F 10 itself can be below 0.80, because these are other facts than in §104 and §115.
 Prediction: edge 12 (45%), 10 (30%), 14 (20%), 16 (5%).
+**Order:** this section runs last, after §119, §120 and §121; the rules do not change.
 
