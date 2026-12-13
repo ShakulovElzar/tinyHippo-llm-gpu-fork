@@ -1,0 +1,29 @@
+[check] total host connections 85,152,725, on the GPU 84,867,650
+[check] GPU 0..55194 n 55,195: 41,175,470 conns, 0 differ (host delays: 29 distinct)
+[check] GPU 55195..56874 n 1,680: 1,197,840 conns, 0 differ (host delays: 10 distinct)
+[check] GPU 56875..57959 n 1,085: 1,085 conns, 0 differ (host delays: 1 distinct)
+[check] GPU 57960..89634 n 31,675: 8,570,919 conns, 0 differ (host delays: 52 distinct)
+[check] GPU 89635..97544 n 7,910: 1,303,126 conns, 0 differ (host delays: 52 distinct)
+[check] GPU 97545..100414 n 2,870: 238,210 conns, 0 differ (host delays: 10 distinct)
+[check] GPU 100415..101359 n 945: 50,085 conns, 0 differ (host delays: 10 distinct)
+[check] GPU 101360..113364 n 12,005: 1,092,455 conns, 0 differ (host delays: 3 distinct)
+[check] GPU 113365..257354 n 143,990: 28,654,010 conns, 0 differ (host delays: 67 distinct)
+[check] GPU 257355..259139 n 1,785: 55,335 conns, 0 differ (host delays: 52 distinct)
+[check] GPU 259140..260924 n 1,785: 55,335 conns, 0 differ (host delays: 52 distinct)
+[check] GPU 260925..262114 n 1,190: 84,490 conns, 0 differ (host delays: 52 distinct)
+[check] GPU 262115..269317 n 7,203: 1,944,810 conns, 0 differ (host delays: 3 distinct)
+[check] GPU 269318..270757 n 1,440: 46,080 conns, 0 differ (host delays: 10 distinct)
+[check] GPU 270758..271045 n 288: 14,400 conns, 0 differ (host delays: 9 distinct)
+[check] GPU 271046..272245 n 1,200: 240,000 conns, 0 differ (host delays: 1 distinct)
+[check] GPU 272246..272965 n 720: 144,000 conns, 0 differ (host delays: 1 distinct)
+[check] SUMMARY 0 of 84,867,650 connections differ
+
+start p115_one.sh 10 202 18:21
+p115 F10 202: >>> Total wall time: 616.2s cortex_probe: 192 questions x 5 arms in 119.2 s 18:33
+p115_f10_s202.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.28 sp/cell) | CA1 1.00 (0.90 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.22 sp/cell)
+p115_f10_s202_q.h5 D1: recall@1 0.36 (112 probes), confidence AUC question vs off-topic 0.61 (gap 0.009 / 0.006), EC LV 7.2 Hz
+p115_f10_s202_q.h5 D2: recall@1 0.62 (112 probes), confidence AUC question vs off-topic 0.71 (gap 0.014 / 0.007), EC LV 7.2 Hz
+p115_f10_s202_q.h5 D4: recall@1 0.79 (112 probes), confidence AUC question vs off-topic 0.86 (gap 0.027 / 0.007), EC LV 7.3 Hz
+p115_f10_s202_q.h5 M: recall@1 0.90 (112 probes), confidence AUC question vs off-topic 0.92 (gap 0.042 / 0.008), EC LV 7.1 Hz
+p115_f10_s202_q.h5 N: recall@1 0.12 (112 probes), confidence AUC question vs off-topic 0.55 (gap 0.007 / 0.007), EC LV 7.2 Hz
+queue done Sun Dec 13 18:33:58 UTC 2026

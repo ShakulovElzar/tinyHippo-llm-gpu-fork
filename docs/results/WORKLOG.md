@@ -4526,6 +4526,11 @@ Reported next to §104 on the same seeds: the difference of recall and AUC betwe
 **What a PASS gives:** the main memory result without the limit "DG 1%". The other 12% results keep the limit. It says nothing new about pattern separation in DG: in this path the codes come from EC LII.
 Prediction: step 0 (a) 93%, (b) 80%, (c) 85%; test, if step 0 passes, 90%.
 
+**Step 0 (2026-12-13 19:34, seed 202): passed.** Output `s115_dg12_pilot.txt`. (a) All **84,867,650 connections** on the GPU are right (sources, targets, weights, delays). (b) 80 sleep blocks and the questions finish, 0 spike-overflow messages; before the fix this network ran away (§77).
+(c) Decoding of the replayed fact in sleep: CA3, CA1, EC LII, EC LV 1.00.
+Calibration seed, not part of the test: recall@1 0.90 (DG 1%: 0.91), no learning 0.12 (0.06), AUC 0.92 (0.84). One run takes 12 min (DG 1%: 10.5), 4.5 GB of memory is enough; only the check of every connection is slow (31 min, 12 GB of GPU memory).
+**This closes the open cause of §77:** with the block bug fixed, DG 12 runs normally. The four test seeds follow after the live tests (§116, §118).
+
 ## §116. Two days of the live memory at 12% (DG 1%): the backend starts its own nights on the GPU (plan task 8; pre-registered 2026-12-13 14:32, before any run at 12%)
 
 **Why.** §113 used nights that were run by scripts, and several nights in a row were tested only at 1% (§109). This is the whole chain as an agent uses it, at the main scale.
@@ -4557,6 +4562,21 @@ Talk 2: seven questions in other words, each in a new session without the first 
 **What belongs to Claude and not to the memory:** `recall` returns up to 3–5 of the 6 facts and Claude reads their texts, so it can pass over a wrong first hit and says "I don't know" by itself (at 1% the memory has no threshold, §108). For the antibiotics Claude itself put the word "penicillin" into the cue.
 So the right answers of Claude are not a measure of the memory; the first hit is. One talk, one seed.
 **Next:** the same talk at 12%, where the memory is right in 97% of the cases and has a threshold (§113), with nights on the GPU after its queue.
+
+**At 12% (DG 1%)** (seed 202, 19:34–19:43; `s117_talk_12pct.txt`). The same script, now with the importance of §118 in `remember`. The backend started the night on the GPU by itself (`llm/gpu_night.py`, first real use): 5.5 min with the copying. Questions on the laptop CPU, about 20 s per `recall`.
+
+| Question | what the memory gave | Claude |
+|---|---|---|
+| city | nothing for the first cue, the right fact for the second | right ("probably Lisbon, is that still right?") |
+| wedding of the sister | the right fact, nothing else | right |
+| antibiotics | the right fact, nothing else (two cues) | right |
+| food for the dog | the right fact, nothing else | right |
+| day of the music lesson | the right fact, nothing else | right |
+| brand of the car (never said) | nothing (two cues) | "I don't have anything saved" |
+| name of the brother (never said) | nothing (two cues) | "I don't know" |
+
+**Reading.** At 1% Claude had to pick the right fact out of a list. At 12% the memory itself gives only the right fact or stays silent: every fact it returned was right, and it was silent on all four cues about things never said. This is the goal of plan task 8: an LLM with a spiking hippocampus and cortex as its memory.
+**Limits.** One talk, one seed, 6 facts, DG 1%. For the brother's name Claude said that nothing is saved about the family, although the wedding of the sister is: a silent memory is not proof that a fact was never stored.
 
 ## §118. The LLM gives a fact its importance (plan task 3, step 3 b = L6; pre-registered 2026-12-13 17:45, before any run)
 

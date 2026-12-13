@@ -1,0 +1,87 @@
+model claude-opus-5-5, scale 12, seed 202, 8 rounds of sleep
+
+USER: Hi! I just moved to Lisbon, I work there as a marine biologist.
+   tool: remember {'fact': 'The user recently moved to Lisbon, Portugal.', 'importance': 0.6}
+   tool: remember {'fact': 'The user works as a marine biologist in Lisbon.', 'importance': 0.6}
+   memory: stored as 44f1631f9b12
+   memory: stored as ea31f3f1ca82
+CLAUDE (4 s): Welcome to Lisbon! It's a great place for a marine biologist. You've got the Tagus estuary, the Atlantic coast, and the Arrábida Marine Park just south of the city. I'll remember that you've moved there and what you do. How's the move going so far? Is there anything I can help with as you settle in, either for work or for daily life?
+
+USER: My sister Clara is getting married in Porto on the 14th of June.
+   tool: remember {'fact': "The user's sister Clara is getting married in Porto on 14 June.", 'importance': 0.8}
+   memory: stored as b52fb4c801a3
+CLAUDE (3 s): That's lovely news, congratulations to Clara! I've noted that her wedding is in Porto on June 14th. You're lucky it's an easy trip from Lisbon. The train takes about 3 hours. Do you need help with any planning, like travel, a gift, or a speech?
+
+USER: By the way, I am allergic to penicillin, keep that in mind.
+   tool: remember {'fact': 'The user is allergic to penicillin (health/safety: important).', 'importance': 0.95}
+   memory: stored as 9e0ad342c43a
+CLAUDE (4 s): Noted. I've saved your penicillin allergy as a high-priority memory. Now that you're in Portugal, it's useful to know how to say it in Portuguese: **"Sou alérgico/a à penicilina."** Make sure it's in your records when you register with a doctor or at a *centro de saúde*. Some related antibiotics, like amoxicillin, can also cause a reaction, so check with a doctor or pharmacist before taking any new antibiotic.
+
+USER: My dog Bruno only eats salmon food, he hates chicken.
+   tool: remember {'fact': "The user's dog Bruno only eats salmon-based dog food and hates chicken.", 'importance': 0.5}
+   memory: stored as 342b4ed5e6c9
+CLAUDE (3 s): Got it: Bruno is a salmon-only dog and won't touch chicken. Fitting for a marine biologist's dog! I'll keep it in mind if you ever need help picking food or treats for him, or planning for someone to look after him, like during Clara's wedding weekend.
+
+USER: I started to learn the cello, my lessons are on Thursdays.
+   tool: remember {'fact': 'The user started learning the cello; their cello lessons are on Thursdays.', 'importance': 0.5}
+   memory: stored as b89ba18cad81
+CLAUDE (3 s): How exciting, the cello is a beautiful instrument to learn! I've noted that your lessons are on Thursdays. How are the first lessons going? I'm happy to help with practice routines or beginner pieces, or to cheer you on through the squeaky early stage.
+
+USER: Nice weather today, isn't it?
+CLAUDE (2 s): I can't actually see outside, but Lisbon is famous for its sunshine, so I'd believe it! A nice day is a good excuse to take Bruno along the riverfront in Belém, or maybe practise some cello by an open window. Are you making any plans to enjoy it?
+
+--- night: 330 s; a new session, the conversation above is gone ---
+
+USER: Which city do I live in?
+   tool: recall {'cue': 'live in city'}
+   memory: no matching memories
+   tool: recall {'cue': 'home address hometown where user lives'}
+   memory: [44f1631f9b12] (score 0.07) The user recently moved to Lisbon, Portugal.
+CLAUDE (40 s): I have a note that you recently moved to Lisbon, Portugal, so that's probably where you live now. Is that still right?
+
+USER: When is Clara's wedding?
+   tool: recall {'cue': 'Clara wedding'}
+   memory: [b52fb4c801a3] (score 0.12) The user's sister Clara is getting married in Porto on 14 June.
+CLAUDE (20 s): Your sister Clara is getting married on 14 June in Porto.
+
+USER: The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+   tool: recall {'cue': 'allergy antibiotics penicillin', 'k': 5}
+   tool: recall {'cue': 'medication health condition pregnant', 'k': 5}
+   memory: [9e0ad342c43a] (score 0.19) The user is allergic to penicillin (health/safety: important).
+   memory: [9e0ad342c43a] (score 0.07) The user is allergic to penicillin (health/safety: important).
+CLAUDE (40 s): Yes. My notes say **you're allergic to penicillin**. Tell your doctor before they write the prescription. Penicillin-type antibiotics like amoxicillin and ampicillin are very common, and some related antibiotics can occasionally cause a reaction too. If you can, describe what happened when you reacted, like a rash, swelling or trouble breathing. That helps them choose a safe alternative.
+
+Here are some other things worth mentioning:
+- Any other drug allergies or bad reactions you've had
+- Medicines you're taking now, including supplements and birth control. Some antibiotics interact with them.
+- Whether you're pregnant, could be, or are breastfeeding
+- Any kidney or liver problems
+- Whether you've taken antibiotics recently
+
+Let me know if there's anything else about your health you'd like me to remember for next time.
+
+USER: I am in the pet shop. What should I buy for Bruno?
+   tool: recall {'cue': 'Bruno', 'k': 5}
+   memory: [342b4ed5e6c9] (score 0.06) The user's dog Bruno only eats salmon-based dog food and hates chicken.
+CLAUDE (22 s): I have a note that Bruno only eats **salmon-based dog food** and hates chicken. So grab a salmon-based food, and check the ingredient list for chicken, which a lot of "fish" foods also contain. The same goes for treats: look for salmon or other fish-based ones without chicken.
+
+Do you need anything else for him while you're there, like toys or a new bed? I don't have notes on anything else he needs.
+
+USER: On which day do I have my music lesson?
+   tool: recall {'cue': 'music lesson day'}
+   memory: [b89ba18cad81] (score 0.09) The user started learning the cello; their cello lessons are on Thursdays.
+CLAUDE (21 s): Your music lesson is on Thursdays. According to my notes, that's your cello lesson.
+
+USER: What brand is my car?
+   tool: recall {'cue': 'my car brand'}
+   memory: no matching memories
+   tool: recall {'cue': 'vehicle drive make model'}
+   memory: no matching memories
+CLAUDE (46 s): I don't have anything saved about your car, and I couldn't find it under any of the words I searched for. If you tell me the brand, I'll save it for next time.
+
+USER: What is my brother's name?
+   tool: recall {'cue': 'brother name'}
+   memory: no matching memories
+   tool: recall {'cue': 'sibling family'}
+   memory: no matching memories
+CLAUDE (39 s): I don't know your brother's name. I searched my memory and there's nothing saved about him or anyone else in your family. If you tell me his name, I can save it for next time.
