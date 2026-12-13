@@ -4632,3 +4632,14 @@ Prediction: (a) 85%, (b) 50%.
 Prediction: at least partly wiring 75%, learning claim 5%.
 **Not repeated:** §67, §74c, §74e, §78 (12% parts). Their questions are answered with right connections by §115 (memory after the cut, learned in sleep), §120 (sleep gain) and §113, §116, §117 (LLM). The old 12% numbers must not be cited.
 
+## §122. How many facts does the memory hold at 80%? The ladder 10, 12, 14, 16 at 12%, true DG (plan task 6; pre-registered 2026-12-13 19:58, before any run)
+
+**Why.** 10 facts are recalled at 0.91 (§104), 20 at 0.33 (§112). The edge lies between them and is not known.
+**Config.** As §112 (CA3 groups G = 3.5 F, Schaffer in-degree K = 500 · 35 / G, 8 rounds of sleep, η 0.1), with the true 12% DG. The facts are nested: the first F of `mem_t6_20.json`, each with its 2–3 questions, and the same 18 off-topic questions. Seeds 2222, 2323, 2424, 2525; all four steps on every seed. Script `out/em/p122_one.sh F SEED`.
+**Checked first:** a search on the codes finds the right fact for every question or nearly so; the input does not set the limit.
+**Reported result (the edge):** the largest F for which the mean recall@1 M over the four seeds is ≥ 0.80 and also every smaller F of the ladder is ≥ 0.80. Next to it for every F: recall per seed, no learning, facts held = F · (M − N) / (1 − N), dose curve, AUC for off-topic questions.
+**Rule for "more than ten":** the edge is called above 10 only if M ≥ 0.80 on average and ≥ 0.70 on every seed at F 12 or more.
+**Secondary:** the same nights learned again at η 0.5 (`relearn.py`, laptop CPU), same definition of the edge.
+**It can fail:** F 10 itself can be below 0.80, because these are other facts than in §104 and §115.
+Prediction: edge 12 (45%), 10 (30%), 14 (20%), 16 (5%).
+

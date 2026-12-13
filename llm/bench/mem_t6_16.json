@@ -1,0 +1,120 @@
+{
+ "source": "the facts of out/nous/mem20.json, text only (WORKLOG 106)",
+ "agent": "capacity-test",
+ "exported_at": "2026-12-13",
+ "n_slots": 20,
+ "memories": [
+  {
+   "id": "c0",
+   "text": "Glenn L. Martin Company was founded by Glenn L. Martin.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 0
+  },
+  {
+   "id": "c1",
+   "text": "Ian Marter died in the city of London.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 1
+  },
+  {
+   "id": "c2",
+   "text": "Katniss Everdeen was created by Suzanne Collins.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 2
+  },
+  {
+   "id": "c3",
+   "text": "Princess Alice, Duchess of Gloucester is affiliated with the religion of Anglicanism.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 3
+  },
+  {
+   "id": "c4",
+   "text": "Edward Cullen was performed by Robert Pattinson.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 4
+  },
+  {
+   "id": "c5",
+   "text": "Macbeth was created by William Shakespeare.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 5
+  },
+  {
+   "id": "c6",
+   "text": "Shawn Bradley plays the position of center.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 6
+  },
+  {
+   "id": "c7",
+   "text": "The author of Red Storm Rising is Tom Clancy.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 7
+  },
+  {
+   "id": "c8",
+   "text": "Meilen Tu is a citizen of the United States of America.",
+   "category": "person",
+   "created_at": "2026-12-13",
+   "slot": 8
+  },
+  {
+   "id": "c9",
+   "text": "The author of Rising is Tom Clancy.",
+   "category": "concept",
+   "created_at": "2026-12-13",
+   "slot": 9
+  },
+  {
+   "id": "c10",
+   "text": "Mount Fuji is located in Japan.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 10
+  },
+  {
+   "id": "c11",
+   "text": "The Danube flows into the Black Sea.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 11
+  },
+  {
+   "id": "c12",
+   "text": "Marie Curie was born in Warsaw.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 12
+  },
+  {
+   "id": "c13",
+   "text": "The Eiffel Tower was designed by Gustave Eiffel.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 13
+  },
+  {
+   "id": "c14",
+   "text": "Johann Sebastian Bach was born in Eisenach.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 14
+  },
+  {
+   "id": "c15",
+   "text": "The Amazon river flows through Brazil.",
+   "category": "synthetic",
+   "created_at": "2026-12-13",
+   "slot": 15
+  }
+ ]
+}
