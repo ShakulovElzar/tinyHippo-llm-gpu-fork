@@ -4976,6 +4976,12 @@ The predictions (a) 85% and (b) 70% were wrong.
 
 **The true DG makes the 20-fact memory weaker:** 0.19 against 0.33 at DG 1% (§112) on the same seeds, codes and questions, lower on 4/4. The event is weaker (7% against 10% of the own cells); CA3 and CA1 also fire less (0.20 against 0.26 and 0.76 against 0.84 spikes per cell).
 At 10 facts the same change costs 0.02 (§115). So the DG does influence sleep in this model; how, was not tested. The connections of this setting (70 groups with the true DG) were not read back one by one.
+**Why, found the same evening (2026-12-14 22:28, seeds 2323 and 2525, recorded nights; `out/em/p132_home.py`, `p132_ca1.py`).**
+- **A ceiling in the wiring.** An EC LII cell that is in the codes of several facts gets its grouped CA1 inputs from one of them only, drawn at random (§88). So a fact can wake only its "home" cells: 1,112 of 3,600 (31% of the code) at 10 facts, 593 of 3,591 (16.5%) at 20. Code cells with another home fire no more than cells outside the code (0.020 against 0.025; 0.028 against 0.027).
+  At gain 2.0 the event is already near this ceiling: 0.92 of the home cells fire at 10 facts, 0.53 at 20. The number of home cells per fact falls as 1 / F, so the total number of taught cells stays the same however many facts are stored.
+- **The cells that answer to many facts are the most excitable ones:** their constant current `I_e` (drawn from N(0, 1.5), clipped at ±3) is +2.4 to +2.9 against about −0.2 for the others; it separates the two kinds with AUC 0.99. The guess about `--het 0.30` above is replaced by this.
+- **The direct repair does not work:** if a cell got 35 inputs from each of its facts, the burst of the whole CA1 at 30–60 ms (0.65 spikes per cell in the groups of the other facts) would give it about 9 mV per fact, about 45 mV at 20 facts, more than its own fact gives (20 mV).
+
 **What follows.** The number in the overview for 20 facts becomes 19% (gain 1.3) and 23% (gain 2.0) with the true DG. More gain alone is not the way to more memory.
 
 ## §129. Is the weak sleep event enough to explain the limit at 20 facts? The twin with the model's events (exploratory, 2026-12-14 11:00, before any run; no rule)
@@ -5094,3 +5100,17 @@ Prediction: PASS 35%, smaller effect 15%, FAIL 50%.
 - The sentence about the passport held two facts (the date it expires and the date of the flight), and Claude stored them as two in 40 of 40 sessions. It is now "My passport expires on the 2nd of March, I must renew it before then.", with three of its four questions changed. A vector search still finds the right fact for all 64 questions.
 - A sentence that is stored as two facts is told again up to 40 times instead of 5. The epilepsy sentence needed this (6 sessions with two facts in all). So the test says nothing about a fact that Claude splits.
 The nights wait for the GPU.
+
+## §132. Sparser codes: 20 facts with codes on 10% of the EC LII cells instead of 30% (more memory, plan step 10; pre-registered 2026-12-14 22:32, before any run)
+
+**Why.** §128 found that a fact can teach only 16.5% of its code at 20 facts, because codes take 30% of the cells and a cell in six codes works for one fact only. With codes on 10% of the cells a cell is in two codes, and about 40% of a code can be taught. The question also wakes fewer cells that were taught for other facts.
+**Twin estimate** (exploratory, with the real homes, the measured firing of home cells and the excitable cells as leak; noise 35; seeds 2222, 2323): 30% codes 0.23 (model 0.19); 10% codes 0.41 to 0.70 at gain 1.3 and 0.66 to 0.91 at gain 2.0, depending on how the noise of a sparser question grows. At 30% and gain 2.0 the twin gives 0.44 and the model 0.23, so the estimate can be too high.
+**Config.** §128, only the code files differ: the same texts, projection and questions, the best 1,197 cells instead of 3,591 (`analysis/make_ec_codes.py`). A question wakes three times fewer cells, so the weight of EC LII → EC LV during the questions (4 mV) may have to grow. No model code is changed. Script `out/em/p132_one.sh`.
+Checked first: the code of every question is closest to the code of its own fact (seeds 2222, 2323: 58 of 58; overlap 0.56 with it, 0.23 with the best other; at 30%: 0.70 and 0.44).
+**Pilot** (seed 202, not counted): sleep gain 1.3 and 2.0, question weight 4, 8 and 12. The pair with the highest recall@1 is frozen for the test (a tie: the smaller gain, then the smaller weight). **Gate:** recall@1 ≥ 0.40; otherwise no test.
+**Test:** seeds 2222, 2323, 2424, 2525 with the frozen pair. Two controls on the nights of §128 with the same gain: (C1) old questions at the new weight, (C2) 10% questions at the new weight.
+**Rules** (4 seeds). (a) Sparser codes help: recall@1 − recall@1 of §128 at the same sleep gain ≥ 0.15 and above 0 on 4/4. (b) More than ten: facts held, F · (M − N) / (1 − N), larger than at 10 facts with 30% codes and the same gain (§115 or §120) on 4/4.
+(c) Reported: recall ≥ 0.80? AUC, dose, shares per event. If C1 or C2 alone gives half of the gain or more, the gain is not credited to the night.
+**It can fail:** the questions become noisier with fewer cells; the excitable cells stay; the twin overrates gain 2.0.
+Prediction: gate 75%, (a) 70%, (b) 35%.
+**Order:** the pilot goes before the rest of §122, the test after §122. The box runs all of it alone; the choice is made by the script with the rule above.
