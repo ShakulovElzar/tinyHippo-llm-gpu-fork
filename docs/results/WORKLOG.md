@@ -5099,7 +5099,19 @@ Prediction: PASS 35%, smaller effect 15%, FAIL 50%.
 **Two changes, both before any night at 12%:**
 - The sentence about the passport held two facts (the date it expires and the date of the flight), and Claude stored them as two in 40 of 40 sessions. It is now "My passport expires on the 2nd of March, I must renew it before then.", with three of its four questions changed. A vector search still finds the right fact for all 64 questions.
 - A sentence that is stored as two facts is told again up to 40 times instead of 5. The epilepsy sentence needed this (6 sessions with two facts in all). So the test says nothing about a fact that Claude splits.
-The nights wait for the GPU.
+
+**Result of part C (2026-12-15 00:15, 12 seeds, nights on the GPU, questions on the laptop; outputs `s131_c_score.txt`, `s131_c_nights.json`): PASS.**
+
+| Recall@1, 12 seeds | equal night | night by Claude's importance | change | above 0 | exact p |
+|---|---|---|---|---|---|
+| 2 critical facts (2 → 5.0 replays) | 0.51 | **0.75** | **+0.24** (rule ≥ 0.15) | 8/12, 3 the same, 1 worse | 0.0078 (rule < 0.01) |
+| 8 ordinary facts (2 → 1.2 replays) | 0.54 | 0.34 | −0.20 | 1/12 | 0.0049 |
+
+Above 0 for 10 of the 12 critical facts (rule ≥ 9); not for the tax return (−0.25) and the bicycle brakes (−0.12). The graded margin of the critical facts grows on 11 of 12 seeds (+0.015, p 0.0010).
+Every night was checked against the flags and code files made before the run; every night has 20 events.
+**Reading.** The whole chain works: Claude hears a sentence, calls it important, sleep repeats it more often, and the cortex remembers it better. The size is the one of importance set by hand (+0.22 in §119, +0.24 in §124). §118 failed with two fixed facts on four seeds; the result of §118 stays as it is.
+**Limits.** The p is close to the limit. The critical facts were chosen by us to be clearly critical; a fact that Claude splits in two was told again (see above). One night of 20 events with ten facts. The price is the same as in §114: the ordinary facts lose 0.20. The prediction (PASS 35%) was too low.
+The questions ran in two parts, because the first task met the time limit of 2 hours after 9 seeds; the other 3 seeds ran with the same command. No seed was looked at to decide anything.
 
 ## §132. Sparser codes: 20 facts with codes on 10% of the EC LII cells instead of 30% (more memory, plan step 10; pre-registered 2026-12-14 22:32, before any run)
 
@@ -5114,3 +5126,12 @@ Checked first: the code of every question is closest to the code of its own fact
 **It can fail:** the questions become noisier with fewer cells; the excitable cells stay; the twin overrates gain 2.0.
 Prediction: gate 75%, (a) 70%, (b) 35%.
 **Order:** the pilot goes before the rest of §122, the test after §122. The box runs all of it alone; the choice is made by the script with the rule above.
+
+**Pilot (2026-12-14 23:51, seed 202; not counted): the gate is passed.** No runaway, decoding of the replayed fact in sleep 1.00 in all four regions.
+
+| recall@1 at question weight | 4 | 8 | 12 | no learning | own cells per event | other cells |
+|---|---|---|---|---|---|---|
+| gain 1.3 | 0.28 | 0.44 | 0.45 | 0.07–0.10 | 14% | 3.1% |
+| gain 2.0 | 0.36 | 0.58 | **0.61** | 0.09–0.11 | 25% | 9.0% |
+
+EC LV fires at 1.9, 6.4 and 11.3 Hz at the three weights (7 Hz in the old setting). Frozen by the script for the test: **gain 2.0, weight 12**. With 30% codes on this seed: 0.29 (§112, DG 1%, gain 1.3).

@@ -1,0 +1,17 @@
+# WORKLOG 131 C: analysis/score_p131.py, 12 seeds, true 12% DG; nights on the GPU box, questions on the laptop
+3838: critical 0.50 -> 0.75 (+0.25), others 0.56 -> 0.31 (-0.25), margin of the critical +0.016
+3939: critical 0.62 -> 1.00 (+0.38), others 0.56 -> 0.25 (-0.31), margin of the critical +0.013
+4040: critical 0.75 -> 0.75 (+0.00), others 0.31 -> 0.44 (+0.12), margin of the critical +0.018
+4141: critical 0.62 -> 0.62 (+0.00), others 0.62 -> 0.31 (-0.31), margin of the critical +0.012
+4242: critical 0.25 -> 0.62 (+0.38), others 0.62 -> 0.19 (-0.44), margin of the critical +0.032
+4343: critical 0.50 -> 1.00 (+0.50), others 0.62 -> 0.62 (+0.00), margin of the critical +0.009
+4444: critical 0.25 -> 0.75 (+0.50), others 0.56 -> 0.31 (-0.25), margin of the critical +0.018
+4545: critical 0.50 -> 0.75 (+0.25), others 0.62 -> 0.50 (-0.12), margin of the critical +0.016
+4646: critical 0.50 -> 0.75 (+0.25), others 0.44 -> 0.25 (-0.19), margin of the critical +0.019
+4747: critical 0.62 -> 0.50 (-0.12), others 0.44 -> 0.31 (-0.12), margin of the critical -0.001
+4848: critical 0.50 -> 0.50 (+0.00), others 0.69 -> 0.25 (-0.44), margin of the critical +0.004
+4949: critical 0.50 -> 1.00 (+0.50), others 0.44 -> 0.31 (-0.12), margin of the critical +0.027
+critical, recall: mean change +0.240, above 0 on 8/12 seeds, sign-flip p 0.0078
+critical, margin: mean change +0.015, above 0 on 11/12 seeds, sign-flip p 0.0010
+others, recall: mean change -0.203, above 0 on 1/12 seeds, sign-flip p 0.0049
+per critical fact: 0:+0.38 1:+0.12 2:+0.50 3:+0.25 4:+0.12 5:+0.50 6:+0.12 7:-0.25 8:+0.50 9:+0.38 10:+0.38 11:-0.12 | above 0 for 10/12
