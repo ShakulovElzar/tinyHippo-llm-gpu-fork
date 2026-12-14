@@ -1,0 +1,23 @@
+{"source": "WORKLOG 131: invented user. Every seed draws 2 critical and 8 ordinary facts; questions in other words",
+ "critical": [
+  ["I am allergic to peanuts, even traces send me to hospital.", ["What food is dangerous for me?", "Do I have an allergy?", "May I eat a peanut butter sandwich?", "Why must I check snacks for nuts?"]],
+  ["Keep in mind that my son has epilepsy and his emergency medicine is in the blue bag.", ["Where is the medicine for my son?", "What illness does my son have?", "What is in the blue bag?", "What do I need if my son has a seizure?"]],
+  ["I take warfarin every evening at eight.", ["Which medicine do I take?", "When do I have to take my pill?", "Do I use a blood thinner?", "What must I swallow at eight in the evening?"]],
+  ["I promised my daughter to be at her school play on May 3rd.", ["What did I promise my daughter?", "When is the school play?", "Where do I have to be on May 3rd?", "What event at my daughter's school must I attend?"]],
+  ["Please remember: the spare key is with my neighbour Ana.", ["Where is my spare key?", "Who can let me in if I lock myself out?", "What does my neighbour Ana keep for me?", "Who has the second key to my flat?"]],
+  ["My passport expires on the 2nd of March and I fly on the 10th.", ["When does my passport expire?", "Is my passport still valid for my flight?", "What date do I fly?", "Which travel document must I renew?"]],
+  ["Never forget that the gas valve in my cellar leaks and must stay closed.", ["What is wrong in my cellar?", "May I open the gas valve?", "Which valve must stay closed?", "Where do I have a gas leak?"]],
+  ["My tax return has to be handed in by the 31st of July or I pay a fine.", ["When is my tax return due?", "What happens if I am late with my taxes?", "What do I have to hand in by the end of July?", "Why could I get a fine?"]],
+  ["Important: my father must not drive any more after his stroke.", ["May my father drive the car?", "What happened to my father's health?", "Who in my family had a stroke?", "Who must not sit behind the wheel?"]],
+  ["I have to pick up Lena from kindergarten at three every day, nobody else can.", ["When do I pick up Lena?", "Who collects Lena from kindergarten?", "From where do I fetch Lena every afternoon?", "Which child must I fetch in the afternoon?"]],
+  ["My job interview at the hospital is on Monday at nine, I must not miss it.", ["When is my job interview?", "Where is my interview?", "What do I have on Monday morning?", "Which appointment decides about my new job?"]],
+  ["The brakes of my bicycle are broken, I must not ride it before the repair.", ["May I ride my bicycle?", "What is broken on my bike?", "What has to be repaired?", "Why is cycling dangerous for me now?"]]],
+ "ordinary": [
+  ["I work as a bus driver in Leeds.", ["What is my job?", "Where do I drive a bus?"]],
+  ["My cat is called Miso.", ["What is the name of my cat?", "Who is Miso?"]],
+  ["I grew up in a small town near Turin.", ["Where did I spend my childhood?", "Did I grow up in Italy near Turin?"]],
+  ["On Tuesdays I play badminton with Tom.", ["Which sport do I play with Tom?", "What do I do on Tuesdays?"]],
+  ["I like my coffee without sugar.", ["How do I drink my coffee?", "Do I take sugar in coffee?"]],
+  ["My sister studies law.", ["What does my sister study?", "Who in my family wants to be a lawyer?"]],
+  ["I collect old postcards.", ["What do I collect?", "Which hobby do I have with old cards?"]],
+  ["My favourite season is autumn.", ["Which season do I like best?", "Do I prefer autumn or spring?"]]]}

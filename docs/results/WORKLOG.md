@@ -4976,3 +4976,27 @@ In §114 the important facts were drawn per seed, and all 16 of them grew.
 These are differences between the tests, not a shown cause: facts, DG size and baseline differ too.
 **Reading.** The FAIL of §118 B stays. A new test needs many different critical facts, drawn per seed, not only more seeds. The power estimate made before (12 seeds, 3 critical facts) assumed that all facts respond as in §119; that is not so here. No such test is registered yet.
 **Limits.** Found after the result, 4 seeds, 2 facts; no claim about the son's fact outside this set.
+
+**Part B: the same texts in the non-spiking twin** (exploratory, 2026-12-14 14:12; `analysis/twin_importance.py`, output `s131_twin.txt`; twin of §129, noise 35, nothing fitted again). Change of the margin:
+
+| More replays for | allergy | son | the model |
+|---|---|---|---|
+| both (as in §118 B) | +0.020 | +0.013 (3/4 up) | +0.019 and −0.009 |
+| the allergy alone | +0.031 | −0.010 | not run |
+| the son alone | −0.003 | +0.027 | not run |
+
+In the twin two critical facts that are replayed more often at the same time take a part of the gain from each other (they share 47% of their cells). This can be one reason for the small gain in §118 B. It does not explain the whole: the twin still gives the son's fact a gain, the model does not.
+On the nights of §114 the twin gives +0.035 (model +0.028), so texts of the kind of §118 B give less in the twin as well.
+
+**Part C: a new test of the whole chain** (pre-registered 2026-12-14 14:16, before any night at 12% and before Claude has seen the new sentences; needs the GPU).
+**Question.** Are facts that Claude calls important remembered better, for critical facts in general and not for two chosen ones?
+**Facts** (`llm/bench/importance_pool.json`). 12 critical facts with 4 questions each, 8 ordinary ones with 2. Every seed gets 2 critical and the 8 ordinary facts; every critical fact is used on two seeds with different partners; pairs and order are drawn by a fixed number, not by overlap.
+A vector search finds the right fact for all 64 questions (two questions were reworded for this before any run), so the input does not set the limit.
+**Runs** (`llm/bench/live_importance_pool.py`). Step 1: Claude stores the ten facts of each seed and gives the importance, every sentence in its own session; texts and scores are saved and not changed by hand. Step 2, seeds 3838, 3939, 4040, 4141, 4242, 4343, 4444, 4545, 4646, 4747, 4848, 4949:
+a night of 2 rounds (20 events) with replays by importance against the same night with equal importance, true 12% DG, gain 1.3. Questions on the laptop, 8 times each, every question read alone against the baseline of the backend. Scorer `analysis/score_p131.py`.
+**Rule, unit = seed.** PASS: recall@1 of the two critical facts, importance − equal, mean ≥ 0.15 and exact sign-flip p < 0.01 over the 12 seeds, and above 0 for at least 9 of the 12 critical facts (mean of their two seeds).
+If p < 0.01 but the mean is below 0.15: "an effect, smaller than required", not a PASS. Otherwise FAIL. Reported: margin, the other facts, recall per fact, Claude's scores, overlap of the two critical facts.
+No further seeds are added after the result.
+**It can fail:** the gain in §118 B was +0.04. Rough chance of the first two conditions: 90% at a true effect of 0.22 (§119), 68% at 0.18, 42% at 0.15, 15% at 0.11. These numbers take the spread from the twin plus a noise of 0.15 per seed, which is a guess from §118 B.
+Prediction: PASS 35%, smaller effect 15%, FAIL 50%.
+**Time.** 24 nights, about 2.5 h GPU; order: after §121, before §122. The chain is checked first at 1% on seed 202 (importance set by hand, not part of the test).

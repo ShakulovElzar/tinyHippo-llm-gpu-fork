@@ -1,0 +1,12 @@
+fresh cells, more replays for both: allergy margin change per seed +0.026 +0.015 +0.014 +0.026, mean +0.020 | hits +0.41
+fresh cells, more replays for both: son margin change per seed +0.009 +0.025 +0.027 -0.011, mean +0.013 | hits +0.30
+fresh cells, more replays for allergy only: allergy margin change per seed +0.028 +0.031 +0.035 +0.030, mean +0.031 | hits +0.51
+fresh cells, more replays for allergy only: son margin change per seed -0.007 -0.007 -0.002 -0.023, mean -0.010 | hits -0.20
+fresh cells, more replays for son only: allergy margin change per seed -0.001 -0.007 -0.005 +0.000, mean -0.003 | hits -0.08
+fresh cells, more replays for son only: son margin change per seed +0.029 +0.035 +0.035 +0.009, mean +0.027 | hits +0.56
+fixed cells, more replays for both: allergy margin change per seed +0.027 +0.014 +0.015 +0.029, mean +0.021 | hits +0.42
+fixed cells, more replays for both: son margin change per seed +0.010 +0.024 +0.025 -0.014, mean +0.011 | hits +0.28
+fixed cells, more replays for allergy only: allergy margin change per seed +0.030 +0.029 +0.035 +0.033, mean +0.032 | hits +0.52
+fixed cells, more replays for allergy only: son margin change per seed -0.007 -0.008 -0.002 -0.026, mean -0.011 | hits -0.23
+fixed cells, more replays for son only: allergy margin change per seed -0.002 -0.006 -0.006 -0.000, mean -0.003 | hits -0.07
+fixed cells, more replays for son only: son margin change per seed +0.031 +0.034 +0.033 +0.007, mean +0.026 | hits +0.55
