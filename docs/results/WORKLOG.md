@@ -4711,6 +4711,18 @@ Prediction: (1) 90%, (2) 95%, (3) 85%.
 **Reading.** As with the small DG: more sleep separates two similar facts, from 0.72 to 0.95. The difference to §111 is 0.02 ("about the same" by the limit set above). The similar partner stays the most likely error (0.04 against 0.01 for another fact, 8/8, p 0.0078).
 The twin without spikes reaches the same share on the same seeds (0.96, §126), so this is the learning rule with the replay schedule; the larger DG does not separate the facts better.
 
+**Result of (3) `forget` (2026-12-14 05:07, 8 seeds, GPU, true 12% DG; output `s119_forget.txt`): PASS.** Effect +0.34 (rule ≥ 0.15), 8/8, p 0.0078 (§110, DG 1%: +0.37). Valid: after night 1 both groups are far above no learning.
+
+| Facts | after night 1 | after night 2 | no learning |
+|---|---|---|---|
+| A1, replayed in both nights | 0.80 | 0.98 | 0.12 |
+| A2, replayed in night 1 only | 0.83 | 0.67 | 0.08 |
+| B, replayed in night 2 only | 0.10 | 0.96 | 0.12 |
+
+**Reading.** The same as with the small DG: a fact that sleep goes on replaying is kept and grows, a fact that it stops replaying is partly overwritten (−0.16, 8/8), and four new facts are learned in one night.
+
+**§119 as a whole:** similar facts and forgetting pass with the true DG, importance keeps its size but misses p < 0.01 (§124 decides on new seeds). In all three the main number differs from DG 1% by less than 0.10.
+
 ## §120. Why the sleep gain is ×1.3: the band at 12%, true DG (plan task 7.2; pre-registered 2026-12-13 19:53, before any run)
 
 **Why.** `--sleep-ca1-ec-gain 1.3` makes CA1 → EC LII stronger in sleep. §87 explained the band 1.2–1.4 on one seed at 1%: below it sleep wakes too few cells of the fact, above it too many foreign cells. This was a description without a causal test, with the ring and not with text codes. The 12% band runs (§74c, §74e) had wrong weights (§102); this section replaces them.
@@ -4820,6 +4832,18 @@ Prediction: (a) importance 95%, similar facts 90%, forgetting 50%; (b) for any o
 **Second rule, written now, before any §119 run of forgetting:** the spiking model keeps old facts better than the twin if the change of A2 over night 2, model (§119) − twin, is ≥ 0.10 on average with sign-flip p < 0.01 on the 8 seeds.
 Limit of this rule: the same seeds were seen with DG 1%, and the twin's noise was fitted to another night. A pass is a lead for a cause (which part of the spiking replay protects old facts), not yet a proof.
 Prediction: 80%.
+
+**Result of (b) and of the second rule (2026-12-14 05:25; model: §119 (3)).** Forgetting, rule (b): the model's effect is smaller than the twin's (+0.34 against +0.62), so the model adds nothing to any of the three effects.
+Second rule: the change of A2 is −0.16 in the model and −0.44 in the twin, difference +0.28, 8/8, p 0.0078. **The rule is met, but the control below takes away most of its meaning.**
+**Control, made after the result** (`analysis/twin_rate.py`, `s126_twin_rate.txt`). The twin learns from perfect patterns, so its weights run into the limits 0.1 and 1.9; in the model only 2% of the weights are at a limit. With a lower learning rate (noise scaled with it) the twin forgets less:
+
+| Twin, learning rate | A2 after night 1 → 2 | change | model − twin | seeds | p |
+|---|---|---|---|---|---|
+| 0.1 (the test) | 0.85 → 0.41 | −0.44 | +0.28 | 8/8 | 0.0078 |
+| 0.03 | 0.85 → 0.56 | −0.29 | +0.14 | 8/8 | 0.0078 |
+| 0.01 | 0.81 → 0.55 | −0.26 | +0.10 | 7/8 | 0.016 |
+
+**Reading.** More than half of the difference came from the weight limits of the twin, not from the spikes. About 0.10 is left; the twin still differs from the model in its noise and in how many cells fire per event, so this rest has no clear cause. It is not presented as an advantage of the spiking model.
 
 ## §127. Four more seeds for the main result (pre-registered 2026-12-14 01:11, before any run)
 

@@ -1,0 +1,9 @@
+# WORKLOG 126: analysis/twin_rate.py; the model on the same seeds: s119_forget.txt
+rate 0.1: A1 0.81 -> 0.99, A2 0.85 -> 0.41, B 0.07 -> 0.99 | A2 change per seed -0.33 -0.44 -0.66 -0.38 -0.34 -0.47 -0.42 -0.50
+rate 0.03: A1 0.80 -> 1.00, A2 0.85 -> 0.56, B 0.07 -> 1.00 | A2 change per seed -0.22 -0.34 -0.41 -0.22 -0.19 -0.31 -0.19 -0.47
+rate 0.01: A1 0.78 -> 1.00, A2 0.81 -> 0.55, B 0.07 -> 1.00 | A2 change per seed -0.25 -0.38 -0.34 -0.25 -0.22 -0.22 -0.03 -0.41
+rate 0.003: A1 0.61 -> 1.00, A2 0.68 -> 0.44, B 0.06 -> 0.99 | A2 change per seed -0.31 -0.25 -0.34 -0.44 -0.28 -0.06 +0.03 -0.25
+# model (§119), EC LII -> EC LV weights after 30 and 170 events, seeds 2222, 2525, 2727
+2222 (170, 1440600) ev30: |dw| 0.030 sd 0.094 limits 0.005 ev170: |dw| 0.119 sd 0.230 limits 0.018
+2525 (170, 1440600) ev30: |dw| 0.048 sd 0.122 limits 0.007 ev170: |dw| 0.124 sd 0.230 limits 0.016
+2727 (170, 1440600) ev30: |dw| 0.047 sd 0.116 limits 0.005 ev170: |dw| 0.140 sd 0.250 limits 0.022

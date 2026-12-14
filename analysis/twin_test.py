@@ -35,14 +35,15 @@ def share(al): a, l = al; own, par = np.mean(a == l), np.mean(a == l // 2 * 2 + 
 def sf(x): return np.mean([abs((x * np.array(s)).mean()) >= abs(x.mean()) - 1e-12 for s in product([1, -1], repeat=len(x))])
 
 
-d, E = sys.argv[1], {"importance: important, uneven - equal": [], "importance: others, uneven - equal": [], "similar facts: share M - 0.5": [], "similar facts: share M - 1 round": [], "forgetting: effect": []}
-for s in sys.argv[2:]:
-    c, q = f"{d}/p91_codes_f10_s{s}.json", f"{d}/p91_probes_f10_s{s}.json"; I, O = sets(d, "p114_sets.txt", s); A1, A2, B = sets(d, "p110_sets.txt", s)
-    e, u = (twin(c, q, sched("p114_sched.py", s, *v), int(s), {20})[20] for v in ((2, 2), (6, 1)))
-    i0, i1, o0, o1 = per_fact(e, I), per_fact(u, I), per_fact(e, O), per_fact(u, O)
-    g = twin(f"{d}/p111_codes_s{s}.json", f"{d}/p111_probes_s{s}.json", [p for _ in range(8) for p in range(10)], int(s), {10, 80}); h1, h8 = share(g[10]), share(g[80])
-    t = twin(c, q, sched("p103_sched.py", s, 5, 20), int(s), {30, 170}); w = [[np.mean((a == l)[np.isin(l, x)]) for a, l in (t[30], t[170])] for x in (A1, A2, B)]
-    for k, v in zip(E, (i1 - i0, o1 - o0, h8[2] - .5, h8[2] - h1[2], (w[0][1] - w[0][0]) - (w[1][1] - w[1][0]))): E[k].append(v)
-    print(f"{s}: important {i0:.2f} -> {i1:.2f}, others {o0:.2f} -> {o1:.2f} | pairs own {h8[0]:.2f} partner {h8[1]:.2f} share {h1[2]:.2f} -> {h8[2]:.2f} | "
-          f"A1 {w[0][0]:.2f} -> {w[0][1]:.2f}, A2 {w[1][0]:.2f} -> {w[1][1]:.2f}, B {w[2][0]:.2f} -> {w[2][1]:.2f}", flush=True)
-for k, v in E.items(): v = np.array(v); print(f"{k}: {v.mean():+.3f}, positive {np.sum(v > 0)}/{len(v)}, sign-flip p {sf(v):.4f}")
+if __name__ == "__main__":
+    d, E = sys.argv[1], {"importance: important, uneven - equal": [], "importance: others, uneven - equal": [], "similar facts: share M - 0.5": [], "similar facts: share M - 1 round": [], "forgetting: effect": []}
+    for s in sys.argv[2:]:
+        c, q = f"{d}/p91_codes_f10_s{s}.json", f"{d}/p91_probes_f10_s{s}.json"; I, O = sets(d, "p114_sets.txt", s); A1, A2, B = sets(d, "p110_sets.txt", s)
+        e, u = (twin(c, q, sched("p114_sched.py", s, *v), int(s), {20})[20] for v in ((2, 2), (6, 1)))
+        i0, i1, o0, o1 = per_fact(e, I), per_fact(u, I), per_fact(e, O), per_fact(u, O)
+        g = twin(f"{d}/p111_codes_s{s}.json", f"{d}/p111_probes_s{s}.json", [p for _ in range(8) for p in range(10)], int(s), {10, 80}); h1, h8 = share(g[10]), share(g[80])
+        t = twin(c, q, sched("p103_sched.py", s, 5, 20), int(s), {30, 170}); w = [[np.mean((a == l)[np.isin(l, x)]) for a, l in (t[30], t[170])] for x in (A1, A2, B)]
+        for k, v in zip(E, (i1 - i0, o1 - o0, h8[2] - .5, h8[2] - h1[2], (w[0][1] - w[0][0]) - (w[1][1] - w[1][0]))): E[k].append(v)
+        print(f"{s}: important {i0:.2f} -> {i1:.2f}, others {o0:.2f} -> {o1:.2f} | pairs own {h8[0]:.2f} partner {h8[1]:.2f} share {h1[2]:.2f} -> {h8[2]:.2f} | "
+              f"A1 {w[0][0]:.2f} -> {w[0][1]:.2f}, A2 {w[1][0]:.2f} -> {w[1][1]:.2f}, B {w[2][0]:.2f} -> {w[2][1]:.2f}", flush=True)
+    for k, v in E.items(): v = np.array(v); print(f"{k}: {v.mean():+.3f}, positive {np.sum(v > 0)}/{len(v)}, sign-flip p {sf(v):.4f}")
