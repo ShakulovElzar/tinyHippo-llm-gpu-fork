@@ -4824,6 +4824,19 @@ Reported in addition, without a rule: both sets together (16 seeds). It runs aft
 Prediction: (a) 60%, (b) 97%.
 **Order changed 2026-12-14 11:41, before any run of §124, §127, §128:** §127, §124, §128, the other two seeds of §121, §122. The G2 result of §121 is already decided; no rule changes.
 
+**Result (2026-12-14 18:45, 8 new seeds, GPU, 12%, true 12% DG; outputs `s124_importance.txt`, `s124_importance_16_seeds.txt`): rule (a) is missed again, rule (b) holds; by the rule no PASS.**
+
+| Facts | equal night (2 each) | uneven night | change | above 0 | p |
+|---|---|---|---|---|---|
+| 2 important, 6 replays | 0.59 | **0.83** | +0.24 | 6/8 | 0.039 (rule < 0.01: missed) |
+| 8 others, 1 replay | 0.54 | 0.29 | −0.25 | 0/8 | 0.0078 |
+
+(a) The size is there (+0.24, rule ≥ 0.15), the p is not. The important facts fell on seeds 3131 (0.92 → 0.83) and 3434 (0.75 → 0.67). (b) The others M − N +0.21, 8/8, p 0.0078. The recorded schedules are as planned on all 16 nights (6 and 1, or 2 each).
+**Both sets together, as announced, without a rule (16 seeds):** important facts +0.23, 13/16, p 0.0006; the others −0.24, 0/16.
+**Why 8 seeds miss (exploratory, after the result).** The facts are drawn at random, and 11 of the 32 important facts are already at 0.85 or more after the equal night; they cannot grow (mean change −0.02). The other 21 gain +0.36. One by one: 21 better, 7 the same, 4 worse; important facts below 0.5: 13 → 3.
+The margin (score of the right fact − mean of the other nine, the measure of §131 A) has no such limit: it grows on 8/8 seeds here and 8/8 in §119.
+**Reading.** More replays help an important fact by about the same amount in both tests. The registered test failed twice, and this stays the result of §119 (1) and §124; the combined p is descriptive, because the first set was known. The yes/no count on two random facts per seed is a weak measure. §131 C has 12 seeds and the same kind of measure, so it can miss for the same reason; its rule does not change.
+
 ## §125. A non-spiking twin of the memory (exploratory, 2026-12-14 01:09, seed 202 only, no rule)
 
 **Why.** An outside review of the branch points out that importance, forgetting and the separation of similar facts all come from how often a fact is replayed, so a learner without spikes could show them too. No test here excludes that. This is the first look, before a test is planned.
@@ -4890,6 +4903,20 @@ Second rule: the change of A2 is −0.16 in the model and −0.44 in the twin, d
 **Runs.** Exactly §115, seeds 2626, 2727, 2828, 2929, GPU, about 13 min each, after §124 and before §122.
 **Rules.** The new seeds alone, as §115: M − N ≥ 0.20 and above 0 on 4/4; AUC ≥ 0.70. Both sets together (8 seeds): M − N, exact sign-flip p < 0.01, descriptive, because the first four are known.
 Prediction: PASS 95%.
+
+**Result (2026-12-14 18:45, GPU, 12%, true 12% DG; output `s127_main_result_new_seeds.txt`): PASS.** No spike overflow; decoding of the replayed fact in sleep 1.00 in CA3, CA1, EC LII and EC LV on every seed.
+
+| Seed | 1 round | 2 | 4 | 8 rounds (recall@1) | no learning | AUC |
+|---|---|---|---|---|---|---|
+| 2626 | 0.40 | 0.57 | 0.90 | 0.97 | 0.09 | 0.91 |
+| 2727 | 0.27 | 0.49 | 0.77 | 0.89 | 0.04 | 0.88 |
+| 2828 | 0.25 | 0.58 | 0.78 | 0.91 | 0.10 | 0.83 |
+| 2929 | 0.49 | 0.68 | 0.81 | 0.94 | 0.12 | 0.93 |
+| mean | 0.35 | 0.58 | 0.82 | **0.93** | 0.09 | **0.89** |
+
+M − N +0.84 (rule ≥ 0.20), 4/4; AUC 0.89 (rule ≥ 0.70), 4/4.
+**Both sets together (8 seeds, descriptive):** recall 0.90 against 0.10 without learning, 8/8, exact sign-flip p 0.0078; AUC 0.87.
+**Reading.** The main result repeats on new seeds: ten facts, learned only in sleep, are recalled by the cortex alone in about 90% of the questions.
 
 ## §128. 20 facts with a stronger sleep gain at 12%, true DG (plan task 6, more memory; pre-registered 2026-12-14 08:00, before any run)
 

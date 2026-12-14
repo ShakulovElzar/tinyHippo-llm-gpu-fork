@@ -1,0 +1,30 @@
+# WORKLOG 127: main result, four more seeds. out/em/p115_one.sh 10 SEED; scorers analysis/sleep_loo.py (from the box), analysis/score_t4.py
+p115_f10_s2626.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.26 sp/cell) | CA1 1.00 (0.84 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.17 sp/cell)
+p115_f10_s2727.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 1.00 (0.89 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.18 sp/cell)
+p115_f10_s2828.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 1.00 (0.87 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.19 sp/cell)
+p115_f10_s2929.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.28 sp/cell) | CA1 1.00 (0.92 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.19 sp/cell)
+p115_f10_s2626_q.h5 D1: recall@1 0.40 (112 probes), confidence AUC question vs off-topic 0.49 (gap 0.008 / 0.008), EC LV 6.9 Hz
+p115_f10_s2626_q.h5 D2: recall@1 0.57 (112 probes), confidence AUC question vs off-topic 0.58 (gap 0.012 / 0.007), EC LV 6.9 Hz
+p115_f10_s2626_q.h5 D4: recall@1 0.90 (112 probes), confidence AUC question vs off-topic 0.83 (gap 0.025 / 0.008), EC LV 6.9 Hz
+p115_f10_s2626_q.h5 M: recall@1 0.97 (112 probes), confidence AUC question vs off-topic 0.91 (gap 0.037 / 0.008), EC LV 6.8 Hz
+p115_f10_s2626_q.h5 N: recall@1 0.09 (112 probes), confidence AUC question vs off-topic 0.45 (gap 0.006 / 0.007), EC LV 6.9 Hz
+p115_f10_s2727_q.h5 D1: recall@1 0.27 (112 probes), confidence AUC question vs off-topic 0.49 (gap 0.007 / 0.008), EC LV 7.3 Hz
+p115_f10_s2727_q.h5 D2: recall@1 0.49 (112 probes), confidence AUC question vs off-topic 0.57 (gap 0.010 / 0.008), EC LV 7.4 Hz
+p115_f10_s2727_q.h5 D4: recall@1 0.77 (112 probes), confidence AUC question vs off-topic 0.75 (gap 0.023 / 0.009), EC LV 7.4 Hz
+p115_f10_s2727_q.h5 M: recall@1 0.89 (112 probes), confidence AUC question vs off-topic 0.88 (gap 0.037 / 0.008), EC LV 7.3 Hz
+p115_f10_s2727_q.h5 N: recall@1 0.04 (112 probes), confidence AUC question vs off-topic 0.43 (gap 0.006 / 0.007), EC LV 7.3 Hz
+p115_f10_s2828_q.h5 D1: recall@1 0.25 (112 probes), confidence AUC question vs off-topic 0.53 (gap 0.007 / 0.007), EC LV 7.3 Hz
+p115_f10_s2828_q.h5 D2: recall@1 0.58 (112 probes), confidence AUC question vs off-topic 0.62 (gap 0.012 / 0.007), EC LV 7.3 Hz
+p115_f10_s2828_q.h5 D4: recall@1 0.78 (112 probes), confidence AUC question vs off-topic 0.79 (gap 0.027 / 0.008), EC LV 7.4 Hz
+p115_f10_s2828_q.h5 M: recall@1 0.91 (112 probes), confidence AUC question vs off-topic 0.83 (gap 0.037 / 0.008), EC LV 7.3 Hz
+p115_f10_s2828_q.h5 N: recall@1 0.10 (112 probes), confidence AUC question vs off-topic 0.51 (gap 0.007 / 0.007), EC LV 7.3 Hz
+p115_f10_s2929_q.h5 D1: recall@1 0.49 (112 probes), confidence AUC question vs off-topic 0.53 (gap 0.010 / 0.007), EC LV 6.9 Hz
+p115_f10_s2929_q.h5 D2: recall@1 0.68 (112 probes), confidence AUC question vs off-topic 0.59 (gap 0.015 / 0.009), EC LV 6.9 Hz
+p115_f10_s2929_q.h5 D4: recall@1 0.81 (112 probes), confidence AUC question vs off-topic 0.78 (gap 0.026 / 0.008), EC LV 6.9 Hz
+p115_f10_s2929_q.h5 M: recall@1 0.94 (112 probes), confidence AUC question vs off-topic 0.93 (gap 0.041 / 0.008), EC LV 6.7 Hz
+p115_f10_s2929_q.h5 N: recall@1 0.12 (112 probes), confidence AUC question vs off-topic 0.58 (gap 0.007 / 0.006), EC LV 6.8 Hz
+spike overflow messages:
+out/em/p115_f10_s2929.log:0
+out/em/p115_f10_s2626.log:0
+out/em/p115_f10_s2727.log:0
+out/em/p115_f10_s2828.log:0

@@ -1,8 +1,9 @@
 """WORKLOG 131 C: importance from Claude with different critical facts on every seed. Two steps, so that Claude's part does not wait for the GPU:
   tell:  ANTHROPIC_API_KEY=... python llm/bench/live_importance_pool.py tell        Claude stores the ten facts of every seed (pool_facts.json)
   night: python llm/bench/live_importance_pool.py night SEED [SCALE=12] [ROUNDS=2] [FACTS.json]   night by importance against the same night with equal importance
+         TINYHIPPO_NIGHT: another program for the 12% night (a night the queue of the box has already run)
 All questions of a night go to the cortex in one run, 8 times each; every question is read alone against the baseline of the backend, as `recall` does."""
-import json, sys
+import json, os, sys
 from pathlib import Path
 import h5py, numpy as np
 ROOT = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(ROOT), str(ROOT / "analysis")]
@@ -44,7 +45,7 @@ def night(seed, scale=12, rounds=2, facts=FACTS):
     from score_reinstate import counts, unit
     rows = json.loads(Path(facts).read_text())["seeds"][str(seed)]; q = [(p, t) for p, (i, *_) in enumerate(rows) for t in SAY[i][1]]; lab = np.array([p for p, _ in q]); res = {}
     for name in ("equal", "importance"):
-        m = TinyHippoLiveBackend(workdir=ROOT / f"out/llm_live/pool_{name}{scale}_s{seed}", seed=seed, scale=scale, **({"night_cmd": (sys.executable, "llm/gpu_night.py")} if scale == 12 else {}))
+        m = TinyHippoLiveBackend(workdir=ROOT / f"out/llm_live/pool_{name}{scale}_s{seed}", seed=seed, scale=scale, **({"night_cmd": (sys.executable, os.environ.get("TINYHIPPO_NIGHT", "llm/gpu_night.py"))} if scale == 12 else {}))
         for p, (_, text, imp) in enumerate(rows): m.remember(f"f{p}", text, *([imp] if name == "importance" else []))
         m.sleep(rounds); out = m._ask([t for _, t in q], m.REPEATS, "questions", 1, m.brain["flags"])
         with h5py.File(out) as f, h5py.File(m.workdir / "reference1_answer.h5") as g:

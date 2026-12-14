@@ -1,0 +1,33 @@
+2222 important facts: 2: 0.25 -> 0.17, 3: 0.17 -> 0.67 | margin +0.002
+2323 important facts: 3: 0.42 -> 0.92, 8: 0.92 -> 1.00 | margin +0.034
+2424 important facts: 7: 0.88 -> 0.88, 8: 1.00 -> 1.00 | margin +0.022
+2525 important facts: 2: 0.92 -> 0.75, 3: 0.42 -> 0.75 | margin +0.009
+2626 important facts: 2: 0.08 -> 0.33, 8: 0.92 -> 1.00 | margin +0.016
+2727 important facts: 8: 1.00 -> 1.00, 9: 0.25 -> 0.75 | margin +0.011
+2828 important facts: 5: 0.58 -> 1.00, 7: 0.62 -> 1.00 | margin +0.034
+2929 important facts: 2: 0.50 -> 0.58, 9: 0.25 -> 0.88 | margin +0.013
+3030 important facts: 0: 0.42 -> 0.92, 7: 0.62 -> 1.00 | margin +0.026
+3131 important facts: 1: 0.92 -> 0.67, 8: 0.92 -> 1.00 | margin +0.017
+3232 important facts: 1: 0.17 -> 0.92, 2: 0.08 -> 0.67 | margin +0.028
+3333 important facts: 0: 0.33 -> 0.83, 6: 1.00 -> 1.00 | margin +0.015
+3434 important facts: 2: 0.50 -> 0.33, 7: 1.00 -> 1.00 | margin +0.010
+3535 important facts: 4: 0.58 -> 0.58, 9: 0.25 -> 0.75 | margin +0.017
+3636 important facts: 2: 0.42 -> 0.75, 6: 1.00 -> 1.00 | margin +0.011
+3737 important facts: 3: 0.67 -> 0.92, 7: 0.62 -> 1.00 | margin +0.023
+first 8 seeds (119) | important, recall, uneven - equal: +0.219, above 0 on 7/8, p 0.01562
+first 8 seeds (119) | others, recall, uneven - equal: -0.226, above 0 on 0/8, p 0.00781
+first 8 seeds (119) | others, recall, learning - no learning: +0.234, above 0 on 8/8, p 0.00781
+first 8 seeds (119) | important, margin, uneven - equal: +0.017, above 0 on 8/8, p 0.00781
+first 8 seeds (119) | others, margin, uneven - equal: -0.010, above 0 on 0/8, p 0.00781
+new 8 seeds (124) | important, recall, uneven - equal: +0.240, above 0 on 6/8, p 0.03906
+new 8 seeds (124) | others, recall, uneven - equal: -0.247, above 0 on 0/8, p 0.00781
+new 8 seeds (124) | others, recall, learning - no learning: +0.205, above 0 on 8/8, p 0.00781
+new 8 seeds (124) | important, margin, uneven - equal: +0.018, above 0 on 8/8, p 0.00781
+new 8 seeds (124) | others, margin, uneven - equal: -0.011, above 0 on 0/8, p 0.00781
+all 16 seeds | important, recall, uneven - equal: +0.229, above 0 on 13/16, p 0.00055
+all 16 seeds | others, recall, uneven - equal: -0.236, above 0 on 0/16, p 0.00003
+all 16 seeds | others, recall, learning - no learning: +0.220, above 0 on 16/16, p 0.00003
+all 16 seeds | important, margin, uneven - equal: +0.018, above 0 on 16/16, p 0.00003
+all 16 seeds | others, margin, uneven - equal: -0.010, above 0 on 0/16, p 0.00003
+important facts one by one: better 21, same 7, worse 4 of 32; recall 0.58 -> 0.81; below 0.5: 13 -> 3
+facts at 0.85 or more in the equal night: 11, mean change -0.02; the others: mean change +0.36
