@@ -1,0 +1,26 @@
+# WORKLOG 119 (2): analysis/score_p105.py on p119_pairs_s*_q.h5, true 12% DG, GPU
+p119_pairs_s2222_q.h5 own / partner / each other | D1 0.26 / 0.12 / 0.08 share 0.67 | D2 0.41 / 0.14 / 0.06 share 0.74 | D4 0.69 / 0.17 / 0.02 share 0.81 | M 0.85 / 0.07 / 0.01 share 0.93 | N 0.07 / 0.14 / 0.10 share 0.35
+p119_pairs_s2323_q.h5 own / partner / each other | D1 0.28 / 0.12 / 0.07 share 0.69 | D2 0.48 / 0.15 / 0.05 share 0.76 | D4 0.63 / 0.12 / 0.03 share 0.84 | M 0.91 / 0.06 / 0.00 share 0.94 | N 0.13 / 0.09 / 0.10 share 0.59
+p119_pairs_s2424_q.h5 own / partner / each other | D1 0.38 / 0.12 / 0.06 share 0.75 | D2 0.57 / 0.10 / 0.04 share 0.85 | D4 0.80 / 0.12 / 0.01 share 0.86 | M 0.93 / 0.04 / 0.00 share 0.96 | N 0.09 / 0.14 / 0.10 share 0.39
+p119_pairs_s2525_q.h5 own / partner / each other | D1 0.29 / 0.06 / 0.08 share 0.83 | D2 0.52 / 0.15 / 0.04 share 0.78 | D4 0.78 / 0.07 / 0.02 share 0.92 | M 0.92 / 0.03 / 0.01 share 0.97 | N 0.09 / 0.09 / 0.10 share 0.50
+p119_pairs_s2626_q.h5 own / partner / each other | D1 0.33 / 0.12 / 0.07 share 0.72 | D2 0.48 / 0.12 / 0.05 share 0.79 | D4 0.78 / 0.12 / 0.01 share 0.87 | M 0.90 / 0.03 / 0.01 share 0.96 | N 0.08 / 0.05 / 0.11 share 0.62
+p119_pairs_s2727_q.h5 own / partner / each other | D1 0.28 / 0.17 / 0.07 share 0.62 | D2 0.50 / 0.13 / 0.05 share 0.79 | D4 0.74 / 0.07 / 0.02 share 0.91 | M 0.91 / 0.03 / 0.01 share 0.97 | N 0.07 / 0.14 / 0.10 share 0.35
+p119_pairs_s2828_q.h5 own / partner / each other | D1 0.30 / 0.07 / 0.08 share 0.80 | D2 0.62 / 0.07 / 0.04 share 0.89 | D4 0.88 / 0.04 / 0.01 share 0.95 | M 0.93 / 0.04 / 0.00 share 0.96 | N 0.07 / 0.07 / 0.11 share 0.47
+p119_pairs_s2929_q.h5 own / partner / each other | D1 0.29 / 0.16 / 0.07 share 0.65 | D2 0.56 / 0.12 / 0.04 share 0.82 | D4 0.83 / 0.08 / 0.01 share 0.91 | M 0.90 / 0.06 / 0.01 share 0.94 | N 0.12 / 0.10 / 0.10 share 0.56
+D1: own 0.30, partner 0.12, each other 0.07, share 0.72
+D2: own 0.52, partner 0.12, each other 0.04, share 0.80
+D4: own 0.77, partner 0.10, each other 0.02, share 0.88
+M: own 0.91, partner 0.04, each other 0.01, share 0.95
+N: own 0.09, partner 0.10, each other 0.10, share 0.48
+share M - 0.5: +0.454, positive 8/8, sign-flip p 0.0078
+share M - D1: +0.237, positive 8/8, sign-flip p 0.0078
+extra partner errors M (partner - each other): +0.037, positive 8/8, sign-flip p 0.0078
+# decoding of the replayed fact in sleep
+p119_pairs_s2222.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.25 sp/cell) | CA1 1.00 (0.83 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.18 sp/cell)
+p119_pairs_s2323.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.28 sp/cell) | CA1 1.00 (0.89 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.20 sp/cell)
+p119_pairs_s2424.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 1.00 (0.87 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.22 sp/cell)
+p119_pairs_s2525.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.26 sp/cell) | CA1 1.00 (0.85 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.20 sp/cell)
+p119_pairs_s2626.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.26 sp/cell) | CA1 1.00 (0.83 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.17 sp/cell)
+p119_pairs_s2727.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 1.00 (0.89 sp/cell) | EC LII 1.00 (0.09 sp/cell) | EC LV 1.00 (0.19 sp/cell)
+p119_pairs_s2828.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.27 sp/cell) | CA1 1.00 (0.86 sp/cell) | EC LII 1.00 (0.08 sp/cell) | EC LV 1.00 (0.21 sp/cell)
+p119_pairs_s2929.h5  F 10  G 35  chance 0.10 | CA3 1.00 (0.28 sp/cell) | CA1 1.00 (0.92 sp/cell) | EC LII 1.00 (0.10 sp/cell) | EC LV 1.00 (0.19 sp/cell)
