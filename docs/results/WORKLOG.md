@@ -4945,7 +4945,7 @@ M − N +0.84 (rule ≥ 0.20), 4/4; AUC 0.89 (rule ≥ 0.70), 4/4.
 Prediction: (a) 85%, (b) 70%, (c) 20%.
 **Order:** before §122. The ladder stays as registered at gain 1.3; it answers where the edge of the present setting is.
 
-**Result (2026-12-14 20:50, 4 seeds, GPU, true 12% DG; outputs `s128_gain_20_facts.txt`, `s128_event_shares.txt`, `s128_hub_cells.txt`): FAIL, both rules.** No runaway; decoding of the replayed fact in sleep 1.00 in CA3, CA1, EC LII and EC LV on every run.
+**Result (2026-12-14 20:38, 4 seeds, GPU, true 12% DG; outputs `s128_gain_20_facts.txt`, `s128_event_shares.txt`, `s128_hub_cells.txt`): FAIL, both rules.** No runaway; decoding of the replayed fact in sleep 1.00 in CA3, CA1, EC LII and EC LV on every run.
 
 | | 2222 | 2323 | 2424 | 2525 | mean | no learning |
 |---|---|---|---|---|---|---|
@@ -5001,7 +5001,7 @@ The prediction for 10% was wrong (0.45–0.65 expected, 0.31–0.36 found), the 
 **Test of this explanation, fixed now (no run of §128 exists yet).** When §128 is done, the own and foreign shares of its eight nights are measured (`gain_band.py show`) and put into this twin, noise 35, nothing else changed.
 The explanation holds if at both gains the model's mean recall lies between the twin's fixed and fresh value, widened by 0.10 on both sides. Otherwise another cause limits 20 facts. Prediction: holds at gain 1.3 80%, at gain 2.0 60%.
 
-**Result of this test (2026-12-14 20:50; output `s129_twin_test.txt`): the explanation holds at both gains.** The shares of every night were put in as measured, nothing was fitted.
+**Result of this test (2026-12-14 20:38; output `s129_twin_test.txt`): the explanation holds at both gains.** The shares of every night were put in as measured, nothing was fitted.
 
 | 20 facts | own / other cells | twin, fixed – fresh cells | allowed | model |
 |---|---|---|---|---|

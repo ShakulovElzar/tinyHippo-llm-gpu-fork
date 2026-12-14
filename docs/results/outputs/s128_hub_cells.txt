@@ -1,4 +1,4 @@
-# WORKLOG 128, exploratory: EC LII cells by the number of facts they answer to (fire in at least half of the rounds of the fact), learning window; run on the box 2026-12-14 20:45
+# WORKLOG 128, exploratory: EC LII cells by the number of facts they answer to (fire in at least half of the rounds of the fact), learning window; run on the box 2026-12-14 20:38
 run, cells | 0 / 1 / 2 / 3-5 / 6+ facts | share of all (cell, event) firings that comes from cells with 6+ facts
 p120_g2.0_s2323 (10 facts) 12005 | 6 / 10727 / 283 / 309 / 680 | 0.30
 p128_g1.3_s2323 (20 facts) 11970 | 8103 / 3305 / 76 / 108 / 378 | 0.50
