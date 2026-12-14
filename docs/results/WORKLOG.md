@@ -4611,6 +4611,21 @@ So the right answers of Claude are not a measure of the memory; the first hit is
 **Reading.** At 1% Claude had to pick the right fact out of a list. At 12% the memory itself gives only the right fact or stays silent: every fact it returned was right, and it was silent on all four cues about things never said. This is the goal of plan task 8: an LLM with a spiking hippocampus and cortex as its memory.
 **Limits.** One talk, one seed, 6 facts, DG 1%. For the brother's name Claude said that nothing is saved about the family, although the wedding of the sister is: a silent memory is not proof that a fact was never stored.
 
+**The same talk with the true 12% DG** (seed 202, finished 2026-12-14 01:05; `s117_talk_12pct_dg12.txt`). Same script and importance rule; Claude again stored 6 facts and left the weather out. The night took 9 min 15 s, a `recall` 25 s.
+
+| Question | what the memory gave | Claude |
+|---|---|---|
+| city | nothing for the first cue, the right fact for the second (score 0.06) | right, says the match was weak |
+| wedding of the sister | the right fact, nothing else | right |
+| antibiotics | the right fact for the first cue, nothing for the second | right |
+| food for the dog | **nothing (two cues)** | **"I don't have anything saved about Bruno": a miss** |
+| day of the music lesson | the right fact, nothing else | right |
+| brand of the car (never said) | nothing (two cues) | "I don't have anything saved" |
+| name of the brother (never said) | nothing (two cues) | "I don't know" |
+
+**Reading.** 4 of 5 stored facts recalled, no wrong fact, silent on both unknown things. The miss is of the safe kind: Claude said that it does not know and invented nothing.
+The dog had importance 0.5, so 4 of the 48 replays (penicillin, 0.95: 18). That may be the cause, but the cello lesson had the same importance and 4 replays and was recalled; one talk cannot show the cause. Nor can 4 of 5 against 5 of 5 tell the true DG from DG 1%: the test with numbers is §116.
+
 ## §118. The LLM gives a fact its importance (plan task 3, step 3 b = L6; pre-registered 2026-12-13 17:45, before any run)
 
 **New code** (model unchanged). The tool `remember` has an argument `importance` (0–1), filled by Claude. `tinyhippo-live` keeps it with the fact and turns it into replays (`replay_order`): the night keeps its length, every fact gets at least one replay, importance 1 gets six times the replays of importance 0 (the split tested in §114).
