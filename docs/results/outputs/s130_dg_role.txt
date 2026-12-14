@@ -1,0 +1,7 @@
+# WORKLOG 130 A: analysis/dg_role.py; p105 = sleep nights with similar facts, p97 = wake without slots
+p105_s202.h5 F 10: decoding EC LII 0.99, DG 0.54 (chance 0.10) | DG active per block 0.046, r of two blocks of one fact 0.155 | similar pairs: overlap EC LII 0.33 -> offline DG 0.05 | other pairs: overlap EC LII 0.22 -> offline DG 0.03
+p105_s303.h5 F 10: decoding EC LII 0.99, DG 0.60 (chance 0.10) | DG active per block 0.065, r of two blocks of one fact 0.178 | similar pairs: overlap EC LII 0.33 -> offline DG 0.06 | other pairs: overlap EC LII 0.22 -> offline DG 0.02
+p105_s606.h5 F 10: decoding EC LII 0.99, DG 0.72 (chance 0.10) | DG active per block 0.077, r of two blocks of one fact 0.229 | similar pairs: overlap EC LII 0.34 -> offline DG 0.05 | other pairs: overlap EC LII 0.22 -> offline DG 0.02
+p105_s707.h5 F 10: decoding EC LII 0.99, DG 0.66 (chance 0.10) | DG active per block 0.059, r of two blocks of one fact 0.177 | similar pairs: overlap EC LII 0.34 -> offline DG 0.06 | other pairs: overlap EC LII 0.22 -> offline DG 0.02
+p97_f10_k30_s1414.h5 F 10: decoding EC LII 1.00, DG 0.03 (chance 0.10) | DG active per block 0.036, r of two blocks of one fact 0.132 | similar pairs: overlap EC LII 0.22 -> offline DG 0.02 | other pairs: overlap EC LII 0.22 -> offline DG 0.03
+p97_f10_k30_s2222.h5 F 10: decoding EC LII 1.00, DG 0.07 (chance 0.10) | DG active per block 0.037, r of two blocks of one fact 0.138 | similar pairs: overlap EC LII 0.22 -> offline DG 0.02 | other pairs: overlap EC LII 0.22 -> offline DG 0.03

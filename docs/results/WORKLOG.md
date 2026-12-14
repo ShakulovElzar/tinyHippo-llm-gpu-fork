@@ -4926,3 +4926,19 @@ The prediction for 10% was wrong (0.45–0.65 expected, 0.31–0.36 found), the 
 **Test of this explanation, fixed now (no run of §128 exists yet).** When §128 is done, the own and foreign shares of its eight nights are measured (`gain_band.py show`) and put into this twin, noise 35, nothing else changed.
 The explanation holds if at both gains the model's mean recall lies between the twin's fixed and fresh value, widened by 0.10 on both sides. Otherwise another cause limits 20 facts. Prediction: holds at gain 1.3 80%, at gain 2.0 60%.
 **For the plan:** a stronger event is the first way to more memory (§128). Sixteen rounds alone should not reach 0.80 at the present strength.
+
+## §130. Give the DG its own job: separate similar facts (plan task 4 step 8 and the open point "the DG does not separate"; part A 2026-12-14, part B pre-registered before any run)
+
+**Question.** Why does the DG separate nothing here, and can it?
+**Part A, existing runs** (`analysis/dg_role.py`, output `s130_dg_role.txt`, 1%).
+- In the sleep nights the replay starts in CA3: the scaffold pulses go to the CA3 groups of the fact. The DG is not on the way to them. It decodes the fact at 0.54–0.72 (chance 0.10), because it follows the places that the wiring assigns.
+- Without assigned places, in wake (§97 runs, 10 facts), the DG decodes the fact at 0.03 and 0.07 (chance 0.10), EC LII at 1.00. So the fact does not reach the DG at all.
+- The wiring could do it. The same codes through random wiring (50 inputs per granule cell, the 3% most driven cells fire): the overlap of two similar facts falls from 0.33 in EC LII to 0.05–0.06 in the DG.
+
+So the separation is missing because the input is too weak: one code cell gives about 0.26 spikes per block (§93), the weight is 0.6, and the random background of a granule cell is much larger.
+**Part B, pilot.** Five pairs of similar facts (§105), no assigned places at all (every group share 0, as §93), wake only, 6 blocks per fact, 1%, Mac. One knob, the existing flag `--w-ec-dg`: 4, 8 and 16 instead of 0.6. Seed 202. The direct path EC LII → CA3 stays at 1, where it does not carry the fact (§93). Script `out/em/p130_one.sh SEED W`.
+**Readout** (`analysis/dg_separation.py`, spikes 0–120 ms). Decoding in the DG, leave one out. Similarity ratio S of a layer = r(fact, its partner) / r(fact, the same fact), each time between the mean patterns of the odd and of the even blocks, after the mean over all facts is removed; 1 = the two facts look the same.
+**Gate for a weight, all three:** DG decoding ≥ 0.80; S(DG) ≤ S(EC LII) − 0.10; active granule cells per block ≤ 0.10 (sparse, no runaway). The smallest passing weight goes to fresh seeds 303 and 606 with the same gate on both. CA3 decoding and S are reported.
+**It can fail:** the granule cells get the EC LII burst of the loop at the same time; a strong weight can fire them all (notes in `build_dg_module`: runaway at K · w near 120 mV), and with the burst the fact is hidden, as in CA3 (§95).
+**If it passes:** the next step is DG → CA3 in wake with the same facts, then a night that replays the cells the fact has chosen. CA1 is still open (§99). If no weight passes: stop and look at the background drive of the granule cells.
+Prediction: some weight passes on seed 202 45%.
