@@ -4822,6 +4822,7 @@ Without any decay the same nights give 0.88 (§115, asked on the GPU, so only a 
 **Runs and rules.** Exactly §119 (1), seeds 3030, 3131, 3232, 3333, 3434, 3535, 3636, 3737: (a) important facts, uneven − equal night ≥ 0.15 and exact sign-flip p < 0.01; (b) the others M − N ≥ 0.10 and p < 0.01. Scored on these seeds only.
 Reported in addition, without a rule: both sets together (16 seeds). It runs after §121 and before §122.
 Prediction: (a) 60%, (b) 97%.
+**Order changed 2026-12-14 11:41, before any run of §124, §127, §128:** §127, §124, §128, the other two seeds of §121, §122. The G2 result of §121 is already decided; no rule changes.
 
 ## §125. A non-spiking twin of the memory (exploratory, 2026-12-14 01:09, seed 202 only, no rule)
 
@@ -4942,3 +4943,22 @@ So the separation is missing because the input is too weak: one code cell gives 
 **It can fail:** the granule cells get the EC LII burst of the loop at the same time; a strong weight can fire them all (notes in `build_dg_module`: runaway at K · w near 120 mV), and with the burst the fact is hidden, as in CA3 (§95).
 **If it passes:** the next step is DG → CA3 in wake with the same facts, then a night that replays the cells the fact has chosen. CA1 is still open (§99). If no weight passes: stop and look at the background drive of the granule cells.
 Prediction: some weight passes on seed 202 45%.
+**Runs (2026-12-14 11:38).** The first start (11:27) was killed at 11:33 together with the session that ran it, about 16 of 62 blocks done, nothing read. Started again unchanged: weights 4 and 8, seed 202.
+
+## §131. Why did importance from the LLM not help in §118 B? Part A: the recorded nights read with a graded measure (exploratory, 2026-12-14 11:38, no rule)
+
+**Why.** §118 B failed with 6 questions per seed, each right or wrong. Before a larger test: is the effect there and only the count too coarse, or is it missing? Every question of the follow-up was already shown 8 times, so asking again adds little. No new run.
+**Measure** (`analysis/importance_margin.py`, output `s131_importance_margin.txt`). Margin = score of the right fact − mean score of the other nine, from the recorded answers. §114 (DG 1%, importance passed) is the positive control. The answers of §119 are on the GPU box and were not read.
+
+| Change of the margin, importance − equal night | §114, 8 seeds | §118 B, 4 seeds |
+|---|---|---|
+| critical facts | +0.028, 8/8 | **+0.005**, 3/4 |
+| the others | −0.012, 0/8 | −0.011, 0/4 |
+
+The others lose the same amount in both tests. The critical facts gain about five times less in §118 B. So the size of the test is not the only reason.
+**The two critical facts behave differently.** Allergy: +0.011, +0.017, +0.016, +0.032 (4/4 up). Son with epilepsy: −0.003, −0.000, −0.022, −0.012 (0/4 up). The same two facts were used on every seed, so more seeds would repeat the same two facts.
+In §114 the important facts were drawn per seed, and all 16 of them grew.
+**What differs in the input.** A question of a critical fact hits 48% of the cells of its fact in §118 B and 64–71% in §114; the best other fact 38% against 37–50%. The two critical facts share 47% of their cells (both are about health), in §114 30–38%.
+These are differences between the tests, not a shown cause: facts, DG size and baseline differ too.
+**Reading.** The FAIL of §118 B stays. A new test needs many different critical facts, drawn per seed, not only more seeds. The power estimate made before (12 seeds, 3 critical facts) assumed that all facts respond as in §119; that is not so here. No such test is registered yet.
+**Limits.** Found after the result, 4 seeds, 2 facts; no claim about the son's fact outside this set.
