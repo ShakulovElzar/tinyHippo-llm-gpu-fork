@@ -4665,6 +4665,17 @@ The larger part is the reading. A single question is compared with a baseline fr
 If the questions are centred on each other, as in §114, the same answers give 0.50, 0.50 and 1.00 for the critical facts instead of 0.17, 0.17 and 0.83 (seeds 2424, 2222, 2323; weights learned in one of the random orders).
 After a full night (8 rounds, §116) the memory is strong enough and the same reading is right. To be tested separately, with a rule and new seeds: a baseline from personal questions about things never said.
 
+**Follow-up (2026-12-14 01:20, exploratory, no rule; output `s118b_baseline.txt`).** All eight nights, the same questions asked again once, read against three baselines:
+
+| Baseline | all 22 questions, 8 nights | questions drawn to one place | critical facts, importance − equal |
+|---|---|---|---|
+| 12 general questions (the backend) | 0.41 | 8.0 | −0.12 |
+| 12 personal questions about things never said | 0.48 | 5.4 | +0.08 |
+| the questions themselves (needs all of them at once) | 0.51 | 4.4 | −0.04 |
+
+Personal questions make the reading a little better (+0.07, higher on 7/8 nights, equal on one). They do **not** bring back the effect of importance, so the explanation above covers only a part of the failure.
+The same general baseline gave +0.04 in the test and −0.12 here: six questions per seed, each asked once, cannot measure an effect of this size. A new test of the whole chain needs more critical facts, more questions or more seeds, not only another baseline.
+
 ## §119. The main 12% results again with the true 12% DG (pre-registered 2026-12-13 19:53, before any run)
 
 **Why.** The goal is a model in which every region has the same share of the rat hippocampus. With `--dg-scale 12` this is so: 143,990 granule cells, 31,675 CA3 and 55,195 CA1 pyramidal cells, 12,005 EC LII cells, all about 12%. §110, §111 and §114 ran with a DG of 1%. §115 repeats §104; this section repeats the other three.

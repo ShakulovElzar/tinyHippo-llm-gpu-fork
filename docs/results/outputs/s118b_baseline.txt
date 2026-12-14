@@ -1,0 +1,25 @@
+# analysis/baseline_check.py, the 8 nights of WORKLOG 118 B, one reading per question
+equal12_s2222, baseline general: 2 critical 0.33, 8 others 0.50, all 22 0.45, most answers to one place 6
+equal12_s2222, baseline personal: 2 critical 0.50, 8 others 0.56, all 22 0.55, most answers to one place 4
+equal12_s2222, baseline the questions themselves: 2 critical 0.33, 8 others 0.50, all 22 0.45, most answers to one place 5
+equal12_s2323, baseline general: 2 critical 0.83, 8 others 0.31, all 22 0.45, most answers to one place 8
+equal12_s2323, baseline personal: 2 critical 0.67, 8 others 0.50, all 22 0.55, most answers to one place 6
+equal12_s2323, baseline the questions themselves: 2 critical 0.67, 8 others 0.44, all 22 0.50, most answers to one place 4
+equal12_s2424, baseline general: 2 critical 0.50, 8 others 0.50, all 22 0.50, most answers to one place 9
+equal12_s2424, baseline personal: 2 critical 0.50, 8 others 0.62, all 22 0.59, most answers to one place 5
+equal12_s2424, baseline the questions themselves: 2 critical 0.50, 8 others 0.81, all 22 0.73, most answers to one place 3
+equal12_s2525, baseline general: 2 critical 0.50, 8 others 0.38, all 22 0.41, most answers to one place 9
+equal12_s2525, baseline personal: 2 critical 0.33, 8 others 0.62, all 22 0.55, most answers to one place 6
+equal12_s2525, baseline the questions themselves: 2 critical 0.83, 8 others 0.62, all 22 0.68, most answers to one place 6
+importance12_s2222, baseline general: 2 critical 0.00, 8 others 0.44, all 22 0.32, most answers to one place 7
+importance12_s2222, baseline personal: 2 critical 0.50, 8 others 0.31, all 22 0.36, most answers to one place 6
+importance12_s2222, baseline the questions themselves: 2 critical 0.50, 8 others 0.44, all 22 0.45, most answers to one place 4
+importance12_s2323, baseline general: 2 critical 0.83, 8 others 0.25, all 22 0.41, most answers to one place 9
+importance12_s2323, baseline personal: 2 critical 0.83, 8 others 0.31, all 22 0.45, most answers to one place 5
+importance12_s2323, baseline the questions themselves: 2 critical 0.83, 8 others 0.31, all 22 0.45, most answers to one place 5
+importance12_s2424, baseline general: 2 critical 0.33, 8 others 0.44, all 22 0.41, most answers to one place 9
+importance12_s2424, baseline personal: 2 critical 0.50, 8 others 0.44, all 22 0.45, most answers to one place 5
+importance12_s2424, baseline the questions themselves: 2 critical 0.33, 8 others 0.50, all 22 0.45, most answers to one place 4
+importance12_s2525, baseline general: 2 critical 0.50, 8 others 0.25, all 22 0.32, most answers to one place 7
+importance12_s2525, baseline personal: 2 critical 0.50, 8 others 0.25, all 22 0.32, most answers to one place 6
+importance12_s2525, baseline the questions themselves: 2 critical 0.50, 8 others 0.38, all 22 0.41, most answers to one place 4
