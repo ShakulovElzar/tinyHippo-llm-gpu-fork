@@ -4733,6 +4733,19 @@ The twin without spikes reaches the same share on the same seeds (0.96, §126), 
 **It can fail:** text codes have 3,600 cells per fact and sleep wakes only about a fifth of them, so a higher gain can also be better than 1.3. Then 1.3 is not the best value for text codes, and that is useful for the capacity task (§112: weak replay).
 Prediction: (a) 85%, (b) 50%.
 
+**Result of (a) and (b) (2026-12-14 08:00, 4 seeds, GPU, true 12% DG; output `s120_gain.txt`): (a) holds, (b) does not.** No run away at any gain.
+
+| Gain | recall@1 (2222, 2323, 2424, 2525) | mean | after 1, 2, 4 rounds | AUC | own cells per event | foreign share | spikes per firing cell |
+|---|---|---|---|---|---|---|---|
+| 1.0 | 0.57, 0.68, 0.70, 0.49 | 0.61 | 0.25, 0.34, 0.48 | 0.66 | 7% | 0.24 | 1.00 |
+| 1.3 (§115) | 0.84, 0.93, 0.93, 0.82 | 0.88 | 0.35, 0.55, 0.77 | 0.86 | 19% | 0.25 | 1.05 |
+| 1.5 | 0.85, 0.96, 0.95, 0.90 | 0.92 | 0.45, 0.68, 0.87 | 0.89 | 25% | 0.27 | 1.20 |
+| 2.0 | 0.87, 0.97, 0.96, 0.96 | **0.94** | 0.58, 0.79, 0.90 | 0.92 | 32% | 0.36 | 1.56 |
+
+(a) Recall at 1.3 − at 1.0 is +0.27, 4/4 (rule ≥ 0.15): without the gain sleep is too weak. (b) Recall at 1.3 − at 2.0 is −0.06, below 0 on 4/4: 2.0 is better, not worse. So the explanation of §87 (too many foreign cells above 1.4) does not hold for text codes up to 2.0.
+**Reading.** The gain is not a fine-tuned point. Every step from 1.0 to 2.0 makes the memory better, and sleep needs half as many rounds at 2.0 (0.90 after 4) as at 1.3 (0.88 after 8). The upper limit is not found: gains above 2.0 were not run.
+The default stays 1.3 until a test with a rule on the question where it matters (§128, 20 facts). (c) is tested for the weak side only, as registered; running on the laptop.
+
 ## §121. H17 and its no-plasticity twin with right connections (§69 again; pre-registered 2026-12-13 19:53, before any run)
 
 **Why.** §69 says that the G2 and G1 results of H17 come at least partly from the wiring, because the twin without learning has them too. Both arms ran with wrong connections (§86, §102), so this is not usable until repeated.
@@ -4852,3 +4865,12 @@ Second rule: the change of A2 is −0.16 in the model and −0.44 in the twin, d
 **Rules.** The new seeds alone, as §115: M − N ≥ 0.20 and above 0 on 4/4; AUC ≥ 0.70. Both sets together (8 seeds): M − N, exact sign-flip p < 0.01, descriptive, because the first four are known.
 Prediction: PASS 95%.
 
+## §128. 20 facts with a stronger sleep gain at 12%, true DG (plan task 6, more memory; pre-registered 2026-12-14 08:00, before any run)
+
+**Why.** At 20 facts recall is 0.33 (§112), because a sleep event wakes only 10% of the EC LII cells of its fact (21% at ten facts). §120: a gain of 2.0 instead of 1.3 raises this share from 19% to 32% at ten facts, and recall with it. So the gain acts on the cause found in §112.
+**Runs.** §112 (20 facts, G 70, K 250, 8 rounds = 160 events, codes and questions unchanged) with the true 12% DG: gain 2.0 and gain 1.3, seeds 2222, 2323, 2424, 2525. Script `out/em/p128_one.sh SEED GAIN`. A spike overflow is recorded as a runaway.
+**Rules** (4 seeds). (a) The gain helps: recall@1 at 2.0 − at 1.3 ≥ 0.15 and above 0 on 4/4. (b) More than ten: facts held, F · (M − N) / (1 − N), at 20 facts and gain 2.0 larger than at 10 facts and gain 2.0 (§120) on 4/4.
+(c) Reported: is recall ≥ 0.80? AUC for off-topic questions, dose, own and foreign cells per event.
+**It can fail:** the gain also wakes foreign cells (36% at 2.0), and with 20 facts these belong to more other facts; the second cause of §112, EC LV patterns that are too alike, is not touched by it.
+Prediction: (a) 85%, (b) 70%, (c) 20%.
+**Order:** before §122. The ladder stays as registered at gain 1.3; it answers where the edge of the present setting is.
