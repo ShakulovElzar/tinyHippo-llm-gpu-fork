@@ -1,0 +1,8 @@
+# analysis/twin.py, seed 202, codes p91 / p111 / p112 of that seed; noise = s.d. of Gaussian noise on the summed EC LV input of one question
+noise 0: 10 facts rounds 1/2/4/8 1.00 1.00 1.00 1.00 | 20 events, important 1.00 -> 1.00, others 1.00 -> 1.00 | pairs 8 rounds 1.00 | 20 facts 8 rounds 1.00
+noise 50: 10 facts rounds 1/2/4/8 0.73 0.98 1.00 1.00 | 20 events, important 0.92 -> 1.00, others 0.93 -> 0.70 | pairs 8 rounds 1.00 | 20 facts 8 rounds 1.00
+noise 100: 10 facts rounds 1/2/4/8 0.37 0.70 0.98 1.00 | 20 events, important 0.67 -> 1.00, others 0.69 -> 0.45 | pairs 8 rounds 1.00 | 20 facts 8 rounds 0.99
+noise 150: 10 facts rounds 1/2/4/8 0.27 0.48 0.88 0.99 | 20 events, important 0.53 -> 0.86, others 0.53 -> 0.38 | pairs 8 rounds 0.94 | 20 facts 8 rounds 0.91
+noise 200: 10 facts rounds 1/2/4/8 0.25 0.35 0.70 0.95 | 20 events, important 0.44 -> 0.81, others 0.45 -> 0.33 | pairs 8 rounds 0.87 | 20 facts 8 rounds 0.75
+noise 300: 10 facts rounds 1/2/4/8 0.17 0.24 0.45 0.83 | 20 events, important 0.22 -> 0.58, others 0.32 -> 0.24 | pairs 8 rounds 0.77 | 20 facts 8 rounds 0.50
+noise 450: 10 facts rounds 1/2/4/8 0.12 0.19 0.30 0.51 | 20 events, important 0.17 -> 0.44, others 0.26 -> 0.21 | pairs 8 rounds 0.56 | 20 facts 8 rounds 0.32

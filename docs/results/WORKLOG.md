@@ -4748,3 +4748,20 @@ Without any decay the same nights give 0.88 (§115, asked on the GPU, so only a 
 **Runs and rules.** Exactly §119 (1), seeds 3030, 3131, 3232, 3333, 3434, 3535, 3636, 3737: (a) important facts, uneven − equal night ≥ 0.15 and exact sign-flip p < 0.01; (b) the others M − N ≥ 0.10 and p < 0.01. Scored on these seeds only.
 Reported in addition, without a rule: both sets together (16 seeds). It runs after §121 and before §122.
 Prediction: (a) 60%, (b) 97%.
+
+## §125. A non-spiking twin of the memory (exploratory, 2026-12-14 01:09, seed 202 only, no rule)
+
+**Why.** An outside review of the branch points out that importance, forgetting and the separation of similar facts all come from how often a fact is replayed, so a learner without spikes could show them too. No test here excludes that. This is the first look, before a test is planned.
+**Twin** (`analysis/twin.py`, laptop, about 1 min). The same EC LII codes, replay schedules, learning rule (covariance, η 0.1, limits 0.1–1.9) and number of synapses per EC LV cell (200). Instead of the spiking hippocampus every fact gets a fixed random EC LV pattern: a perfect teacher.
+Without noise the twin answers everything right, so it shows no importance effect: there is nothing to gain. One free number, the noise on the input of a question, is therefore needed to compare it with the model. Output `s125_twin_pilot.txt`.
+
+| | model, true 12% DG (4 or 8 seeds) | twin, noise 150 (1 seed) |
+|---|---|---|
+| 10 facts after 1, 2, 4, 8 rounds (§115) | 0.35, 0.55, 0.77, 0.88 | 0.27, 0.48, 0.88, 0.99 |
+| important facts, equal → uneven night (§119) | 0.57 → 0.79 | 0.53 → 0.86 |
+| the other facts | 0.57 → 0.34 | 0.53 → 0.38 |
+| 20 facts, 8 rounds (§112, DG 1%) | 0.33 | 0.91 |
+
+**Reading.** With one fitted number the simple twin shows the same dose curve and the same importance effect. So these effects follow from the learning rule and the replay schedule; they are no evidence that spikes or the hippocampus are needed for them.
+What the spiking model adds is a mechanism: the hippocampus itself replays the pattern and teaches the cortex. The limit near 9 facts is not a limit of the cortical synapses: the twin holds 20 with the same number of them. The loss is in the spiking replay or in the spiking answer.
+**Limits.** One seed, which is the calibration seed; the noise was chosen after seeing the result; forgetting was not tried.
