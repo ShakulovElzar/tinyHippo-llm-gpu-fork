@@ -4899,3 +4899,30 @@ Prediction: PASS 95%.
 **It can fail:** the gain also wakes foreign cells (36% at 2.0), and with 20 facts these belong to more other facts; the second cause of §112, EC LV patterns that are too alike, is not touched by it.
 Prediction: (a) 85%, (b) 70%, (c) 20%.
 **Order:** before §122. The ladder stays as registered at gain 1.3; it answers where the edge of the present setting is.
+
+## §129. Is the weak sleep event enough to explain the limit at 20 facts? The twin with the model's events (exploratory, 2026-12-14 11:00, before any run; no rule)
+
+**Why.** The twin of §125 holds 20 facts (0.91, one seed), the spiking model does not (0.33, §112). But the twin learns from the whole code of a fact. A sleep event of the model wakes only 19% of the fact's EC LII cells at 10 facts (§120) and 10% at 20 facts (§112), plus 2.6% and 2.9% of the other cells.
+**Twin.** As §126, with these shares put into every event: a share `own` of the fact's cells and a share `leak` of the other cells. Two variants, because the model lies between them: the same cells at every event of a fact (fixed), or new cells each time (fresh).
+The only free number, the noise of a question, is fitted once per variant on seed 202 at 10 facts, so that 8 rounds give about 0.90 (§115, that seed), then frozen. Script `analysis/twin_weak.py`, laptop.
+**Runs.** Seeds 2222, 2323, 2424, 2525 (codes and questions of §115 and §112): 10 facts at 19%; 20 facts at 10%, at 19% and with the whole code at the noise of §126 (the single-seed number of §125 on four seeds).
+**What it can show.** If the twin with 10% falls to about 0.33, the weak event explains the limit, and a stronger event (§128) should help. If it stays far above, another cause is missing (EC LV patterns that are too alike, §112).
+Limit: the model's 20 facts ran with DG 1%; the twin has no DG.
+Prediction: 20 facts at 10%: 0.45–0.65 (60%); at 19%: above 0.75 (70%).
+
+**Result (2026-12-14 11:01, laptop, about 2 min; output `s129_twin_weak.txt`).** The fitted noise is 35 in both variants.
+
+| Twin, 4 seeds | after 1, 2, 4, 8 rounds (fixed cells) | 8 rounds, fresh cells | spiking model |
+|---|---|---|---|
+| 10 facts, 19% of the cells | 0.21, 0.32, 0.57, 0.82 | 0.85 | 0.35, 0.55, 0.77, 0.88 (§115) |
+| **20 facts, 10%** | **0.07, 0.09, 0.15, 0.31** | **0.36** | **0.08, 0.11, 0.19, 0.33** (§112) |
+| 20 facts, 19% | 0.11, 0.19, 0.43, 0.76 | 0.83 | not run |
+| 20 facts, whole code, noise 150 | 0.86 after 8 rounds (0.84–0.90) | | |
+
+Map at 20 facts, recall after 8 / 16 rounds (fixed cells; fresh cells in brackets): own 10%: 0.31 / 0.50 (0.36 / 0.76); 16%: 0.63 / 0.84 (0.72 / 0.96); 19%: 0.76 / 0.91 (0.83 / 0.98); 25%: 0.89 / 0.97 (0.94 / 1.00).
+**Reading.** The noise was fitted at 10 facts only. With it, the share of cells an event wakes is enough to give the recall and the dose curve of the model at 20 facts. So the weak sleep event can explain the limit of about nine facts; a lack of room in the synapses is not needed for it.
+The prediction for 10% was wrong (0.45–0.65 expected, 0.31–0.36 found), the one for 19% held. The single-seed number of §125 (0.91) is 0.86 on four seeds.
+**Limits.** "Enough" is not "proven": the EC LV patterns, also more alike at 20 facts (§112), stay perfect in the twin. The shares of §112 come from one seed at DG 1%. At 10 facts the twin learns slower than the model in the first rounds.
+**Test of this explanation, fixed now (no run of §128 exists yet).** When §128 is done, the own and foreign shares of its eight nights are measured (`gain_band.py show`) and put into this twin, noise 35, nothing else changed.
+The explanation holds if at both gains the model's mean recall lies between the twin's fixed and fresh value, widened by 0.10 on both sides. Otherwise another cause limits 20 facts. Prediction: holds at gain 1.3 80%, at gain 2.0 60%.
+**For the plan:** a stronger event is the first way to more memory (§128). Sixteen rounds alone should not reach 0.80 at the present strength.
