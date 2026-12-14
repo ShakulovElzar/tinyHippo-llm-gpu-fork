@@ -2,7 +2,7 @@
  "source": "the facts of out/nous/mem20.json, text only (WORKLOG 106)",
  "agent": "capacity-test",
  "exported_at": "2026-12-13",
- "n_slots": 20,
+ "n_slots": 14,
  "memories": [
   {
    "id": "c0",

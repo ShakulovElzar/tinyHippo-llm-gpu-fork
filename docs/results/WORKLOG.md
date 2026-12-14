@@ -4810,6 +4810,8 @@ All four seeds are read and the decisions stay. G2 passes on 2 of 4 seeds in H17
 **It can fail:** F 10 itself can be below 0.80, because these are other facts than in §104 and §115.
 Prediction: edge 12 (45%), 10 (30%), 14 (20%), 16 (5%).
 **Order:** this section runs last, after §119, §120 and §121; the rules do not change.
+**Stop and repair (2026-12-15 00:17).** F 10 on seed 2222 ran; the run with 12 facts was refused at 23:51, before any simulation, and the queue stopped. The files with 12, 14 and 16 facts still named 20 places (`n_slots`); the facts in them were right. Only this number is changed. Each step is now checked with one round of sleep first.
+The test of §132 runs before the rest of this section, because the night is short. No rule changes.
 
 ## §123. Capture keeps the memory at 12%, true DG (plan task 3; pre-registered 2026-12-13 21:45, before any question is asked with these weights)
 
@@ -5126,6 +5128,7 @@ Checked first: the code of every question is closest to the code of its own fact
 **It can fail:** the questions become noisier with fewer cells; the excitable cells stay; the twin overrates gain 2.0.
 Prediction: gate 75%, (a) 70%, (b) 35%.
 **Order:** the pilot goes before the rest of §122, the test after §122. The box runs all of it alone; the choice is made by the script with the rule above.
+**Order changed 2026-12-15 00:17, before any run of the test:** the test runs before the rest of §122 (see there).
 
 **Pilot (2026-12-14 23:51, seed 202; not counted): the gate is passed.** No runaway, decoding of the replayed fact in sleep 1.00 in all four regions.
 
