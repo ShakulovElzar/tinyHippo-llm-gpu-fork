@@ -4744,7 +4744,19 @@ Prediction: (a) 85%, (b) 50%.
 
 (a) Recall at 1.3 − at 1.0 is +0.27, 4/4 (rule ≥ 0.15): without the gain sleep is too weak. (b) Recall at 1.3 − at 2.0 is −0.06, below 0 on 4/4: 2.0 is better, not worse. So the explanation of §87 (too many foreign cells above 1.4) does not hold for text codes up to 2.0.
 **Reading.** The gain is not a fine-tuned point. Every step from 1.0 to 2.0 makes the memory better, and sleep needs half as many rounds at 2.0 (0.90 after 4) as at 1.3 (0.88 after 8). The upper limit is not found: gains above 2.0 were not run.
-The default stays 1.3 until a test with a rule on the question where it matters (§128, 20 facts). (c) is tested for the weak side only, as registered; running on the laptop.
+The default stays 1.3 until a test with a rule on the question where it matters (§128, 20 facts). 
+**Result of (c), weak side (2026-12-14 09:00, 4 seeds, questions on the laptop CPU for all arms; output `s120_cause.txt`): holds.** The night at gain 1.3 is learned again after EC LII cells are taken out of its events at random.
+
+| Night | own cells | foreign cells | recall@1 (2222, 2323, 2424, 2525) | mean | part of the loss |
+|---|---|---|---|---|---|
+| gain 1.3 | 682 | about 225 | 0.79, 0.96, 0.93, 0.84 | 0.88 | |
+| gain 1.0 | 266 | about 82 | 0.47, 0.70, 0.73, 0.51 | 0.60 | 100% |
+| 1.3, own cells down to gain 1.0 (registered) | 266 | about 225 | 0.29, 0.42, 0.46, 0.25 | 0.36 | 189% |
+| 1.3, own and foreign cells down to gain 1.0 (control, added after the registered arm) | 266 | about 82 | 0.54, 0.81, 0.78, 0.67 | 0.70 | 64% |
+
+By the rule at least half of the loss had to appear. The registered arm gives more than all of it, because it leaves the foreign cells in, and their share rises from 25% to 46%. The control removes this side effect and still gives about two thirds of the loss, on 4/4 seeds.
+**Reading.** Weak sleep remembers less mainly because it wakes too few cells of the fact. The last third is not explained. The registered arm shows in passing that foreign cells do harm when the own cells are few; with many own cells, at gain 2.0, a foreign share of 36% does not show.
+**Limits.** Four seeds, sizes and directions only. Only the EC LII spikes were changed; the EC LV spikes of the night stayed as they were.
 
 ## §121. H17 and its no-plasticity twin with right connections (§69 again; pre-registered 2026-12-13 19:53, before any run)
 

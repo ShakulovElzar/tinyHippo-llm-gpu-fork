@@ -3,6 +3,7 @@
   gain_band.py show CODES.json RUN.h5 ...                per run: own cells per event (share of the code), foreign share of the firing cells, spikes per firing cell
   gain_band.py own CODES.json RUN.h5 OUT.h5              learn again without the spikes of foreign cells
   gain_band.py thin CODES.json RUN.h5 OUT.h5 WEAK.h5     learn again with own cells taken out at random, per event down to their number in the run WEAK.h5
+  gain_band.py both CODES.json RUN.h5 OUT.h5 WEAK.h5     the same for own and for foreign cells
 Learning = the rule of the run (analysis/relearn.py); OUT.h5 is a copy with the new last weights, for cortex_probe.py."""
 import json, os, shutil, sys
 import h5py, numpy as np
@@ -33,8 +34,9 @@ else:
     else:
         W, _ = load(sys.argv[5], codes); r = np.random.default_rng(0)
         for e in range(U):
-            on = np.flatnonzero((X[e] > 0) & own[e]); k = len(on) - int(((W[e] > 0) & own[e]).sum())
-            if k > 0: X[e, r.choice(on, k, replace=False)] = 0
+            for c in (own[e], ~own[e])[:2 if mode == "both" else 1]:
+                on = np.flatnonzero((X[e] > 0) & c); k = len(on) - int(((W[e] > 0) & c).sum())
+                if k > 0: X[e, r.choice(on, k, replace=False)] = 0
     with h5py.File(src) as f:
         w = learn(f, f["lii_lv"].attrs["win_post"], every=False)[-1]; assert np.abs(w - f["lii_lv/w_M"][:]).max() < 1e-3   # control: unchanged spikes give the saved weights
         w = learn(f, f["lii_lv"].attrs["win_post"], every=False, X=X)[-1]

@@ -1,0 +1,41 @@
+p120_thin_s2222.h5: thin, mean |w - 1| 0.045
+p120c_base_s2222_q.h5 M: recall@1 0.79 (112 probes), confidence AUC question vs off-topic 0.78 (gap 0.032 / 0.009), EC LV 6.8 Hz
+p120c_base_s2222_q.h5 N: recall@1 0.05 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.007 / 0.007), EC LV 6.9 Hz
+p120c_thin_s2222_q.h5 M: recall@1 0.29 (112 probes), confidence AUC question vs off-topic 0.47 (gap 0.008 / 0.009), EC LV 6.9 Hz
+p120c_thin_s2222_q.h5 N: recall@1 0.05 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.007 / 0.007), EC LV 6.9 Hz
+p120c_low_s2222_q.h5 M: recall@1 0.47 (112 probes), confidence AUC question vs off-topic 0.58 (gap 0.011 / 0.008), EC LV 6.8 Hz
+p120c_low_s2222_q.h5 N: recall@1 0.07 (112 probes), confidence AUC question vs off-topic 0.50 (gap 0.007 / 0.007), EC LV 6.9 Hz
+p120_thin_s2424.h5: thin, mean |w - 1| 0.051
+p120c_base_s2424_q.h5 M: recall@1 0.93 (112 probes), confidence AUC question vs off-topic 0.88 (gap 0.041 / 0.010), EC LV 7.2 Hz
+p120c_base_s2424_q.h5 N: recall@1 0.15 (112 probes), confidence AUC question vs off-topic 0.46 (gap 0.007 / 0.007), EC LV 7.2 Hz
+p120c_thin_s2424_q.h5 M: recall@1 0.46 (112 probes), confidence AUC question vs off-topic 0.62 (gap 0.012 / 0.008), EC LV 7.3 Hz
+p120c_thin_s2424_q.h5 N: recall@1 0.15 (112 probes), confidence AUC question vs off-topic 0.46 (gap 0.007 / 0.007), EC LV 7.2 Hz
+p120c_low_s2424_q.h5 M: recall@1 0.73 (112 probes), confidence AUC question vs off-topic 0.67 (gap 0.015 / 0.008), EC LV 7.2 Hz
+p120c_low_s2424_q.h5 N: recall@1 0.16 (112 probes), confidence AUC question vs off-topic 0.51 (gap 0.007 / 0.007), EC LV 7.2 Hz
+p120_thin_s2323.h5: thin, mean |w - 1| 0.051
+p120c_base_s2323_q.h5 M: recall@1 0.96 (112 probes), confidence AUC question vs off-topic 0.89 (gap 0.044 / 0.010), EC LV 7.1 Hz
+p120c_base_s2323_q.h5 N: recall@1 0.16 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.006 / 0.007), EC LV 7.2 Hz
+p120c_thin_s2323_q.h5 M: recall@1 0.42 (112 probes), confidence AUC question vs off-topic 0.56 (gap 0.010 / 0.007), EC LV 7.2 Hz
+p120c_thin_s2323_q.h5 N: recall@1 0.16 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.006 / 0.007), EC LV 7.2 Hz
+p120c_low_s2323_q.h5 M: recall@1 0.70 (112 probes), confidence AUC question vs off-topic 0.69 (gap 0.015 / 0.008), EC LV 7.1 Hz
+p120c_low_s2323_q.h5 N: recall@1 0.20 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.006 / 0.007), EC LV 7.2 Hz
+p120_thin_s2525.h5: thin, mean |w - 1| 0.047
+p120c_base_s2525_q.h5 M: recall@1 0.84 (112 probes), confidence AUC question vs off-topic 0.87 (gap 0.033 / 0.007), EC LV 7.0 Hz
+p120c_base_s2525_q.h5 N: recall@1 0.04 (112 probes), confidence AUC question vs off-topic 0.52 (gap 0.006 / 0.007), EC LV 7.1 Hz
+p120c_thin_s2525_q.h5 M: recall@1 0.25 (112 probes), confidence AUC question vs off-topic 0.61 (gap 0.009 / 0.007), EC LV 7.1 Hz
+p120c_thin_s2525_q.h5 N: recall@1 0.04 (112 probes), confidence AUC question vs off-topic 0.52 (gap 0.006 / 0.007), EC LV 7.1 Hz
+p120c_low_s2525_q.h5 M: recall@1 0.51 (112 probes), confidence AUC question vs off-topic 0.61 (gap 0.012 / 0.007), EC LV 7.1 Hz
+p120c_low_s2525_q.h5 N: recall@1 0.03 (112 probes), confidence AUC question vs off-topic 0.44 (gap 0.006 / 0.007), EC LV 7.1 Hz
+# control: own and foreign cells taken out down to their numbers at gain 1.0
+p120_both_s2222.h5: both, mean |w - 1| 0.041
+p120c_both_s2222_q.h5 M: recall@1 0.54 (112 probes), confidence AUC question vs off-topic 0.64 (gap 0.014 / 0.008), EC LV 6.9 Hz
+p120c_both_s2222_q.h5 N: recall@1 0.05 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.007 / 0.007), EC LV 6.9 Hz
+p120_both_s2424.h5: both, mean |w - 1| 0.047
+p120c_both_s2424_q.h5 M: recall@1 0.78 (112 probes), confidence AUC question vs off-topic 0.71 (gap 0.019 / 0.009), EC LV 7.3 Hz
+p120c_both_s2424_q.h5 N: recall@1 0.15 (112 probes), confidence AUC question vs off-topic 0.46 (gap 0.007 / 0.007), EC LV 7.2 Hz
+p120_both_s2323.h5: both, mean |w - 1| 0.046
+p120c_both_s2323_q.h5 M: recall@1 0.81 (112 probes), confidence AUC question vs off-topic 0.74 (gap 0.020 / 0.009), EC LV 7.2 Hz
+p120c_both_s2323_q.h5 N: recall@1 0.16 (112 probes), confidence AUC question vs off-topic 0.48 (gap 0.006 / 0.007), EC LV 7.2 Hz
+p120_both_s2525.h5: both, mean |w - 1| 0.042
+p120c_both_s2525_q.h5 M: recall@1 0.67 (112 probes), confidence AUC question vs off-topic 0.66 (gap 0.013 / 0.007), EC LV 7.1 Hz
+p120c_both_s2525_q.h5 N: recall@1 0.04 (112 probes), confidence AUC question vs off-topic 0.52 (gap 0.006 / 0.007), EC LV 7.1 Hz
