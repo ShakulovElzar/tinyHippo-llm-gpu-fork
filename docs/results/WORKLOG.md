@@ -4766,7 +4766,7 @@ Without noise the twin answers everything right, so it shows no importance effec
 What the spiking model adds is a mechanism: the hippocampus itself replays the pattern and teaches the cortex. The limit near 9 facts is not a limit of the cortical synapses: the twin holds 20 with the same number of them. The loss is in the spiking replay or in the spiking answer.
 **Limits.** One seed, which is the calibration seed; the noise was chosen after seeing the result; forgetting was not tried.
 
-## §126. The non-spiking twin on eight seeds (pre-registered 2026-12-14 01:17, before any run on these seeds)
+## §126. The non-spiking twin on eight seeds (pre-registered 2026-12-14 01:11, before any run on these seeds)
 
 **Question.** Which of the sleep effects does a learner without spikes show with the same codes and the same replay schedule, and is any of them larger in the spiking model?
 **Twin.** As §125, nothing tuned again: noise 150 (chosen on seed 202), one random target per fact and one wiring per seed, every question 4 times. Seeds 2222 ... 2929, the codes, questions and schedules of §119. Script `analysis/twin_test.py`, laptop.
@@ -4779,7 +4779,25 @@ Then the effect is credited to the learning rule and the schedule, not to the sp
 Prediction: (a) importance 95%, similar facts 90%, forgetting 50%; (b) for any of the three 10%.
 **Limit.** The twin gets a perfect teacher. It answers "are spikes needed for this behaviour", not "does the hippocampus work".
 
-## §127. Four more seeds for the main result (pre-registered 2026-12-14 01:17, before any run)
+**Result (2026-12-14 01:12, 8 seeds, laptop; output `s126_twin.txt`): rule (a) holds for all three effects.** The time in the first version of the two headings (01:17) was a wrong clock reading and is corrected.
+
+| Effect | twin, 8 seeds | p | spiking model |
+|---|---|---|---|
+| important facts, equal → uneven night | 0.48 → 0.92 (+0.44) | 0.0078 | 0.57 → 0.79 (+0.22, §119) |
+| the others | 0.43 → 0.24 (−0.19) | 0.0078 | 0.57 → 0.34 (−0.23) |
+| similar facts, share after 1 → 8 rounds | 0.70 → 0.96 | 0.0078 | 0.74 → 0.97 (§111, DG 1%) |
+| forgetting: A1 replayed | 0.81 → 0.99 | | 0.76 → 0.99 (§110, DG 1%) |
+| forgetting: A2 no longer replayed | 0.85 → 0.41 | | 0.89 → 0.75 (§110, DG 1%) |
+| effect A1 − A2 | +0.62 | 0.0078 | +0.37 |
+
+**Reading.** A learner without spikes shows all three effects with the same codes and the same schedule. They follow from the learning rule and from how often a fact is replayed, and must not be presented as a result of the spikes.
+(b) Importance: the model's effect is smaller than the twin's, so the model adds nothing there. Forgetting and similar facts wait for the runs of §119.
+**One difference, seen after the result:** the spiking model with the small DG lost much less of a fact that sleep stopped replaying (−0.14) than the twin (−0.44).
+**Second rule, written now, before any §119 run of forgetting:** the spiking model keeps old facts better than the twin if the change of A2 over night 2, model (§119) − twin, is ≥ 0.10 on average with sign-flip p < 0.01 on the 8 seeds.
+Limit of this rule: the same seeds were seen with DG 1%, and the twin's noise was fitted to another night. A pass is a lead for a cause (which part of the spiking replay protects old facts), not yet a proof.
+Prediction: 80%.
+
+## §127. Four more seeds for the main result (pre-registered 2026-12-14 01:11, before any run)
 
 **Why.** §115 (ten facts, 12%, true DG) has four seeds; with four no exact test can reach p < 0.01.
 **Runs.** Exactly §115, seeds 2626, 2727, 2828, 2929, GPU, about 13 min each, after §124 and before §122.

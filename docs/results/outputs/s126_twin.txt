@@ -1,0 +1,14 @@
+# WORKLOG 126: analysis/twin_test.py, noise 150, seeds 2222 ... 2929
+2222: important 0.33 -> 0.92, others 0.38 -> 0.18 | pairs own 0.93 partner 0.05 share 0.66 -> 0.95 | A1 0.84 -> 1.00, A2 0.92 -> 0.58, B 0.05 -> 0.98
+2323: important 0.58 -> 0.96, others 0.36 -> 0.24 | pairs own 0.96 partner 0.03 share 0.78 -> 0.97 | A1 0.81 -> 1.00, A2 0.81 -> 0.38, B 0.10 -> 1.00
+2424: important 0.54 -> 0.85, others 0.43 -> 0.26 | pairs own 0.94 partner 0.04 share 0.66 -> 0.96 | A1 0.94 -> 1.00, A2 0.88 -> 0.22, B 0.05 -> 0.98
+2525: important 0.67 -> 0.92, others 0.40 -> 0.19 | pairs own 0.91 partner 0.07 share 0.65 -> 0.92 | A1 0.78 -> 1.00, A2 0.84 -> 0.47, B 0.04 -> 1.00
+2626: important 0.33 -> 0.83, others 0.47 -> 0.30 | pairs own 0.97 partner 0.01 share 0.70 -> 0.99 | A1 0.66 -> 1.00, A2 0.75 -> 0.41, B 0.02 -> 1.00
+2727: important 0.75 -> 1.00, others 0.41 -> 0.20 | pairs own 0.96 partner 0.03 share 0.82 -> 0.97 | A1 0.88 -> 1.00, A2 0.88 -> 0.41, B 0.06 -> 1.00
+2828: important 0.27 -> 1.00, others 0.46 -> 0.19 | pairs own 0.94 partner 0.03 share 0.64 -> 0.97 | A1 0.79 -> 0.93, A2 0.89 -> 0.47, B 0.10 -> 1.00
+2929: important 0.35 -> 0.88, others 0.52 -> 0.36 | pairs own 0.96 partner 0.03 share 0.66 -> 0.97 | A1 0.78 -> 1.00, A2 0.84 -> 0.34, B 0.10 -> 1.00
+importance: important, uneven - equal: +0.440, positive 8/8, sign-flip p 0.0078
+importance: others, uneven - equal: -0.186, positive 0/8, sign-flip p 0.0078
+similar facts: share M - 0.5: +0.465, positive 8/8, sign-flip p 0.0078
+similar facts: share M - 1 round: +0.269, positive 8/8, sign-flip p 0.0078
+forgetting: effect: +0.622, positive 8/8, sign-flip p 0.0078
