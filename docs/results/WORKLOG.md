@@ -4945,6 +4945,20 @@ So the separation is missing because the input is too weak: one code cell gives 
 Prediction: some weight passes on seed 202 45%.
 **Runs (2026-12-14 11:38).** The first start (11:27) was killed at 11:33 together with the session that ran it, about 16 of 62 blocks done, nothing read. Started again unchanged: weights 4 and 8, seed 202.
 
+**Result of part B (2026-12-14 12:01, seed 202, 1%, Mac; output `s130_dg_pilot.txt`): no weight passes. FAIL, stop.**
+
+| Weight | DG decoding (≥ 0.80) | S(DG), S(EC LII) (DG lower by ≥ 0.10) | active granule cells (≤ 0.10) |
+|---|---|---|---|
+| 4 | 0.77 | 0.22, 0.17 | 0.50 |
+| 8 | 0.32 | −0.28, 0.04 (r of the fact with itself only 0.14) | 0.98 |
+
+Weight 16 was registered and is **not run**: at 8 the whole network already runs away (DG 98%, CA3 100%, EC LII 81% of the cells), so 16 cannot meet the limit of 10%. Seeds 303 and 606 are not run, because no weight passed.
+**When the DG carries the fact (after the result, exploratory, `analysis/dg_early.py`).** In the first 30 ms the DG decodes the fact at 1.00 at both weights (14% and 31% of the cells active); then a burst of the whole loop fires most cells and hides it, as in CA3 (§95).
+So a stronger input does bring the fact to the DG. But also in these 30 ms the DG does not separate: at weight 4, S 0.18 against 0.17 in EC LII. Overlap of the most active cells: the same fact 0.24, the similar fact 0.15, other facts 0.11 (EC LII 0.88, 0.61, 0.49).
+The second limit is that the same fact wakes other granule cells each time (0.24 with itself). The offline number of part A (0.33 → 0.05) has no noise and no loop, so it was too optimistic.
+**Background drive, the point to look at after a FAIL:** in the 10 ms bins of the last 50 ms before the event at most 2% of the granule cells fire. The background is not what hides the fact at these weights; the burst and the poor repetition are.
+**Reading.** "Only the weight is too small" is wrong. A DG that separates needs a stop for the burst and the same cells at every repetition, so a change of the DG circuit, not one knob. Nothing further is registered. One seed, 1%.
+
 ## §131. Why did importance from the LLM not help in §118 B? Part A: the recorded nights read with a graded measure (exploratory, 2026-12-14 11:38, no rule)
 
 **Why.** §118 B failed with 6 questions per seed, each right or wrong. Before a larger test: is the effect there and only the count too coarse, or is it missing? Every question of the follow-up was already shown 8 times, so asking again adds little. No new run.

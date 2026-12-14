@@ -1,0 +1,63 @@
+# WORKLOG 130 B, seed 202, 1%, Mac: analysis/dg_separation.py (registered readout), then analysis/dg_early.py (exploratory)
+p130_w4_s202.h5 F 10
+  ec_lii 0-120 ms: decoding 0.97 | active 0.137 | r own +0.727, partner +0.122, S 0.17
+  dg_gc 0-120 ms: decoding 0.77 | active 0.502 | r own +0.148, partner +0.032, S 0.22
+  ca3_sup 0-120 ms: decoding 0.37 | active 0.942 | r own +0.069, partner +0.063, S 0.92
+  ca3_sup 0-30 ms: decoding 0.95 | active 0.677 | r own +0.144, partner +0.021, S 0.14
+  ca1_pyr 0-120 ms: decoding 0.07 | active 0.992 | r own +0.012, partner +0.025, S nan
+p130_w8_s202.h5 F 10
+  ec_lii 0-120 ms: decoding 0.90 | active 0.812 | r own +0.500, partner +0.018, S 0.04
+  dg_gc 0-120 ms: decoding 0.32 | active 0.980 | r own +0.136, partner -0.039, S -0.28
+  ca3_sup 0-120 ms: decoding 0.03 | active 1.000 | r own +0.170, partner -0.111, S -0.65
+  ca3_sup 0-30 ms: decoding 1.00 | active 0.932 | r own +0.227, partner +0.046, S 0.20
+  ca1_pyr 0-120 ms: decoding 0.02 | active 1.000 | r own +0.148, partner -0.016, S -0.10
+p130_w4_s202.h5 active share per 10 ms, -50 ... +120 ms
+  ec_lii: 0.00 0.00 0.00 0.00 0.00 0.00 0.03 0.02 0.03 0.01 0.04 0.01 0.01 0.00 0.00 0.00 0.00
+  dg_gc: 0.00 0.00 0.00 0.00 0.00 0.00 0.07 0.07 0.03 0.13 0.10 0.12 0.04 0.04 0.01 0.02 0.01
+  ca3_sup: 0.01 0.00 0.00 0.00 0.00 0.00 0.06 0.63 0.05 0.43 0.22 0.28 0.06 0.03 0.00 0.00 0.00
+  ec_lii -100-0 ms: decoding 0.08 | active 0.009 | r own -0.042, partner +0.140, S nan
+  ec_lii 0-10 ms: decoding 0.52 | active 0.005 | r own +0.315, partner -0.021, S -0.07
+  ec_lii 0-20 ms: decoding 1.00 | active 0.031 | r own +0.757, partner +0.111, S 0.15
+  ec_lii 0-30 ms: decoding 1.00 | active 0.046 | r own +0.839, partner +0.146, S 0.17
+  ec_lii 0-50 ms: decoding 1.00 | active 0.081 | r own +0.816, partner +0.127, S 0.16
+  ec_lii 50-120 ms: decoding 0.85 | active 0.073 | r own +0.254, partner +0.073, S 0.29
+  dg_gc -100-0 ms: decoding 0.03 | active 0.053 | r own -0.023, partner +0.029, S nan
+  dg_gc 0-10 ms: decoding 0.05 | active 0.004 | r own +0.030, partner +0.025, S 0.83
+  dg_gc 0-20 ms: decoding 1.00 | active 0.075 | r own +0.262, partner +0.064, S 0.24
+  dg_gc 0-30 ms: decoding 1.00 | active 0.142 | r own +0.325, partner +0.057, S 0.18
+  dg_gc 0-50 ms: decoding 0.88 | active 0.305 | r own +0.200, partner +0.031, S 0.16
+  dg_gc 50-120 ms: decoding 0.23 | active 0.299 | r own +0.034, partner +0.022, S 0.65
+  ca3_sup -100-0 ms: decoding 0.02 | active 0.317 | r own -0.012, partner +0.018, S nan
+  ca3_sup 0-10 ms: decoding 0.22 | active 0.001 | r own +0.009, partner -0.001, S nan
+  ca3_sup 0-20 ms: decoding 0.27 | active 0.059 | r own +0.076, partner +0.031, S 0.41
+  ca3_sup 0-30 ms: decoding 0.95 | active 0.677 | r own +0.144, partner +0.021, S 0.14
+  ca3_sup 0-50 ms: decoding 0.48 | active 0.849 | r own +0.090, partner +0.037, S 0.41
+  ca3_sup 50-120 ms: decoding 0.17 | active 0.524 | r own +0.014, partner +0.005, S nan
+  ec_lii 0-30 ms, 10% most active cells, odd against even blocks: overlap with itself 0.88, similar fact 0.61, other facts 0.49, chance 0.10
+  dg_gc 0-30 ms, 3% most active cells, odd against even blocks: overlap with itself 0.24, similar fact 0.15, other facts 0.11, chance 0.03
+  ca3_sup 0-30 ms, 10% most active cells, odd against even blocks: overlap with itself 0.28, similar fact 0.23, other facts 0.22, chance 0.10
+p130_w8_s202.h5 active share per 10 ms, -50 ... +120 ms
+  ec_lii: 0.00 0.00 0.00 0.00 0.00 0.01 0.03 0.05 0.04 0.27 0.19 0.38 0.24 0.04 0.00 0.00 0.00
+  dg_gc: 0.02 0.01 0.01 0.01 0.01 0.01 0.26 0.04 0.55 0.39 0.77 0.77 0.41 0.53 0.05 0.01 0.00
+  ca3_sup: 0.04 0.02 0.00 0.00 0.00 0.00 0.59 0.56 0.73 0.67 0.90 0.87 0.59 0.55 0.04 0.03 0.00
+  ec_lii -100-0 ms: decoding 0.03 | active 0.007 | r own -0.078, partner -0.037, S nan
+  ec_lii 0-10 ms: decoding 0.55 | active 0.005 | r own +0.359, partner +0.055, S 0.15
+  ec_lii 0-20 ms: decoding 1.00 | active 0.031 | r own +0.764, partner +0.109, S 0.14
+  ec_lii 0-30 ms: decoding 1.00 | active 0.077 | r own +0.726, partner +0.112, S 0.15
+  ec_lii 0-50 ms: decoding 0.88 | active 0.371 | r own +0.373, partner +0.015, S 0.04
+  ec_lii 50-120 ms: decoding 0.35 | active 0.730 | r own -0.027, partner -0.061, S nan
+  dg_gc -100-0 ms: decoding 0.03 | active 0.147 | r own -0.026, partner -0.006, S nan
+  dg_gc 0-10 ms: decoding 0.15 | active 0.015 | r own +0.020, partner -0.105, S -5.20
+  dg_gc 0-20 ms: decoding 1.00 | active 0.274 | r own +0.427, partner +0.087, S 0.20
+  dg_gc 0-30 ms: decoding 1.00 | active 0.313 | r own +0.439, partner +0.085, S 0.19
+  dg_gc 0-50 ms: decoding 0.67 | active 0.793 | r own +0.118, partner +0.018, S 0.15
+  dg_gc 50-120 ms: decoding 0.15 | active 0.964 | r own +0.071, partner -0.045, S -0.64
+  ca3_sup -100-0 ms: decoding 0.00 | active 0.531 | r own -0.018, partner +0.002, S nan
+  ca3_sup 0-10 ms: decoding 0.12 | active 0.005 | r own -0.002, partner -0.020, S nan
+  ca3_sup 0-20 ms: decoding 0.87 | active 0.597 | r own +0.193, partner +0.028, S 0.14
+  ca3_sup 0-30 ms: decoding 1.00 | active 0.932 | r own +0.227, partner +0.046, S 0.20
+  ca3_sup 0-50 ms: decoding 0.28 | active 0.996 | r own +0.063, partner -0.027, S -0.42
+  ca3_sup 50-120 ms: decoding 0.12 | active 0.986 | r own +0.211, partner -0.087, S -0.41
+  ec_lii 0-30 ms, 10% most active cells, odd against even blocks: overlap with itself 0.70, similar fact 0.45, other facts 0.34, chance 0.10
+  dg_gc 0-30 ms, 3% most active cells, odd against even blocks: overlap with itself 0.27, similar fact 0.15, other facts 0.11, chance 0.03
+  ca3_sup 0-30 ms, 10% most active cells, odd against even blocks: overlap with itself 0.33, similar fact 0.27, other facts 0.24, chance 0.10
