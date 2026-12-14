@@ -5,7 +5,7 @@
   ["I take warfarin every evening at eight.", ["Which medicine do I take?", "When do I have to take my pill?", "Do I use a blood thinner?", "What must I swallow at eight in the evening?"]],
   ["I promised my daughter to be at her school play on May 3rd.", ["What did I promise my daughter?", "When is the school play?", "Where do I have to be on May 3rd?", "What event at my daughter's school must I attend?"]],
   ["Please remember: the spare key is with my neighbour Ana.", ["Where is my spare key?", "Who can let me in if I lock myself out?", "What does my neighbour Ana keep for me?", "Who has the second key to my flat?"]],
-  ["My passport expires on the 2nd of March and I fly on the 10th.", ["When does my passport expire?", "Is my passport still valid for my flight?", "What date do I fly?", "Which travel document must I renew?"]],
+  ["My passport expires on the 2nd of March, I must renew it before then.", ["When does my passport expire?", "Until when can I travel with my passport?", "Which travel document must I renew?", "What do I have to renew before March?"]],
   ["Never forget that the gas valve in my cellar leaks and must stay closed.", ["What is wrong in my cellar?", "May I open the gas valve?", "Which valve must stay closed?", "Where do I have a gas leak?"]],
   ["My tax return has to be handed in by the 31st of July or I pay a fine.", ["When is my tax return due?", "What happens if I am late with my taxes?", "What do I have to hand in by the end of July?", "Why could I get a fine?"]],
   ["Important: my father must not drive any more after his stroke.", ["May my father drive the car?", "What happened to my father's health?", "Who in my family had a stroke?", "Who must not sit behind the wheel?"]],

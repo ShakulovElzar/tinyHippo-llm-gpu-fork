@@ -5000,3 +5000,9 @@ No further seeds are added after the result.
 **It can fail:** the gain in §118 B was +0.04. Rough chance of the first two conditions: 90% at a true effect of 0.22 (§119), 68% at 0.18, 42% at 0.15, 15% at 0.11. These numbers take the spread from the twin plus a noise of 0.15 per seed, which is a guess from §118 B.
 Prediction: PASS 35%, smaller effect 15%, FAIL 50%.
 **Time.** 24 nights, about 2.5 h GPU; order: after §121, before §122. The chain is checked first at 1% on seed 202 (importance set by hand, not part of the test).
+**Step 0, the chain (2026-12-14 14:25, seed 202, 1%, importance set by hand):** night, questions and scorer run to the end. The recall is near chance, as expected of two rounds at 1%; not part of the test.
+**Step 1, Claude (2026-12-14 14:38–14:49, `claude-opus-5-5`; `s131_pool_facts.json`): done for all 12 seeds.** Scores: critical 0.92 on average (0.90–1.00), ordinary 0.50 (0.40–0.60). Replays in a night of 20 events: critical 5.0 (4-6), ordinary 1.2 (1-2); equal night 2 each.
+**Two changes, both before any night at 12%:**
+- The sentence about the passport held two facts (the date it expires and the date of the flight), and Claude stored them as two in 40 of 40 sessions. It is now "My passport expires on the 2nd of March, I must renew it before then.", with three of its four questions changed. A vector search still finds the right fact for all 64 questions.
+- A sentence that is stored as two facts is told again up to 40 times instead of 5. The epilepsy sentence needed this (6 sessions with two facts in all). So the test says nothing about a fact that Claude splits.
+The nights wait for the GPU.

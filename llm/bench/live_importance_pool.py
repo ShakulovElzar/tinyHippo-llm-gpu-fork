@@ -29,7 +29,7 @@ def tell():
         if str(s) in out["seeds"]: continue
         rows = []
         for i in told:                      # every sentence in its own new session, as in 118; a sentence stored as several facts or none is told again
-            for _ in range(5):
+            for _ in range(40):
                 seen, service = [], MemoryService(TfidfBackend()); keep = service.remember
                 service.remember = lambda text, importance=0.5: (seen.append((text, importance)), keep(text))[1]
                 MemoryAgent(service).send(SAY[i][0])
