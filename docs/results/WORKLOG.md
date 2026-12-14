@@ -4945,6 +4945,36 @@ M − N +0.84 (rule ≥ 0.20), 4/4; AUC 0.89 (rule ≥ 0.70), 4/4.
 Prediction: (a) 85%, (b) 70%, (c) 20%.
 **Order:** before §122. The ladder stays as registered at gain 1.3; it answers where the edge of the present setting is.
 
+**Result (2026-12-14 20:50, 4 seeds, GPU, true 12% DG; outputs `s128_gain_20_facts.txt`, `s128_event_shares.txt`, `s128_hub_cells.txt`): FAIL, both rules.** No runaway; decoding of the replayed fact in sleep 1.00 in CA3, CA1, EC LII and EC LV on every run.
+
+| | 2222 | 2323 | 2424 | 2525 | mean | no learning |
+|---|---|---|---|---|---|---|
+| recall@1, gain 1.3 | 0.15 | 0.22 | 0.22 | 0.16 | 0.19 | 0.06 |
+| recall@1, gain 2.0 | 0.17 | 0.26 | 0.28 | 0.20 | **0.23** | 0.05 |
+| facts held, 20 facts, gain 2.0 | 2.7 | 4.4 | 4.8 | 3.2 | 3.8 | |
+| facts held, 10 facts, gain 2.0 (§120) | 8.6 | 9.6 | 9.5 | 9.6 | 9.3 | |
+
+(a) +0.04 (rule ≥ 0.15), above 0 on 4/4: the gain helps in the right direction, but far too little. (b) Fewer facts are held at 20 than at 10, on 4/4. (c) Recall is far from 0.80; AUC 0.52, so no "I do not remember"; dose at gain 2.0: 0.08, 0.09, 0.16, 0.23 after 1, 2, 4, 8 rounds.
+The predictions (a) 85% and (b) 70% were wrong.
+
+**What the sleep events look like** (exploratory, mean of 4 seeds; r = likeness of two events):
+
+| Night | own cells of the fact | other cells | EC LII, r other fact | EC LV, r same / other fact |
+|---|---|---|---|---|
+| 10 facts, gain 1.3 (§115) | 19% | 2.4% | 0.10 | 0.72 / 0.17 |
+| 10 facts, gain 2.0 (§120) | 32% | 7.4% | 0.06 | 0.73 / 0.17 |
+| 20 facts, gain 1.3, DG 1% (§112) | 10% | 2.8% | 0.29 | 0.50 / 0.26 |
+| 20 facts, gain 1.3 | 7% | 2.6% | 0.35 | 0.59 / 0.28 |
+| 20 facts, gain 2.0 | 15% | 8.3% | **0.46** | 0.59 / 0.27 |
+
+- At 10 facts a stronger event is more of the fact. At 20 facts it is also more of the same cells for every fact: r between different facts rises to 0.46.
+- On the two nights at gain 2.0 that were looked at (2323, 2525), about 10% of the EC LII cells answer to six or more facts and give 64% of all firing in sleep. At 10 facts (2323) it is 6% of the cells and 30% of the firing.
+- These cells are in the code of only 6 of 20 facts, as any other cell. So the codes do not cause it; it arises in the model. Why just these cells fire is not known (guess: their excitability differs, `--het 0.30`).
+
+**The true DG makes the 20-fact memory weaker:** 0.19 against 0.33 at DG 1% (§112) on the same seeds, codes and questions, lower on 4/4. The event is weaker (7% against 10% of the own cells); CA3 and CA1 also fire less (0.20 against 0.26 and 0.76 against 0.84 spikes per cell).
+At 10 facts the same change costs 0.02 (§115). So the DG does influence sleep in this model; how, was not tested. The connections of this setting (70 groups with the true DG) were not read back one by one.
+**What follows.** The number in the overview for 20 facts becomes 19% (gain 1.3) and 23% (gain 2.0) with the true DG. More gain alone is not the way to more memory.
+
 ## §129. Is the weak sleep event enough to explain the limit at 20 facts? The twin with the model's events (exploratory, 2026-12-14 11:00, before any run; no rule)
 
 **Why.** The twin of §125 holds 20 facts (0.91, one seed), the spiking model does not (0.33, §112). But the twin learns from the whole code of a fact. A sleep event of the model wakes only 19% of the fact's EC LII cells at 10 facts (§120) and 10% at 20 facts (§112), plus 2.6% and 2.9% of the other cells.
@@ -4970,6 +5000,17 @@ The prediction for 10% was wrong (0.45–0.65 expected, 0.31–0.36 found), the 
 **Limits.** "Enough" is not "proven": the EC LV patterns, also more alike at 20 facts (§112), stay perfect in the twin. The shares of §112 come from one seed at DG 1%. At 10 facts the twin learns slower than the model in the first rounds.
 **Test of this explanation, fixed now (no run of §128 exists yet).** When §128 is done, the own and foreign shares of its eight nights are measured (`gain_band.py show`) and put into this twin, noise 35, nothing else changed.
 The explanation holds if at both gains the model's mean recall lies between the twin's fixed and fresh value, widened by 0.10 on both sides. Otherwise another cause limits 20 facts. Prediction: holds at gain 1.3 80%, at gain 2.0 60%.
+
+**Result of this test (2026-12-14 20:50; output `s129_twin_test.txt`): the explanation holds at both gains.** The shares of every night were put in as measured, nothing was fitted.
+
+| 20 facts | own / other cells | twin, fixed – fresh cells | allowed | model |
+|---|---|---|---|---|
+| gain 1.3 | 7% / 2.6% | 0.19 – 0.21 | 0.09 to 0.31 | **0.19** |
+| gain 2.0 | 15% / 8.3% | 0.28 – 0.37 | 0.18 to 0.47 | **0.23** |
+
+**Reading.** How many right and how many wrong cells an event wakes is enough to give the recall at 20 facts, also after the change of the DG and of the gain. At gain 2.0 the model is below both variants of the twin. This fits the cells that fire for many facts (§128), which the twin does not have: its wrong cells are drawn at random. The band of ±0.10 is wide, so this is support, not proof.
+**For the plan:** to hold 20 facts, sleep must wake more cells of the fact **without** waking the same cells for every fact.
+
 **For the plan:** a stronger event is the first way to more memory (§128). Sixteen rounds alone should not reach 0.80 at the present strength.
 
 ## §130. Give the DG its own job: separate similar facts (plan task 4 step 8 and the open point "the DG does not separate"; part A 2026-12-14, part B pre-registered before any run)
