@@ -1,0 +1,3 @@
+# WORKLOG 121: G2 specificity and p from the run logs p121_{h17,twin}_s{202,303}.log, true 12% DG, GPU (404 and 505 not read yet)
+202: h17 +0.010 p 0.0075 | twin without learning +0.013 p 0.0195
+303: h17 +0.009 p 0.2184 | twin without learning +0.020 p 0.0010

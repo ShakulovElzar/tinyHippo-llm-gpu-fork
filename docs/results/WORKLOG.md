@@ -4766,6 +4766,19 @@ By the rule at least half of the loss had to appear. The registered arm gives mo
 Prediction: at least partly wiring 75%, learning claim 5%.
 **Not repeated:** §67, §74c, §74e, §78 (12% parts). Their questions are answered with right connections by §115 (memory after the cut, learned in sleep), §120 (sleep gain) and §113, §116, §117 (LLM). The old 12% numbers must not be cited.
 
+**Interim result for G2 (2026-12-14 10:26, 2 of 4 seeds read; output `s121_h17_partial.txt`).** The GPU box has not answered since about 09:30, the state of the other runs is unknown.
+
+| Seed | H17 | twin without learning |
+|---|---|---|
+| 202 | +0.010, p 0.0075 | +0.013, p 0.0195 |
+| 303 | +0.009, p 0.2184 | +0.020, p 0.0010 |
+
+Both G2 rules are already decided, whatever 404 and 505 show:
+- **"At least partly wiring" holds:** the twin has p < 0.01 on seed 303.
+- **The learning claim fails:** it needs 3 of 4 seeds. Seed 202 fails (the twin is more specific and its p is below 0.05). Seed 303 fails (H17 p 0.22). At most 2 of 4 remain.
+
+Reading: the G2 result of H17 is not evidence of learning. G1 in EC LV and mPFC is still open; it needs the result files on the box.
+
 ## §122. How many facts does the memory hold at 80%? The ladder 10, 12, 14, 16 at 12%, true DG (plan task 6; pre-registered 2026-12-13 19:58, before any run)
 
 **Why.** 10 facts are recalled at 0.91 (§104), 20 at 0.33 (§112). The edge lies between them and is not known.
