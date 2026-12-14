@@ -4766,7 +4766,7 @@ By the rule at least half of the loss had to appear. The registered arm gives mo
 Prediction: at least partly wiring 75%, learning claim 5%.
 **Not repeated:** §67, §74c, §74e, §78 (12% parts). Their questions are answered with right connections by §115 (memory after the cut, learned in sleep), §120 (sleep gain) and §113, §116, §117 (LLM). The old 12% numbers must not be cited.
 
-**Interim result for G2 (2026-12-14 10:26, 2 of 4 seeds read; output `s121_h17_partial.txt`).** The GPU box has not answered since about 09:30, the state of the other runs is unknown.
+**Interim result for G2 (2026-12-14 10:26, 2 of 4 seeds read; output `s121_h17_g2.txt`).** The GPU box has not answered since about 09:30, the state of the other runs is unknown.
 
 | Seed | H17 | twin without learning |
 |---|---|---|
@@ -4795,6 +4795,9 @@ The rule did not say which of the two decoders counts; the decision is the same 
 - **"At least partly wiring" holds** in both regions: the twin has p < 0.01 on at least one seed.
 
 **Reading.** In this configuration the cortex shows the pattern without any learning in these synapses: the grouped wiring carries it. H17 is not evidence of consolidation, neither by G1 nor by G2. The evidence for learning in this fork is §115 and §127, where the same network without learning recalls 10% against 90%.
+
+**Seed 505, the last one (2026-12-14 21:55).** G2: H17 −0.003, p 0.86; twin +0.003, p 0.25; neither passes. G1 (rate + timing / counts only): EC LV H17 0.71 (0.0005) / 0.61 (0.004), twin 0.68 (0.001) / 0.57 (0.008); mPFC H17 0.50 (0.056) / 0.46 (0.11), twin 0.61 (0.010) / 0.68 (0.001).
+All four seeds are read and the decisions stay. G2 passes on 2 of 4 seeds in H17 and on 2 of 4 in the twin (p < 0.01). In mPFC the twin decodes at least as well as H17 on all four seeds with rate + timing.
 
 ## §122. How many facts does the memory hold at 80%? The ladder 10, 12, 14, 16 at 12%, true DG (plan task 6; pre-registered 2026-12-13 19:58, before any run)
 
