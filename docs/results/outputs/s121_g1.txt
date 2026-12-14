@@ -1,0 +1,73 @@
+# WORKLOG 121, G1: analysis/decode_identity.py --n-blocks 28 --n-perm 2000, true 12% DG, GPU, seeds 202, 303, 404 (505 not run yet)
+== out/em/g1_p121_h17_s202.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.403  positive 28/28  p=0.0005  modulation +26.2%
+   home-group ec_lv    z=+0.310  positive 26/28  p=0.0005  modulation +4.9%
+   home-group mpfc     z=+0.148  positive 22/28  p=0.0005  modulation +18.8%
+   G1 decode  ec_lii   rate+timing acc 0.57 p=0.0165   counts acc 0.61 p=0.0060   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.61 p=0.0030   counts acc 0.68 p=0.0010   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.54 p=0.0385   counts acc 0.50 p=0.0690   (chance 0.33)
+== out/em/g1_p121_h17_s303.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.382  positive 28/28  p=0.0005  modulation +24.5%
+   home-group ec_lv    z=+0.271  positive 24/28  p=0.0005  modulation +4.2%
+   home-group mpfc     z=+0.107  positive 22/28  p=0.0005  modulation +15.4%
+   G1 decode  ec_lii   rate+timing acc 0.71 p=0.0010   counts acc 0.61 p=0.0050   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.79 p=0.0005   counts acc 0.71 p=0.0005   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.64 p=0.0015   counts acc 0.68 p=0.0015   (chance 0.33)
+== out/em/g1_p121_h17_s404.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.447  positive 28/28  p=0.0005  modulation +33.6%
+   home-group ec_lv    z=+0.316  positive 26/28  p=0.0005  modulation +5.2%
+   home-group mpfc     z=+0.206  positive 24/28  p=0.0005  modulation +25.1%
+   G1 decode  ec_lii   rate+timing acc 0.64 p=0.0035   counts acc 0.64 p=0.0010   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.64 p=0.0020   counts acc 0.71 p=0.0005   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.46 p=0.1124   counts acc 0.57 p=0.0110   (chance 0.33)
+== out/em/g1_p121_twin_s202.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.406  positive 27/28  p=0.0005  modulation +49.1%
+   home-group ec_lv    z=+0.289  positive 23/28  p=0.0005  modulation +4.8%
+   home-group mpfc     z=+0.220  positive 25/28  p=0.0005  modulation +40.7%
+   G1 decode  ec_lii   rate+timing acc 0.54 p=0.0330   counts acc 0.64 p=0.0035   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.57 p=0.0090   counts acc 0.54 p=0.0180   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.54 p=0.0345   counts acc 0.64 p=0.0020   (chance 0.33)
+== out/em/g1_p121_twin_s303.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.421  positive 28/28  p=0.0005  modulation +41.5%
+   home-group ec_lv    z=+0.309  positive 27/28  p=0.0005  modulation +4.9%
+   home-group mpfc     z=+0.198  positive 23/28  p=0.0005  modulation +28.9%
+   G1 decode  ec_lii   rate+timing acc 0.79 p=0.0005   counts acc 0.64 p=0.0025   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.79 p=0.0005   counts acc 0.54 p=0.0195   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.75 p=0.0005   counts acc 0.64 p=0.0015   (chance 0.33)
+== out/em/g1_p121_twin_s404.h5  (28 blocks, 3 patterns, epoch 1000 ms)
+   ca3_sup  n= 31675 gid_first=57961 [file]
+   ec_lii   n= 12005 gid_first=2101361 [file]
+   ec_lv    n=  7203 gid_first=2262116 [file]
+   mpfc     n=  1440 gid_first=2269319 [file]
+   home-group ca3_sup  z=+0.000  positive 0/28  p=1.0000  modulation +nan%
+   home-group ec_lii   z=+0.455  positive 28/28  p=0.0005  modulation +42.2%
+   home-group ec_lv    z=+0.302  positive 26/28  p=0.0005  modulation +4.9%
+   home-group mpfc     z=+0.237  positive 25/28  p=0.0005  modulation +29.3%
+   G1 decode  ec_lii   rate+timing acc 0.75 p=0.0005   counts acc 0.79 p=0.0005   (chance 0.33)
+   G1 decode  ec_lv    rate+timing acc 0.79 p=0.0005   counts acc 0.68 p=0.0005   (chance 0.33)
+   G1 decode  mpfc     rate+timing acc 0.57 p=0.0255   counts acc 0.61 p=0.0065   (chance 0.33)

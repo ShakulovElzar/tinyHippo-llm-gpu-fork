@@ -4779,6 +4779,23 @@ Both G2 rules are already decided, whatever 404 and 505 show:
 
 Reading: the G2 result of H17 is not evidence of learning. G1 in EC LV and mPFC is still open; it needs the result files on the box.
 
+**Seed 404 and G1 (2026-12-14 19:10, 3 of 4 seeds; output `s121_g1.txt`; 505 is still in the queue).**
+G2 on seed 404: H17 +0.031, p 0.0010; twin +0.017, p 0.0035. The twin passes again, the decision above stays.
+
+G1: which of the three patterns was replayed, decoded from a cortical region (28 blocks, chance 0.33). Accuracy and p, rate + timing / counts only:
+
+| Seed | EC LV, H17 | EC LV, twin | mPFC, H17 | mPFC, twin |
+|---|---|---|---|---|
+| 202 | 0.61 (0.003) / 0.68 (0.001) | 0.57 (0.009) / 0.54 (0.018) | 0.54 (0.039) / 0.50 (0.069) | 0.54 (0.035) / 0.64 (0.002) |
+| 303 | 0.79 (0.0005) / 0.71 (0.0005) | 0.79 (0.0005) / 0.54 (0.020) | 0.64 (0.002) / 0.68 (0.002) | 0.75 (0.0005) / 0.64 (0.002) |
+| 404 | 0.64 (0.002) / 0.71 (0.0005) | 0.79 (0.0005) / 0.68 (0.0005) | 0.46 (0.11) / 0.57 (0.011) | 0.57 (0.026) / 0.61 (0.007) |
+
+The rule did not say which of the two decoders counts; the decision is the same with both, and seed 505 cannot change it:
+- **The learning claim for G1 fails** in EC LV and in mPFC: it needs a twin with p ≥ 0.05 on 3 of 4 seeds; the twin has p < 0.05 on all three.
+- **"At least partly wiring" holds** in both regions: the twin has p < 0.01 on at least one seed.
+
+**Reading.** In this configuration the cortex shows the pattern without any learning in these synapses: the grouped wiring carries it. H17 is not evidence of consolidation, neither by G1 nor by G2. The evidence for learning in this fork is §115 and §127, where the same network without learning recalls 10% against 90%.
+
 ## §122. How many facts does the memory hold at 80%? The ladder 10, 12, 14, 16 at 12%, true DG (plan task 6; pre-registered 2026-12-13 19:58, before any run)
 
 **Why.** 10 facts are recalled at 0.91 (§104), 20 at 0.33 (§112). The edge lies between them and is not known.
