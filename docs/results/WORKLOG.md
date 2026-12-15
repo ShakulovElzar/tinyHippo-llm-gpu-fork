@@ -5256,3 +5256,17 @@ Prediction: some weight passes, 25%.
 Reported: each group after each night, no learning, the forgetting effect of §110, exact sign-flip p (4 seeds, so p ≥ 0.0625 and only descriptive).
 **It can fail:** A2 (4 facts replayed only in the short night 1) may fall far in a 20-round night 2 with more facts; at η 0.1 a fact not replayed lost 0.16 at 10 facts (§133).
 Prediction: PASS 55%.
+
+**Result of the §135 pilot (2026-12-15 14:25, seed 202, 1%, Mac; output `s135_dg_ff_pilot.txt`): no weight passes. FAIL by the gate.**
+
+| basket weight | DG decoding (≥ 0.80) | S(DG), S(EC LII) (DG ≤ EC − 0.10) | active granule cells (≤ 0.10) | CA3 0–30 ms decoding, active |
+|---|---|---|---|---|
+| 0 (§130) | 0.77 | 0.22, 0.17 | 0.50 | 0.95, 0.68 |
+| 4 | **0.97** | 0.10, 0.13 | 0.25 | 0.85, 0.43 |
+| 8 | **0.93** | 0.07, 0.14 | 0.12 | 0.57, 0.16 |
+
+- Feedforward inhibition works in the expected direction on all three numbers: the DG now carries the fact over the whole 0–120 ms (0.77 → 0.97), fewer granule cells fire (50% → 12%), and the DG separates similar facts better than its input (S 0.07 against 0.14 in EC LII). This is the first time the DG separates more than EC LII.
+- The gate is missed on the size: S is lower by 0.07, not 0.10, and 12% of the cells fire, not ≤ 10%.
+- CA3 still bursts after 30 ms (82% and 50% active in 0–120 ms); CA1 does not carry the fact (0.03–0.05). The DG alone does not fix the loop.
+- Prediction (25%) for a pass: not met; the direction was right.
+**Reading.** Not a pass, but the first change that moves the DG toward its job. A larger weight is the obvious next step; it is a new pilot after a failed gate and needs its own registration and fresh seeds.
