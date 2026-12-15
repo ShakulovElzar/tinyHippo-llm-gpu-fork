@@ -5290,3 +5290,12 @@ Prediction: pass on both seeds, 35%.
 - At 16 the DG is sparse enough, but it loses the fact: decoding 0.65, as foreseen under "it can fail". CA3 no longer gets the fact at all (0.07 and 0.23, chance 0.10), so the DG output became too weak to drive CA3.
 - Over 4, 8, 16 the one weight trades decoding against sparseness; no value meets all three parts of the gate. Prediction (35%) wrong.
 **Decision.** The DG line with one inhibition weight stops here. The young granule cells (step В) depended on it and are not started. What stays: feedforward inhibition is what lets the DG separate more than its input (§135, weight 8); a DG that also passes the fact on needs the inhibition and the DG → CA3 drive changed together, which is a new design, not a weight.
+
+## §137. Write mode, part 2: a weaker CA3 → CA3 recurrence in wake (plan item 11; pilot pre-registered 2026-12-15 14:55, before any run)
+
+**Why.** §134: a weaker CA3 → CA1 input calms CA1 but does not make it carry the fact, because CA3 itself fires 39–49% of its cells in 0–120 ms and only its first 30 ms are fact specific (§96). In the theory of the write mode (Hasselmo 2002) acetylcholine lowers the CA3 recurrence too, so CA3 stays near the cells that its input selects.
+**Code (opt-in).** New flag `--ca3-rec-scale X`: one multiplier on every weight of the CA3 sequence chain (CA3 → CA3, both layers). Default 1.0 multiplies by one, so the weights and the default model are unchanged (S0 digest before any test run). These runs are wake only, so a fixed value acts as the write mode; a phase switch is written only if this passes.
+**Pilot.** §134 settings with the Schaffer weight back at its usual ×1.5 (no labels at all, `--ec-ca3-w 16`, K 30), F 3, seed 2222 (failed in §99 and §134), `--ca3-rec-scale` 0.5 and 0.25. Mac, CPU. Script `out/em/p137_one.sh F SEED X`.
+**Gate: the §134 gate, unchanged:** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled (`offline_return_path.py --k 50`); CA1 decoding ≥ 0.80 (0–120 ms); CA1 active share ≤ 0.50. Reported: CA3 decoding and active share in 0–120 ms and 0–30 ms. The largest passing scale goes to the §134 test (seeds 2323 and 2424, F 3 and F 10).
+**It can fail:** the CA3 burst may come from the EC LII → CA3 input (w 16) and the loop, not from the recurrence; then CA3 stays broad.
+Prediction: some scale passes, 30%.

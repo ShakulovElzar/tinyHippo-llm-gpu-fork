@@ -1137,6 +1137,8 @@ def build_replay_network(
     # Using delay_jitter_wcomp for this would be wrong -- that also scales
     # CA1->EC and EC->mPFC, which STDP never touched.
     schaffer_w_scale=1.0,
+    # WORKLOG 137 (opt-in, 1.0 = off): one multiplier on every CA3 -> CA3 weight of the sequence chain (write-mode test, wake-only runs).
+    ca3_rec_scale=1.0,
     # Phase 12: >0 biases each CA1 PYR cell's (reduced, via schaffer_k) K
     # Schaffer sources toward ONE CA3 sequence group instead of sampling
     # uniformly -- see grouped_fixed_connect's docstring for why group
@@ -1436,13 +1438,13 @@ def build_replay_network(
 
     ca3_sup_groups, ca3_deep_groups = sequence_connect_ca3_layered(
         CA3_SUP, CA3_DEEP, n_seq_groups,
-        p_sup_fwd=p_seq_fwd,      w_sup_fwd=w_seq_fwd,
-        p_sup_bwd=p_seq_bwd,      w_sup_bwd=w_seq_bwd,
-        p_sup_local=p_sup_local,  w_sup_local=w_sup_local,
-        p_sup_to_deep=p_sup_to_deep, w_sup_to_deep=w_sup_to_deep,
-        p_deep_local=p_deep_local,   w_deep_local=w_deep_local,
-        p_deep_fwd=p_deep_fwd,       w_deep_fwd=w_deep_fwd,
-        p_deep_to_sup=p_deep_to_sup, w_deep_to_sup=w_deep_to_sup,
+        p_sup_fwd=p_seq_fwd,      w_sup_fwd=w_seq_fwd * ca3_rec_scale,
+        p_sup_bwd=p_seq_bwd,      w_sup_bwd=w_seq_bwd * ca3_rec_scale,
+        p_sup_local=p_sup_local,  w_sup_local=w_sup_local * ca3_rec_scale,
+        p_sup_to_deep=p_sup_to_deep, w_sup_to_deep=w_sup_to_deep * ca3_rec_scale,
+        p_deep_local=p_deep_local,   w_deep_local=w_deep_local * ca3_rec_scale,
+        p_deep_fwd=p_deep_fwd,       w_deep_fwd=w_deep_fwd * ca3_rec_scale,
+        p_deep_to_sup=p_deep_to_sup, w_deep_to_sup=w_deep_to_sup * ca3_rec_scale,
         delay=d_seq,   # sequence chain uses longer delay to prevent avalanche
     )
     print(f"    done in {time.perf_counter()-t_seq:.1f}s")
@@ -5970,6 +5972,9 @@ Dentate gyrus (Phase 6.2):
              "wiring); varying only one leaves runs partially identical. Use to "
              "replicate an effect across independent networks.")
     parser.add_argument(
+        "--ca3-rec-scale", type=float, default=1.0, metavar="X",
+        help="WORKLOG 137: multiplier on every CA3 -> CA3 weight of the sequence chain. 1.0 = off (default).")
+    parser.add_argument(
         "--schaffer-w-scale", type=float, default=1.0, metavar="X",
         help="Static multiplier on the Schaffer weights only. Control for "
              "--schaffer-stdp: STDP raises cortical rates, so a static run at "
@@ -6638,6 +6643,7 @@ def build_model(args, run):
         delay_jitter_wcomp = args.delay_jitter_wcomp,
         schaffer_k     = args.schaffer_k,
         schaffer_w_scale = args.schaffer_w_scale,
+        ca3_rec_scale = args.ca3_rec_scale,
         schaffer_group_frac = args.schaffer_group_frac,
         **({} if args.seed is None else
            dict(master_seed=args.seed, seed_connect=args.seed)),
