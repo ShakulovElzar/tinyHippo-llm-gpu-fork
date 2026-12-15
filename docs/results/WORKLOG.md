@@ -5320,3 +5320,20 @@ Prediction: some scale passes, 30%.
 **Rule: the §134 gate on both seeds:** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled; CA1 decoding ≥ 0.80; CA1 active share ≤ 0.50. If it passes: F 10 on the same two seeds with the §99 rule for F 10 (accuracy ≥ 0.50, ≥ 0.30 above shuffled), then the phase switch (write mode only in wake) as code.
 **It can fail:** §134 showed that a Schaffer input of ×0.4 leaves CA1 too quiet to carry the fact (decoding 0.21); ×0.5 is near that.
 Prediction: pass on both seeds, 35%.
+
+**Result of §136 (2026-12-15 16:25, 4 seeds, GPU, 12%, true DG; output `s136_two_nights_12.txt`; scorer `analysis/score_p136.py`): FAIL by (b).** Valid: on every seed the run's own weights learned again at η 0.5 equal the saved ones (6e-8), so η set in the run and η learned again are the same, as expected.
+
+| mean of 4 seeds | η 0.1 | η 0.5 | change |
+|---|---|---|---|
+| A2 after night 1 (6 rounds) | 0.73 | 0.88 | +0.14 (4/4) |
+| A2 after night 2 (not replayed in it) | 0.62 | 0.62 | 0.00 |
+| loss of A2 over night 2 | −0.12 | **−0.26** | −0.14 |
+| A1 after night 2 | 0.96 | 0.91 | −0.04 |
+| B after night 2 | 0.91 | 0.91 | 0.00 |
+| **all 12 after night 2** | **0.83** | **0.81** | −0.01 (2/4) |
+
+- (a) holds: 12 facts over two nights at 0.81 (rule ≥ 0.80). (b) fails: η 0.5 is not better than η 0.1 for all 12 (−0.014; rule ≥ 0). A2 is the same at both rates (rule ≥ −0.05 holds).
+- With 12 facts the cost of §107 comes back: η 0.5 learns A2 faster in the short night 1 (+0.14) and loses it twice as fast in night 2 (−0.26 against −0.12). At 10 facts (§133) the loss was the same at both rates.
+- Not foreseen: at η 0.1 the same two nights also hold 12 facts at 0.83, because A1 is replayed in both nights (26 rounds in all) and B gets 20 rounds; §122 had 8 rounds for every fact.
+- Prediction PASS 55%: wrong.
+**Reading.** Over two nights η 0.5 gives no gain at 12 facts; the one-night gain of §122 is lost to faster overwriting. η stays 0.1. The way to 12 facts here is more sleep rounds, not a faster rate (seen, not tested by a rule: η 0.1 at 0.83).
