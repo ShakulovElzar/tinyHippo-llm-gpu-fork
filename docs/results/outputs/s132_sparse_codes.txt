@@ -1,0 +1,79 @@
+# WORKLOG 132: analysis/score_p132.py on the box, 2026-12-15 02:50; nights out/em/p132/g2.0_sSEED.h5 (gain 2.0, question weight 12, frozen by the pilot)
+out/em/p120_g2.0_s2222_q.h5
+2222: 10% codes 0.487 (no learning 0.026, AUC 0.63) | 30% codes, §128 0.172 | C1 0.293 | C2 0.241 | facts held: 20 facts, 10% codes 9.5; 10 facts, 30% codes (§120) 8.5 | dose D1 0.09 D2 0.15 D4 0.35
+2323: 10% codes 0.634 (no learning 0.069, AUC 0.73) | 30% codes, §128 0.259 | C1 0.534 | C2 0.474 | facts held: 20 facts, 10% codes 12.1; 10 facts, 30% codes (§120) 9.7 | dose D1 0.16 D2 0.25 D4 0.56
+2424: 10% codes 0.530 (no learning 0.060, AUC 0.62) | 30% codes, §128 0.276 | C1 0.431 | C2 0.328 | facts held: 20 facts, 10% codes 10.0; 10 facts, 30% codes (§120) 9.5 | dose D1 0.10 D2 0.17 D4 0.43
+2525: 10% codes 0.672 (no learning 0.039, AUC 0.71) | 30% codes, §128 0.203 | C1 0.366 | C2 0.388 | facts held: 20 facts, 10% codes 13.2; 10 facts, 30% codes (§120) 9.5 | dose D1 0.14 D2 0.32 D4 0.50
+(a) 10% codes - §128: mean +0.3534, above 0 on 4/4, sign-flip p 0.1250 -> holds
+(b) facts held at 20 facts > at 10 facts on 4/4 -> holds
+C1, old night, old questions, new weight: gain +0.1789 = 0.506 of the gain -> half or more: not credited to the night
+C2, old night, 10% questions, new weight: gain +0.1304 = 0.369 of the gain -> less than half
+night alone, 10% codes - C1: +0.1746, above 0 on 4/4; 10% codes - C2: +0.2231, above 0 on 4/4
+(c) recall 0.581 (>= 0.80: no), AUC 0.67
+# queue log lines
+cell)
+ 0.006), EC LV 7.1 Hz
+ 0.006), EC LV 7.0 Hz
+cell)
+ 0.007), EC LV 7.3 Hz
+ 0.006), EC LV 7.2 Hz
+cell)
+ 0.007), EC LV 7.5 Hz
+ 0.004), EC LV 7.4 Hz
+cell)
+ 0.006), EC LV 7.1 Hz
+ 0.005), EC LV 7.0 Hz
+gpu_queue5.log:start p132_one.sh night 202 1.3 4 8 12 21:52
+gpu_queue5.log:p132 night 202 1.3: >>> Total wall time: 1148.6s 22:11
+gpu_queue5.log:start p132_one.sh night 202 2.0 4 8 12 22:21
+gpu_queue5.log:p132 night 202 2.0: >>> Total wall time: 1221.2s 22:41
+cell)
+gpu_queue5.log:g2.0_s202.h5 0.2498 0.0904 0.650 0.479 0.583 0.270
+ 0.007), EC LV 2.0 Hz
+ 0.006), EC LV 1.9 Hz
+ 0.009), EC LV 6.5 Hz
+ 0.006), EC LV 6.3 Hz
+ 0.009), EC LV 11.4 Hz
+ 0.006), EC LV 11.1 Hz
+gpu_queue5.log:start p132_one.sh pick 22:51
+gpu_queue5.log:p132 pilot, recall by gain and weight: [(0.45, '1.3', '12'), (0.28, '1.3', '4'), (0.44, '1.3', '8'), (0.61, '2.0', '12'), (0.36, '2.0', '4'), (0.58, '2.0', '8')] -> gain 2.0 weight 12
+gpu_queue6.log:start p132_one.sh test 2222 23:20
+gpu_queue6.log:p132 night 2222 2.0: >>> Total wall time: 1169.4s 23:40
+cell)
+gpu_queue6.log:g2.0_s2222.h5 0.2401 0.0892 0.649 0.478 0.595 0.254
+ 0.008), EC LV 11.3 Hz
+ 0.005), EC LV 11.0 Hz
+ 0.006), EC LV 24.5 Hz
+ 0.005), EC LV 24.2 Hz
+ 0.007), EC LV 11.3 Hz
+ 0.006), EC LV 11.0 Hz
+gpu_queue6.log:start p132_one.sh test 2323 23:53
+gpu_queue6.log:p132 night 2323 2.0: >>> Total wall time: 1174.8s 00:13
+cell)
+gpu_queue6.log:g2.0_s2323.h5 0.2666 0.0893 0.657 0.474 0.601 0.281
+ 0.007), EC LV 11.7 Hz
+ 0.005), EC LV 11.4 Hz
+ 0.008), EC LV 25.3 Hz
+ 0.005), EC LV 24.9 Hz
+ 0.008), EC LV 11.7 Hz
+ 0.006), EC LV 11.4 Hz
+gpu_queue6.log:start p132_one.sh test 2424 00:27
+gpu_queue6.log:p132 night 2424 2.0: >>> Total wall time: 1170.2s 00:46
+cell)
+gpu_queue6.log:g2.0_s2424.h5 0.2601 0.0893 0.643 0.459 0.587 0.296
+ 0.008), EC LV 11.8 Hz
+ 0.006), EC LV 11.4 Hz
+ 0.007), EC LV 25.4 Hz
+ 0.005), EC LV 25.0 Hz
+ 0.007), EC LV 11.8 Hz
+ 0.005), EC LV 11.4 Hz
+gpu_queue6.log:start p132_one.sh test 2525 00:57
+gpu_queue6.log:p132 night 2525 2.0: >>> Total wall time: 1169.4s 01:16
+cell)
+gpu_queue6.log:g2.0_s2525.h5 0.2515 0.0854 0.647 0.458 0.584 0.262
+ 0.007), EC LV 11.5 Hz
+ 0.006), EC LV 11.2 Hz
+ 0.007), EC LV 24.8 Hz
+ 0.007), EC LV 24.4 Hz
+ 0.007), EC LV 11.5 Hz
+ 0.005), EC LV 11.2 Hz

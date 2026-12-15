@@ -5138,3 +5138,23 @@ Prediction: gate 75%, (a) 70%, (b) 35%.
 | gain 2.0 | 0.36 | 0.58 | **0.61** | 0.09–0.11 | 25% | 9.0% |
 
 EC LV fires at 1.9, 6.4 and 11.3 Hz at the three weights (7 Hz in the old setting). Frozen by the script for the test: **gain 2.0, weight 12**. With 30% codes on this seed: 0.29 (§112, DG 1%, gain 1.3).
+
+**Result of the test (2026-12-15 02:50, 4 seeds, GPU, 12%, true DG; output `s132_sparse_codes.txt`): rules (a) and (b) hold, but by the registered control half of the gain is not credited to the night.** No runaway; decoding of the replayed fact in sleep 1.00 in all four regions on every seed.
+
+| 20 facts, sleep gain 2.0 | 2222 | 2323 | 2424 | 2525 | mean |
+|---|---|---|---|---|---|
+| 30% codes, weight 4 (§128) | 0.17 | 0.26 | 0.28 | 0.20 | 0.23 |
+| C1: the same nights, old questions, weight 12 | 0.29 | 0.53 | 0.43 | 0.37 | 0.41 |
+| C2: the same nights, 10% questions, weight 12 | 0.24 | 0.47 | 0.33 | 0.39 | 0.36 |
+| **10% codes, weight 12** | **0.49** | **0.63** | **0.53** | **0.67** | **0.58** |
+| no learning | 0.03 | 0.07 | 0.06 | 0.04 | 0.05 |
+| facts held, 20 facts, 10% codes | 9.5 | 12.1 | 10.0 | 13.2 | 11.2 |
+| facts held, 10 facts, 30% codes (§120) | 8.5 | 9.7 | 9.5 | 9.5 | 9.3 |
+
+- (a) +0.35 against §128 (rule ≥ 0.15), 4/4. (b) More facts are held at 20 than at 10, 4/4. (c) Recall 0.58, not ≥ 0.80; AUC 0.67; dose 0.12, 0.22, 0.46, 0.58 after 1, 2, 4, 8 rounds; own cells per event 25% (§128: 15%), other cells 8.8%.
+- **Control C1 gives +0.18 = 0.506 of the gain.** By the rule written before the test (half or more), the gain is not credited to the night: half of it comes from the stronger question weight, which helps the old codes too.
+- Reported without a rule: on the same seeds the new nights are better than C1 by +0.17 and better than C2 by +0.22, on 4/4. So the sparser night adds something of its own; it is about half of the total, not all of it.
+- The predictions (a) 70% and (b) 35% were met; the control was not foreseen.
+
+**Reading.** With codes on 10% of the cells and the question weight raised to 12 mV, the model holds about 11 facts out of 20, more than with 10 facts (9.3). This is the first setting in which storing more facts gives more facts in memory. Half of the change is the stronger question; the weight 12 was chosen on the pilot seed for the new codes and was not tuned for the old ones (old codes at 12 drive EC LV to 25 Hz instead of 7).
+**Limits.** 4 seeds, one gain, one weight; recall 0.58 is still far from 0.80. The default model is not changed (only code files and the question weight).
