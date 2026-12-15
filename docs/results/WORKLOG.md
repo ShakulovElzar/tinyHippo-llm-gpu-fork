@@ -5370,3 +5370,5 @@ Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
 - The second half of the night still adds +0.16 (M − D8 above 0 on 4/4); dose 0.21, 0.36, 0.54, 0.69, 0.84 after 1, 2, 4, 8, 16 rounds, no plateau yet. AUC 0.79.
 - Facts held rises from 8.5 (§122, 8 rounds) to 10.0.
 - Prediction PASS 60%: met.
+
+**S0 check after §135 and §137 (2026-12-15 18:35).** The opt-in flags `--w-ec-dg-basket` and `--ca3-rec-scale` are in `replay_scaled.py`; the S0 run (`out/em/s0.flags`, `--threads 1`) gives the reference digest `8631eb29…` (`analysis/h5_digest.py out/s0_fix.h5 out/s0_after138.h5`). The default model is unchanged.
