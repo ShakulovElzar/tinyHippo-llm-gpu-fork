@@ -5188,3 +5188,11 @@ EC LV fires at 1.9, 6.4 and 11.3 Hz at the three weights (7 Hz in the old settin
 
 **Reading.** With codes on 10% of the cells and the question weight raised to 12 mV, the model holds about 11 facts out of 20, more than with 10 facts (9.3). This is the first setting in which storing more facts gives more facts in memory. Half of the change is the stronger question; the weight 12 was chosen on the pilot seed for the new codes and was not tuned for the old ones (old codes at 12 drive EC LV to 25 Hz instead of 7).
 **Limits.** 4 seeds, one gain, one weight; recall 0.58 is still far from 0.80. The default model is not changed (only code files and the question weight).
+
+## §133. Does the faster rate η 0.5 cost old facts over two nights at 12%? (more memory, plan step 10; pre-registered 2026-12-15 13:14, before any question at η 0.5 on these nights)
+
+**Why.** In §122 the same nights learned at η 0.5 hold 12 facts at 0.92 instead of 10. At 1% the same rate overwrote facts of night 1 faster when night 2 brought new facts (§107, cost check). Before η 0.5 can be used for more memory, this cost is measured at the main scale.
+**Method.** No new simulation. The 8 two-night runs of §119 (3) (12%, true DG, seeds 2222 ... 2929; night 1: A1 and A2, 5 rounds; night 2: A1 and B, 20 rounds) are learned again from their recorded spikes with `analysis/relearn.py` at η 0.1 (control, must give the saved weights) and at η 0.5. Questions on the cortex alone, GPU, as §119: arms D3 (after night 1), M (after night 2), N; 4 repeats. Both rates are asked again with the same script. Script `out/em/p133_one.sh SEED ETA`; scorers `analysis/score_p103.py out/em/p110_sets.txt`, `analysis/compare_forgetting.py`.
+**Rule.** η 0.5 is called safe for two nights (PASS) if both hold: (a) A2 after night 2 (facts that night 2 does not replay), η 0.5 − η 0.1, mean ≥ −0.05; (b) all ten facts after night 2, η 0.5 − η 0.1, mean ≥ 0. Otherwise FAIL. Reported with the exact sign-flip p (8 seeds) and the rows of §107: A1, A2 after night 1 and 2, the loss of A2 over night 2.
+**It can fail:** at 12% A1 and B are near 1.00 at η 0.1 (§119), so a faster rate can only show its cost on A2; at 1% A2 after night 2 fell from 0.29 to 0.20.
+Prediction: FAIL 65%.
