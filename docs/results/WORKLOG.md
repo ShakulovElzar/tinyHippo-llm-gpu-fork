@@ -5246,3 +5246,13 @@ Prediction: some weight passes, 25%.
 - At 12% night 2 takes the same share from A2 at both rates (−0.16 and −0.14); η 0.5 starts higher and stays higher. At 1% (§107) it took much more (−0.27 against −0.10). The forgetting test of §110 still passes at η 0.5 (effect +0.22, 8/8, p 0.0078).
 - Prediction FAIL 65%: wrong.
 **Reading.** The cost seen at 1% does not appear at the main scale: η 0.5 is a candidate for more memory. **Not tested:** two nights with more than 10 facts at η 0.5, and the default stays η 0.1 until a run with the new rate in the simulation itself (not only learned again) is registered.
+
+## §136. Twelve facts over two nights with η 0.5 in the simulation itself (more memory, plan step 10; pre-registered 2026-12-15 14:02, before any run)
+
+**Why.** §122: one night at η 0.5 holds 12 facts at 0.92. §133: at 10 facts η 0.5 does not cost old facts over two nights. Not tested: two nights with more than 10 facts, and η 0.5 set in the run itself (so far the weights were only learned again from recorded spikes).
+**Note on the second point.** EC LII → EC LV is silent in sleep (§67), so the spikes do not depend on η and a run at η 0.5 must give the same weights as `relearn.py`. This is checked, not assumed: the run's own weights are learned again at its η and must match (`relearn.py` control, < 1e-3), or the run counts as failed.
+**Config.** 12%, true DG, GPU, 12 facts (`mem_t6_12.json`, codes and questions of §122), G 42, K 416, gain 1.3, `--lii-lv-cov-eta 0.5`. Three groups of 4 facts per seed (`out/em/p136_sched.py`, `p136_sets.txt`): night 1 A1 + A2, 6 rounds (48 events, arm D4); night 2 A1 + B, 20 rounds. Control: the same spikes learned at η 0.1. Questions on the cortex alone, 4 repeats, arms D4, M, N. Seeds 2222, 2323, 2424, 2525. Script `out/em/p136_one.sh SEED` (`check`: 3 + 2 rounds, one seed, the whole chain first; not counted).
+**Rule. PASS if (a) and (b) hold.** (a) The memory holds 12 facts over two nights: at η 0.5 the mean recall@1 of all 12 facts after night 2 (groups weighted equally) ≥ 0.80. (b) No cost against η 0.1, as §133: A2 after night 2 (not replayed in it), η 0.5 − η 0.1 ≥ −0.05, and all 12 after night 2 ≥ 0.
+Reported: each group after each night, no learning, the forgetting effect of §110, exact sign-flip p (4 seeds, so p ≥ 0.0625 and only descriptive).
+**It can fail:** A2 (4 facts replayed only in the short night 1) may fall far in a 20-round night 2 with more facts; at η 0.1 a fact not replayed lost 0.16 at 10 facts (§133).
+Prediction: PASS 55%.
