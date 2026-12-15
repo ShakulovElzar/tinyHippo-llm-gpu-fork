@@ -5270,3 +5270,12 @@ Prediction: PASS 55%.
 - CA3 still bursts after 30 ms (82% and 50% active in 0–120 ms); CA1 does not carry the fact (0.03–0.05). The DG alone does not fix the loop.
 - Prediction (25%) for a pass: not met; the direction was right.
 **Reading.** Not a pass, but the first change that moves the DG toward its job. A larger weight is the obvious next step; it is a new pilot after a failed gate and needs its own registration and fresh seeds.
+
+### §135b. Basket weight 16 on fresh seeds (new pilot after the failed §135 gate; pre-registered 2026-12-15 14:18, before any run)
+
+**Why.** §135 moved all three numbers in the right direction with the weight (4 → 8); the gate was missed on size. The weight 16 is chosen after seeing that trend, so it is tested only on seeds not used so far in this line: 303 and 606.
+**Runs.** `out/em/p135_one.sh SEED 4 16`, seeds 303 and 606, Mac, 1%. No other change.
+**Gate: the §130 gate, unchanged, on both seeds:** DG decoding ≥ 0.80; S(DG) ≤ S(EC LII) − 0.10; active granule cells ≤ 0.10. Reported: CA3 and CA1 as in §135.
+**If it passes:** the next steps are the S0 digest (default unchanged), then the young granule cells as a label of the night, registered separately.
+**It can fail:** a stronger inhibition can also silence the cells that carry the fact (DG decoding fell from 0.97 to 0.93 between 4 and 8).
+Prediction: pass on both seeds, 35%.
