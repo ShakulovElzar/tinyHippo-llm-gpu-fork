@@ -4813,6 +4813,24 @@ Prediction: edge 12 (45%), 10 (30%), 14 (20%), 16 (5%).
 **Stop and repair (2026-12-15 00:17).** F 10 on seed 2222 ran; the run with 12 facts was refused at 23:51, before any simulation, and the queue stopped. The files with 12, 14 and 16 facts still named 20 places (`n_slots`); the facts in them were right. Only this number is changed. Each step is now checked with one round of sleep first.
 The test of §132 runs before the rest of this section, because the night is short. No rule changes.
 
+**Result (2026-12-15 06:20, 4 seeds, GPU, 12%, true DG; output `s122_ladder.txt`): the edge is 10 facts. "More than ten" fails.** No run failed, no runaway.
+
+| facts stored | 2222 | 2323 | 2424 | 2525 | mean | no learning | facts held | AUC | after 1, 2, 4, 8 rounds |
+|---|---|---|---|---|---|---|---|---|---|
+| 10 | 0.83 | 0.96 | 0.96 | 0.84 | **0.90** | 0.10 | 8.9 | 0.86 | 0.32, 0.51, 0.74, 0.90 |
+| 12 | 0.71 | 0.72 | 0.72 | 0.77 | 0.73 | 0.08 | 8.5 | 0.72 | 0.25, 0.40, 0.61, 0.73 |
+| 14 | 0.55 | 0.49 | 0.58 | 0.44 | 0.51 | 0.07 | 6.7 | 0.65 | 0.11, 0.20, 0.37, 0.51 |
+| 16 | 0.32 | 0.32 | 0.32 | 0.35 | 0.33 | 0.06 | 4.6 | 0.58 | 0.09, 0.13, 0.24, 0.33 |
+
+- The edge by the rule: 10 (mean 0.90). At 12 facts the mean is 0.73 (needs 0.80), so the rule for "more than ten" fails, although every seed is ≥ 0.70.
+- Facts held is largest at 10 facts (8.9) and falls as more facts are stored: 8.5, 6.7, 4.6. More facts do not add memory; they take it away from the others.
+- The recall goes up with the rounds of sleep at every F; it is not at a plateau after 8 rounds at 12 to 16 facts.
+- The same value 0.321 on three seeds at 16 facts is 59 of 184 questions; the files and codes of the seeds differ (checked by checksum).
+- Prediction: edge 12 (45%), 10 (30%). The less likely of the two was met.
+- Order of work: the secondary test (η 0.5) runs on the box, not on the laptop, because each night file is 260 MB. Same rule as in `relearn.py`; the control (the weights of the run come out again) differs by 6e-8.
+
+**Reading.** With 30% codes and gain 1.3, the memory holds at most about 9 facts; storing more lowers this number. This agrees with §128 (a fact can teach only its home cells, about 1/F of EC LII), but §122 does not test that cause. The setting of §132 (10% codes, gain 2.0, weight 12) held 11 of 20; it was not run on this ladder.
+
 ## §123. Capture keeps the memory at 12%, true DG (plan task 3; pre-registered 2026-12-13 21:45, before any question is asked with these weights)
 
 **Why.** §89 B: when early LTP decays, only captured synapses carry the facts (1%, 3 facts, 8/8). Not tested at 12% and not with 10 text facts.
