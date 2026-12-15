@@ -5312,3 +5312,11 @@ Prediction: some scale passes, 30%.
 - Unexpected: the CA3 SUP activity barely changes (0.49 → 0.47, the same 10 ms profile). So the gain does not come from a sparser CA3 SUP; the mechanism is not known (CA3 DEEP was not read).
 - Prediction (30%): not met by the rule.
 **Reading.** The rule is not changed: FAIL. But this is the first setting in which CA1 carries the fact without labels on the seed where §99 failed. A combination with the weaker Schaffer input of §134 (which took CA1 from 98% to 58% active) is the next candidate; it needs its own registration and fresh seeds.
+
+### §137b. Both halves of the write mode together, on fresh seeds (pre-registered 2026-12-15 16:14, before any run)
+
+**Why.** §137: CA3 → CA3 ×0.25 makes CA1 carry the fact without labels (0.58 → 1.00), but 98% of CA1 fires. §134: a weaker CA3 → CA1 input lowers that (×0.75: 98% → 58%). The pair is chosen after seeing both pilots, so it is tested only on seeds not used in this line.
+**Runs.** `out/em/p137_one.sh` settings with `--ca3-rec-scale 0.25 --schaffer-w-scale 0.5` (instead of 1.5), F 3, seeds 2323 and 2424. Mac, CPU. Script `out/em/p137b_one.sh F SEED`.
+**Rule: the §134 gate on both seeds:** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled; CA1 decoding ≥ 0.80; CA1 active share ≤ 0.50. If it passes: F 10 on the same two seeds with the §99 rule for F 10 (accuracy ≥ 0.50, ≥ 0.30 above shuffled), then the phase switch (write mode only in wake) as code.
+**It can fail:** §134 showed that a Schaffer input of ×0.4 leaves CA1 too quiet to carry the fact (decoding 0.21); ×0.5 is near that.
+Prediction: pass on both seeds, 35%.
