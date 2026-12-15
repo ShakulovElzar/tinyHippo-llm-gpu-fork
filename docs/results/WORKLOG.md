@@ -5357,7 +5357,7 @@ Prediction: pass on both seeds, 35%.
 **It can fail:** the gain per doubling of sleep may shrink (§122, 12 facts: +0.15 from 2 to 4 rounds, +0.12 from 4 to 8), and more events also move the weights of other facts.
 Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
 
-**Result for 12 facts (2026-12-15 18:20, 4 seeds, GPU, 12%, true DG): PASS.** F 14 is still running and does not change the rule.
+**Result for 12 facts (2026-12-15 18:20, 4 seeds, GPU, 12%, true DG): PASS.** F 14 does not change the rule.
 
 | 12 facts | 2222 | 2323 | 2424 | 2525 | mean |
 |---|---|---|---|---|---|
@@ -5370,5 +5370,19 @@ Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
 - The second half of the night still adds +0.16 (M − D8 above 0 on 4/4); dose 0.21, 0.36, 0.54, 0.69, 0.84 after 1, 2, 4, 8, 16 rounds, no plateau yet. AUC 0.79.
 - Facts held rises from 8.5 (§122, 8 rounds) to 10.0.
 - Prediction PASS 60%: met.
+
+**Result for 14 facts (2026-12-15 21:05, 4 seeds, reported, not part of the rule): 16 rounds do not reach 0.80.**
+
+| 14 facts | 2222 | 2323 | 2424 | 2525 | mean |
+|---|---|---|---|---|---|
+| 16 rounds | 0.66 | 0.49 | 0.73 | 0.67 | **0.64** |
+| 8 rounds (arm D8, same run) | 0.57 | 0.42 | 0.60 | 0.59 | 0.54 |
+| no learning | 0.09 | 0.06 | 0.06 | 0.05 | 0.07 |
+| facts held at 16 rounds | 8.7 | 6.5 | 10.0 | 9.1 | 8.6 |
+
+- Mean 0.64, lowest seed 0.49: below the 0.80 line. Prediction "F 14 ≥ 0.80: 20%": not met.
+- The second half of the night adds less than at 12 facts: M − D8 +0.09 (above 0 on 4/4) vs +0.16. Dose 0.13, 0.20, 0.38, 0.54, 0.64. AUC 0.70.
+- Facts held: 8.6 at 14 facts vs 10.0 at 12 facts. More facts give fewer held facts, so 12 facts with 16 rounds is the edge in this design.
+- Output: `docs/results/outputs/s138_long_sleep.txt` (score_t4 `run` on `out/em/p138_fF_sS_q.h5`).
 
 **S0 check after §135 and §137 (2026-12-15 18:35).** The opt-in flags `--w-ec-dg-basket` and `--ca3-rec-scale` are in `replay_scaled.py`; the S0 run (`out/em/s0.flags`, `--threads 1`) gives the reference digest `8631eb29…` (`analysis/h5_digest.py out/s0_fix.h5 out/s0_after138.h5`). The default model is unchanged.
