@@ -5337,3 +5337,14 @@ Prediction: pass on both seeds, 35%.
 - Not foreseen: at η 0.1 the same two nights also hold 12 facts at 0.83, because A1 is replayed in both nights (26 rounds in all) and B gets 20 rounds; §122 had 8 rounds for every fact.
 - Prediction PASS 55%: wrong.
 **Reading.** Over two nights η 0.5 gives no gain at 12 facts; the one-night gain of §122 is lost to faster overwriting. η stays 0.1. The way to 12 facts here is more sleep rounds, not a faster rate (seen, not tested by a rule: η 0.1 at 0.83).
+
+**Result of §137b (2026-12-15 16:25, seeds 2323 and 2424, F 3, 1%, Mac; output `s137b_write_mode.txt`): FAIL on both seeds.**
+
+| seed | path accuracy (≥ 0.70), shuffled | CA1 decoding (≥ 0.80) | CA1 active (≤ 0.50) | CA3 SUP decoding, active |
+|---|---|---|---|---|
+| 2323 | 0.17, 0.42 | 0.33 | 0.27 | 1.00, 0.39 |
+| 2424 | 0.33, 0.50 | 0.58 | 0.27 | 1.00, 0.36 |
+
+- With the Schaffer input at ×0.5 CA1 is quiet enough (27% active) but no longer carries the fact (chance 0.33), as foreseen under "it can fail". Prediction (35%) wrong.
+- Over §134, §137 and §137b one pattern holds: CA1 carries the fact only when nearly all of it fires, and stops carrying it when it is quiet. The two gains of the write mode do not separate these.
+**Decision.** The write-mode line with fixed gains stops here. Not tested: whether §137 alone (CA3 → CA3 ×0.25, CA1 at 98%) carries the fact on fresh seeds; under the current rule it cannot pass, because the activity limit is part of the gate.

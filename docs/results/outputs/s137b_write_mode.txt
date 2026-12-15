@@ -1,0 +1,4 @@
+p137b_f3_s2323.h5 F 3: enrichment of the own code 1.44 (shuffled 1.62, best possible 3.33), accuracy 0.17 (shuffled 0.42, chance 0.33)
+p137b_f3_s2424.h5 F 3: enrichment of the own code 1.48 (shuffled 1.58, best possible 3.33), accuracy 0.33 (shuffled 0.50, chance 0.33)
+p137b_f3_s2323.h5 CA1 decoding 0.33, active 0.27, spikes/cell 0.27 | CA3 SUP decoding 1.00, active 0.39
+p137b_f3_s2424.h5 CA1 decoding 0.58, active 0.27, spikes/cell 0.28 | CA3 SUP decoding 1.00, active 0.36
