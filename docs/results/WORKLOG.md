@@ -4831,6 +4831,18 @@ The test of §132 runs before the rest of this section, because the night is sho
 
 **Reading.** With 30% codes and gain 1.3, the memory holds at most about 9 facts; storing more lowers this number. This agrees with §128 (a fact can teach only its home cells, about 1/F of EC LII), but §122 does not test that cause. The setting of §132 (10% codes, gain 2.0, weight 12) held 11 of 20; it was not run on this ladder.
 
+**Secondary (2026-12-15 06:52, the same nights learned again at η 0.5, questions on the GPU; output `s122_ladder_eta0.5.txt`; it does not decide the rule): edge 12.**
+
+| facts stored | 2222 | 2323 | 2424 | 2525 | mean | facts held | AUC |
+|---|---|---|---|---|---|---|---|
+| 10 | 0.94 | 0.99 | 0.99 | 0.90 | 0.96 | 9.5 | 0.93 |
+| 12 | 0.93 | 0.92 | 0.90 | 0.91 | **0.92** | **10.9** | 0.83 |
+| 14 | 0.68 | 0.61 | 0.70 | 0.66 | 0.66 | 8.9 | 0.70 |
+| 16 | 0.47 | 0.51 | 0.53 | 0.48 | 0.50 | 7.5 | 0.66 |
+
+- With the faster learning rate the same spikes give 12 facts at 0.92 on every seed, and the number held rises from 8.9 to 10.9. The limit at η 0.1 is therefore partly the learning rate, not only the night.
+- Caution: in §107 (1%) η 0.5 was better after one night but forgot faster over two nights; η 0.1 stays the setting. Two nights at η 0.5 are not tested at 12%.
+
 ## §123. Capture keeps the memory at 12%, true DG (plan task 3; pre-registered 2026-12-13 21:45, before any question is asked with these weights)
 
 **Why.** §89 B: when early LTP decays, only captured synapses carry the facts (1%, 3 facts, 8/8). Not tested at 12% and not with 10 text facts.

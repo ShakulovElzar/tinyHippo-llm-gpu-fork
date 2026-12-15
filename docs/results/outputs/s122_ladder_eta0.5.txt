@@ -1,0 +1,6 @@
+F 10: recall per seed 0.938 0.991 0.991 0.902, mean 0.955 | no learning 0.098 | facts held 9.52 (9.3 9.9 9.9 9.0) | AUC 0.93
+F 12: recall per seed 0.926 0.919 0.904 0.912, mean 0.915 | no learning 0.075 | facts held 10.90 (11.1 10.9 10.8 10.8) | AUC 0.83
+F 14: recall per seed 0.681 0.613 0.700 0.656, mean 0.663 | no learning 0.067 | facts held 8.94 (9.2 8.2 9.4 9.0) | AUC 0.70
+F 16: recall per seed 0.473 0.505 0.533 0.478, mean 0.497 | no learning 0.056 | facts held 7.47 (6.8 7.7 8.3 7.2) | AUC 0.66
+edge (largest F with mean >= 0.80 and every smaller F >= 0.80): 12
+more than ten (F >= 12 with mean >= 0.80 and every seed >= 0.70): yes
