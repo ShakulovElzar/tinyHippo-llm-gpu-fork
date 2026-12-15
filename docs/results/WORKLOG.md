@@ -5348,3 +5348,11 @@ Prediction: pass on both seeds, 35%.
 - With the Schaffer input at ×0.5 CA1 is quiet enough (27% active) but no longer carries the fact (chance 0.33), as foreseen under "it can fail". Prediction (35%) wrong.
 - Over §134, §137 and §137b one pattern holds: CA1 carries the fact only when nearly all of it fires, and stops carrying it when it is quiet. The two gains of the write mode do not separate these.
 **Decision.** The write-mode line with fixed gains stops here. Not tested: whether §137 alone (CA3 → CA3 ×0.25, CA1 at 98%) carries the fact on fresh seeds; under the current rule it cannot pass, because the activity limit is part of the gate.
+
+## §138. Longer sleep: 12 and 14 facts with 16 rounds instead of 8 (more memory, plan step 10; pre-registered 2026-12-15 16:35, before any run)
+
+**Why.** §122: at 8 rounds the edge is 10 facts (12 facts: 0.73), and the recall still rises from 4 to 8 rounds at every F (12 facts: 0.61 → 0.73). §136: two nights at η 0.1 held 12 facts at 0.83 with 20–26 rounds per fact. So the next lever is the number of rounds, not the rate.
+**Config.** Exactly §122 (12%, true DG, gain 1.3, η 0.1, G 3.5 F, K 500 · 35 / G, the same codes, questions and seeds 2222, 2323, 2424, 2525), only 16 rounds of sleep (U = 16 F). Arms D1, D2, D4, D8, M (16 rounds), N. F 12 on all four seeds first, then F 14. Script `out/em/p138_one.sh F SEED`.
+**Rule (the §122 rule for "more than ten").** PASS if at F 12 after 16 rounds the mean recall@1 is ≥ 0.80 and every seed is ≥ 0.70. Reported: F 14 with the same numbers, facts held, AUC, the dose D1 … D8 … M, and M − D8 per seed (does the second half of the night still add?).
+**It can fail:** the gain per doubling of sleep may shrink (§122, 12 facts: +0.15 from 2 to 4 rounds, +0.12 from 4 to 8), and more events also move the weights of other facts.
+Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
