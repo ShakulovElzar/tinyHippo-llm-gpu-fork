@@ -1,0 +1,12 @@
+p135_w4_b16_s303.h5 F 10
+  ec_lii 0-120 ms: decoding 1.00 | active 0.083 | r own +0.889, partner +0.088, S 0.10
+  dg_gc 0-120 ms: decoding 0.65 | active 0.085 | r own +0.097, partner -0.005, S -0.05
+  ca3_sup 0-120 ms: decoding 0.03 | active 0.275 | r own +0.004, partner +0.006, S nan
+  ca3_sup 0-30 ms: decoding 0.07 | active 0.043 | r own +0.016, partner -0.002, S nan
+  ca1_pyr 0-120 ms: decoding 0.00 | active 0.740 | r own -0.008, partner -0.006, S nan
+p135_w4_b16_s606.h5 F 10
+  ec_lii 0-120 ms: decoding 1.00 | active 0.082 | r own +0.872, partner +0.099, S 0.11
+  dg_gc 0-120 ms: decoding 0.65 | active 0.099 | r own +0.109, partner +0.009, S 0.09
+  ca3_sup 0-120 ms: decoding 0.03 | active 0.289 | r own +0.001, partner +0.007, S nan
+  ca3_sup 0-30 ms: decoding 0.23 | active 0.065 | r own +0.036, partner +0.019, S 0.54
+  ca1_pyr 0-120 ms: decoding 0.00 | active 0.625 | r own +0.003, partner -0.000, S nan

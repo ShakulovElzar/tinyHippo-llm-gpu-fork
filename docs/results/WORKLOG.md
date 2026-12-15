@@ -5279,3 +5279,14 @@ Prediction: PASS 55%.
 **If it passes:** the next steps are the S0 digest (default unchanged), then the young granule cells as a label of the night, registered separately.
 **It can fail:** a stronger inhibition can also silence the cells that carry the fact (DG decoding fell from 0.97 to 0.93 between 4 and 8).
 Prediction: pass on both seeds, 35%.
+
+**Result of §135b (2026-12-15 14:45, seeds 303 and 606, 1%, Mac; output `s135b_dg_ff_w16.txt`): FAIL on both seeds (DG decoding).**
+
+| seed | DG decoding (≥ 0.80) | S(DG), S(EC LII) | active granule cells (≤ 0.10) | CA3 0–30 ms decoding | CA1 decoding |
+|---|---|---|---|---|---|
+| 303 | **0.65** | −0.05, 0.10 (passes) | 0.085 (passes) | 0.07 | 0.00 |
+| 606 | **0.65** | 0.09, 0.11 (fails) | 0.099 (passes) | 0.23 | 0.00 |
+
+- At 16 the DG is sparse enough, but it loses the fact: decoding 0.65, as foreseen under "it can fail". CA3 no longer gets the fact at all (0.07 and 0.23, chance 0.10), so the DG output became too weak to drive CA3.
+- Over 4, 8, 16 the one weight trades decoding against sparseness; no value meets all three parts of the gate. Prediction (35%) wrong.
+**Decision.** The DG line with one inhibition weight stops here. The young granule cells (step В) depended on it and are not started. What stays: feedforward inhibition is what lets the DG separate more than its input (§135, weight 8); a DG that also passes the fact on needs the inhibition and the DG → CA3 drive changed together, which is a new design, not a weight.
