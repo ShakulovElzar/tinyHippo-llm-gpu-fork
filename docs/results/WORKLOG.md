@@ -5196,3 +5196,13 @@ EC LV fires at 1.9, 6.4 and 11.3 Hz at the three weights (7 Hz in the old settin
 **Rule.** η 0.5 is called safe for two nights (PASS) if both hold: (a) A2 after night 2 (facts that night 2 does not replay), η 0.5 − η 0.1, mean ≥ −0.05; (b) all ten facts after night 2, η 0.5 − η 0.1, mean ≥ 0. Otherwise FAIL. Reported with the exact sign-flip p (8 seeds) and the rows of §107: A1, A2 after night 1 and 2, the loss of A2 over night 2.
 **It can fail:** at 12% A1 and B are near 1.00 at η 0.1 (§119), so a faster rate can only show its cost on A2; at 1% A2 after night 2 fell from 0.29 to 0.20.
 Prediction: FAIL 65%.
+
+## §134. Fixed places, again: a write mode with a weaker CA3 → CA1 input in wake (plan task 4 step 8, reopened; pilot pre-registered 2026-12-15 13:45, before any run)
+
+**Why.** Step 8 (no assigned places) stopped at CA1 (§99): without labels a fact selects its CA3 cells (§96), but CA1 carries it in only one network of two. Time course of the §97 run (seed 202, F 3, K 30; 10 ms bins, active share): CA3 SUP 0.11–0.15 while CA1 PYR 0.35–0.51 at 10–40 ms. CA1 fires far more than its input; the Schaffer weight in these runs is ×1.5 (`--schaffer-w-scale 1.5` in `p67.flags`), raised for the replay in sleep.
+**Idea (Hasselmo 2002).** In the brain, writing and replay use different gains: during writing acetylcholine lowers the CA3 → CA1 and CA3 → CA3 synapses, so the input decides which cells fire. Here the first step is the CA3 → CA1 gain alone. These runs are wake only, so the existing flag `--schaffer-w-scale` acts as the write mode; no code. A phase switch (weak in wake, strong in sleep) is written only if this passes.
+**Pilot.** `out/em/p97_one.sh` settings (no labels at all, `--ec-ca3-w 16`, K 30), F 3, seed 2222 (the seed that failed in §99), `--schaffer-w-scale` 0.75 and 0.4 (now 1.5). Mac, CPU. Script `out/em/p134_one.sh F SEED SCALE`.
+**Gate for a scale** (the rule of §99 plus CA1 itself): path accuracy ≥ 0.70 and ≥ 0.30 above shuffled (`analysis/offline_return_path.py --k 50`); CA1 decoding ≥ 0.80 (0–120 ms); CA1 active share in 0–120 ms ≤ 0.50. The largest passing scale goes to the test.
+**Test, if a scale passes:** fresh seeds 2323 and 2424, F 3 and F 10, the §99 rules (F 3: accuracy ≥ 0.70, F 10: ≥ 0.50, both ≥ 0.30 above shuffled, both seeds).
+**It can fail:** with a weaker input CA1 may stay silent in wake, then there is nothing to learn the return path from.
+Prediction: some scale passes on 2222, 40%.
