@@ -5356,3 +5356,17 @@ Prediction: pass on both seeds, 35%.
 **Rule (the §122 rule for "more than ten").** PASS if at F 12 after 16 rounds the mean recall@1 is ≥ 0.80 and every seed is ≥ 0.70. Reported: F 14 with the same numbers, facts held, AUC, the dose D1 … D8 … M, and M − D8 per seed (does the second half of the night still add?).
 **It can fail:** the gain per doubling of sleep may shrink (§122, 12 facts: +0.15 from 2 to 4 rounds, +0.12 from 4 to 8), and more events also move the weights of other facts.
 Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
+
+**Result for 12 facts (2026-12-15 18:20, 4 seeds, GPU, 12%, true DG): PASS.** F 14 is still running and does not change the rule.
+
+| 12 facts | 2222 | 2323 | 2424 | 2525 | mean |
+|---|---|---|---|---|---|
+| 16 rounds | 0.80 | 0.88 | 0.85 | 0.85 | **0.84** |
+| 8 rounds (arm D8, same run) | 0.62 | 0.72 | 0.74 | 0.66 | 0.69 |
+| no learning | 0.07 | 0.08 | 0.01 | 0.10 | 0.07 |
+| facts held at 16 rounds | 9.4 | 10.4 | 10.1 | 9.9 | 10.0 |
+
+- Rule: mean 0.84 (≥ 0.80) and every seed ≥ 0.70 (lowest 0.80): holds. The edge is above ten facts with 16 rounds.
+- The second half of the night still adds +0.16 (M − D8 above 0 on 4/4); dose 0.21, 0.36, 0.54, 0.69, 0.84 after 1, 2, 4, 8, 16 rounds, no plateau yet. AUC 0.79.
+- Facts held rises from 8.5 (§122, 8 rounds) to 10.0.
+- Prediction PASS 60%: met.
