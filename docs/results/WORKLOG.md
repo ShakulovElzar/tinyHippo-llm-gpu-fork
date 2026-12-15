@@ -5216,3 +5216,16 @@ Prediction: some scale passes on 2222, 40%.
 **It can fail:** §130 found a second limit: the same fact wakes other granule cells each time (overlap with itself 0.24). Inhibition does not fix that; then the gate fails on separation, not on the burst.
 **If it passes:** the next step is the young granule cells as a label of the night (`--dg-neurogenesis`, existing flags), registered separately.
 Prediction: some weight passes, 25%.
+
+**Result of the §134 pilot (2026-12-15 14:00, seed 2222, F 3, 1%, Mac): no scale passes. FAIL, stop.**
+
+| Schaffer scale | path accuracy (≥ 0.70), shuffled | CA1 decoding (≥ 0.80) | CA1 active (≤ 0.50) | CA3 decoding, active |
+|---|---|---|---|---|
+| 1.5 (§99) | 0.42, 0.50 | 0.58 | 0.98 | 1.00, 0.49 |
+| 0.75 | 0.42, 0.33 | 0.58 | 0.58 | 1.00, 0.43 |
+| 0.4 | 0.67, 0.08 | 0.21 | 0.18 | 1.00, 0.39 |
+
+- A weaker input calms CA1 (98% → 18% active), but it does not make CA1 carry the fact: decoding falls to 0.21 (chance 0.33). The path accuracy at 0.4 (0.67, shuffled 0.08) is near the gate but misses it.
+- CA3 still fires 39–49% of its cells in 0–120 ms; only its first 30 ms are fact specific (§96). With 30 random inputs CA1 reads a broad CA3 burst, so a weaker gain only scales it down.
+- Prediction (40%) wrong. Not run: the test seeds.
+**Reading.** The CA3 → CA1 gain is not the limit. If the write mode is pursued, its second half (a weaker CA3 → CA3 recurrence in wake, so that CA3 stays near its input-driven 30 ms set) is the next candidate; it needs code and its own registration.
