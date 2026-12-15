@@ -5299,3 +5299,16 @@ Prediction: pass on both seeds, 35%.
 **Gate: the §134 gate, unchanged:** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled (`offline_return_path.py --k 50`); CA1 decoding ≥ 0.80 (0–120 ms); CA1 active share ≤ 0.50. Reported: CA3 decoding and active share in 0–120 ms and 0–30 ms. The largest passing scale goes to the §134 test (seeds 2323 and 2424, F 3 and F 10).
 **It can fail:** the CA3 burst may come from the EC LII → CA3 input (w 16) and the loop, not from the recurrence; then CA3 stays broad.
 Prediction: some scale passes, 30%.
+
+**Result of the §137 pilot (2026-12-15 15:45, seed 2222, F 3, 1%, Mac): FAIL by the gate (CA1 active share); the other two parts pass at 0.25.**
+
+| CA3 → CA3 scale | path accuracy (≥ 0.70), shuffled | CA1 decoding (≥ 0.80) | CA1 active (≤ 0.50) | CA3 SUP 0–120 ms decoding, active |
+|---|---|---|---|---|
+| 1.0 (§99) | 0.42, 0.50 | 0.58 | 0.98 | 1.00, 0.49 |
+| 0.5 | 0.67, 0.33 | **0.92** | 0.98 | 1.00, 0.47 |
+| 0.25 | **0.75**, 0.33 | **1.00** | 0.98 | 1.00, 0.47 |
+
+- A weaker recurrence makes CA1 carry the fact on the seed that failed (0.58 → 1.00), and the return path reaches the §99 rule (0.75, 0.42 above shuffled). The CA1 limit of 0.50 active, added in §134, is missed: 98% of CA1 cells still fire.
+- Unexpected: the CA3 SUP activity barely changes (0.49 → 0.47, the same 10 ms profile). So the gain does not come from a sparser CA3 SUP; the mechanism is not known (CA3 DEEP was not read).
+- Prediction (30%): not met by the rule.
+**Reading.** The rule is not changed: FAIL. But this is the first setting in which CA1 carries the fact without labels on the seed where §99 failed. A combination with the weaker Schaffer input of §134 (which took CA1 from 98% to 58% active) is the next candidate; it needs its own registration and fresh seeds.
