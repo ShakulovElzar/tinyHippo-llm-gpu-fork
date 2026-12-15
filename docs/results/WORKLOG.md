@@ -5229,3 +5229,20 @@ Prediction: some weight passes, 25%.
 - CA3 still fires 39–49% of its cells in 0–120 ms; only its first 30 ms are fact specific (§96). With 30 random inputs CA1 reads a broad CA3 burst, so a weaker gain only scales it down.
 - Prediction (40%) wrong. Not run: the test seeds.
 **Reading.** The CA3 → CA1 gain is not the limit. If the write mode is pursued, its second half (a weaker CA3 → CA3 recurrence in wake, so that CA3 stays near its input-driven 30 ms set) is the next candidate; it needs code and its own registration.
+
+**Result of §133 (2026-12-15 14:05, 8 seeds, GPU, 12%, true DG; output `s133_eta_two_nights.txt`): PASS. At 12% the faster rate does not cost old facts.** The control (η 0.1, asked again) gives exactly the numbers of §119 (3) on every seed.
+
+| mean of 8 seeds | η 0.1 | η 0.5 | change | above 0 | p |
+|---|---|---|---|---|---|
+| A1 after night 1 | 0.80 | 0.89 | +0.10 | 7/8 | 0.016 |
+| A2 after night 1 | 0.83 | 0.94 | +0.11 | 6/8 | 0.031 |
+| **A2 after night 2 (not replayed in it)** | 0.67 | **0.80** | **+0.12** | 6/8 | 0.047 |
+| loss of A2 over night 2 | −0.16 | −0.14 | +0.02 | 4/8 | 0.72 |
+| A1 after night 2 | 0.98 | 0.97 | −0.01 | 2/8 | 0.88 |
+| B after night 2 (new facts) | 0.96 | 0.95 | −0.01 | 3/8 | 0.34 |
+| **all ten facts after night 2** | 0.88 | **0.91** | **+0.03** | 5/8 | 0.12 |
+
+- (a) A2 after night 2: +0.12 (rule ≥ −0.05). (b) All ten: +0.03 (rule ≥ 0). Both hold.
+- At 12% night 2 takes the same share from A2 at both rates (−0.16 and −0.14); η 0.5 starts higher and stays higher. At 1% (§107) it took much more (−0.27 against −0.10). The forgetting test of §110 still passes at η 0.5 (effect +0.22, 8/8, p 0.0078).
+- Prediction FAIL 65%: wrong.
+**Reading.** The cost seen at 1% does not appear at the main scale: η 0.5 is a candidate for more memory. **Not tested:** two nights with more than 10 facts at η 0.5, and the default stays η 0.1 until a run with the new rate in the simulation itself (not only learned again) is registered.

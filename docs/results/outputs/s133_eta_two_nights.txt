@@ -1,0 +1,31 @@
+# WORKLOG 133: analysis/score_p103.py out/em/p110_sets.txt on p133_e0.1_s*_q.h5 (control) and p133_e0.5_s*_q.h5, then compare_forgetting.py
+## eta 0.1
+2222: A1 replayed 0.62 -> 0.94 | A2 not replayed 0.72 -> 0.58 | B 0.05 -> 0.98 | no learning 0.03 0.03 0.14 | effect +0.45
+2323: A1 replayed 0.78 -> 0.94 | A2 not replayed 0.75 -> 0.44 | B 0.21 -> 0.98 | no learning 0.16 0.03 0.25 | effect +0.47
+2424: A1 replayed 0.78 -> 1.00 | A2 not replayed 0.75 -> 0.53 | B 0.07 -> 0.98 | no learning 0.33 0.16 0.11 | effect +0.44
+2525: A1 replayed 0.94 -> 1.00 | A2 not replayed 1.00 -> 0.84 | B 0.06 -> 0.90 | no learning 0.16 0.12 0.06 | effect +0.22
+2626: A1 replayed 0.75 -> 1.00 | A2 not replayed 0.59 -> 0.50 | B 0.15 -> 1.00 | no learning 0.03 0.06 0.15 | effect +0.34
+2727: A1 replayed 0.97 -> 1.00 | A2 not replayed 0.97 -> 0.81 | B 0.02 -> 0.90 | no learning 0.06 0.03 0.08 | effect +0.19
+2828: A1 replayed 0.86 -> 0.96 | A2 not replayed 1.00 -> 0.94 | B 0.15 -> 0.96 | no learning 0.04 0.11 0.10 | effect +0.16
+2929: A1 replayed 0.69 -> 1.00 | A2 not replayed 0.88 -> 0.75 | B 0.12 -> 0.98 | no learning 0.12 0.06 0.10 | effect +0.44
+effect mean +0.339, positive 8/8, sign-flip p 0.0078
+## eta 0.5
+2222: A1 replayed 0.84 -> 0.91 | A2 not replayed 0.94 -> 0.92 | B 0.00 -> 0.93 | no learning 0.03 0.03 0.14 | effect +0.09
+2323: A1 replayed 0.81 -> 0.97 | A2 not replayed 0.94 -> 0.59 | B 0.08 -> 1.00 | no learning 0.16 0.03 0.25 | effect +0.50
+2424: A1 replayed 0.94 -> 1.00 | A2 not replayed 0.94 -> 0.81 | B 0.02 -> 1.00 | no learning 0.33 0.16 0.11 | effect +0.18
+2525: A1 replayed 0.97 -> 1.00 | A2 not replayed 1.00 -> 0.91 | B 0.00 -> 0.92 | no learning 0.16 0.12 0.06 | effect +0.12
+2626: A1 replayed 0.75 -> 1.00 | A2 not replayed 0.69 -> 0.44 | B 0.06 -> 1.00 | no learning 0.03 0.06 0.15 | effect +0.50
+2727: A1 replayed 1.00 -> 1.00 | A2 not replayed 1.00 -> 0.84 | B 0.00 -> 0.85 | no learning 0.06 0.03 0.08 | effect +0.16
+2828: A1 replayed 0.96 -> 1.00 | A2 not replayed 1.00 -> 0.94 | B 0.12 -> 0.96 | no learning 0.04 0.11 0.10 | effect +0.09
+2929: A1 replayed 0.88 -> 0.91 | A2 not replayed 1.00 -> 0.91 | B 0.08 -> 0.92 | no learning 0.12 0.06 0.10 | effect +0.12
+effect mean +0.221, positive 8/8, sign-flip p 0.0078
+## compare
+A1 after night 1: +0.799 -> +0.894 (change +0.095, positive 7/8, sign-flip p 0.0156)
+A1 after night 2: +0.980 -> +0.974 (change -0.006, positive 2/8, sign-flip p 0.8750)
+A2 after night 1: +0.833 -> +0.939 (change +0.106, positive 6/8, sign-flip p 0.0312)
+A2 after night 2: +0.674 -> +0.795 (change +0.121, positive 6/8, sign-flip p 0.0469)
+B after night 1: +0.104 -> +0.045 (change -0.059, positive 0/8, sign-flip p 0.0078)
+B after night 2: +0.960 -> +0.948 (change -0.012, positive 3/8, sign-flip p 0.3438)
+change of A2 over night 2: -0.159 -> -0.144 (change +0.015, positive 4/8, sign-flip p 0.7188)
+A2 after night 2 minus no learning: +0.599 -> +0.720 (change +0.121, positive 6/8, sign-flip p 0.0469)
+all 10 facts after night 2: +0.880 -> +0.910 (change +0.030, positive 5/8, sign-flip p 0.1172)
