@@ -1779,6 +1779,8 @@ def build_dg_module(
     # Mean-rate budget at the current setting: Poisson 0.95 * 520 = 494 mV/s
     # plus EC 50 * ~3 Hz * 0.15 = 23, total ~517 vs the tuned 520.
     ec_lii=None, w_ec_dg=0.15, pp_residual=0.95,
+    # WORKLOG 135 (opt-in, 0 = off): feedforward inhibition, EC LII -> DG basket cells, same in-degree and delay as EC LII -> GC.
+    w_ec_dg_basket=0.0,
     # Perforant-path sampling. field_centers/cluster_sigma together turn on
     # LOCAL (topographic) sampling of the perforant path instead of uniform-
     # random -- see clustered_fixed_connect's docstring and RESULTS.md SS17.
@@ -1923,6 +1925,9 @@ def build_dg_module(
               f"(cv={w_cv}, delay 3.0+/-{delay_jitter} ms"
               f"{f', CLUSTERED sigma={dg_ec_cluster_sigma}' if dg_ec_cluster_sigma > 0 else ''}) "
               f"({len(ec_lii):,} EC -> {N_gc:,} GC)  ** loop CLOSED **")
+        if w_ec_dg_basket > 0:
+            fixed_connect(ec_lii, BASKET, K_pp, w_ec_dg_basket, jittered_delay(3.0, delay_jitter), w_cv=w_cv, compensate=False)
+            print(f"  [DGModule] feedforward inhibition EC LII->DG basket: K={K_pp} w={w_ec_dg_basket}")
     else:
         print("  [DGModule] perforant path: Poisson stand-in only "
               "(no --ec-lii; EC->DG loop OPEN)")
@@ -5917,6 +5922,9 @@ Dentate gyrus (Phase 6.2):
         help="Perforant path EC LII->GC weight. 0.15 is the synchrony-limited "
              "value; raise it together with --dg-delay-jitter.")
     parser.add_argument(
+        "--w-ec-dg-basket", type=float, default=0.0, metavar="W",
+        help="WORKLOG 135: feedforward inhibition, EC LII -> DG basket cells with weight W (same K and delay as EC LII -> GC). 0 = off (default).")
+    parser.add_argument(
         "--pp-residual", type=float, default=0.95, metavar="F",
         help="Scale on the Poisson stand-in for unmodelled cortical drive to "
              "DG. Lowering it raises the pattern-carrying signal share.")
@@ -6828,6 +6836,7 @@ def build_model(args, run):
                          if (run.ec_module is not None and not args.no_ec_dg_loop)
                          else None),
             w_ec_dg      = args.w_ec_dg,
+            w_ec_dg_basket = args.w_ec_dg_basket,
             pp_residual  = args.pp_residual,
             delay_jitter = args.dg_delay_jitter,
             w_cv         = args.w_cv,

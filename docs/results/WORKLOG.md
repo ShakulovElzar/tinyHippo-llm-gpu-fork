@@ -5206,3 +5206,13 @@ Prediction: FAIL 65%.
 **Test, if a scale passes:** fresh seeds 2323 and 2424, F 3 and F 10, the §99 rules (F 3: accuracy ≥ 0.70, F 10: ≥ 0.50, both ≥ 0.30 above shuffled, both seeds).
 **It can fail:** with a weaker input CA1 may stay silent in wake, then there is nothing to learn the return path from.
 Prediction: some scale passes on 2222, 40%.
+
+## §135. DG with feedforward inhibition: EC LII also drives the DG basket cells (open point "the DG does not separate", after §130; pilot pre-registered 2026-12-15 13:55, before any run)
+
+**Why.** §130: with a stronger EC LII → DG input (w 4) the DG carries the fact in the first 30 ms, then a burst of the loop fires 50% of the granule cells and hides it. In the model the DG basket cells get only granule and mossy cells (feedback). In the brain the perforant path also drives them directly (feedforward), so the inhibition rises together with the input and only the most driven granule cells fire.
+**Code (opt-in).** New flag `--w-ec-dg-basket W`: EC LII → DG basket cells, the same in-degree (50) and delay (3 ms) as EC LII → granule cells. Default 0 adds no connection, so the default model is unchanged (S0 digest checked before any test run).
+**Pilot.** §130 settings (`out/em/p130_one.sh`: five pairs of similar facts, wake only, no assigned places, 1%, Mac), seed 202, `--w-ec-dg 4`, basket weight 4 and 8. Script `out/em/p135_one.sh SEED W_EC_DG W_BASKET`.
+**Gate: the §130 gate, unchanged** (`analysis/dg_separation.py`, 0–120 ms): DG decoding ≥ 0.80; S(DG) ≤ S(EC LII) − 0.10; active granule cells per block ≤ 0.10. The smallest passing basket weight goes to seeds 303 and 606, same gate on both.
+**It can fail:** §130 found a second limit: the same fact wakes other granule cells each time (overlap with itself 0.24). Inhibition does not fix that; then the gate fails on separation, not on the burst.
+**If it passes:** the next step is the young granule cells as a label of the night (`--dg-neurogenesis`, existing flags), registered separately.
+Prediction: some weight passes, 25%.
