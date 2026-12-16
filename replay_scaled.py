@@ -1139,6 +1139,9 @@ def build_replay_network(
     schaffer_w_scale=1.0,
     # WORKLOG 137 (opt-in, 1.0 = off): one multiplier on every CA3 -> CA3 weight of the sequence chain (write-mode test, wake-only runs).
     ca3_rec_scale=1.0,
+    # WORKLOG 142 (opt-in, 1.0 = off): multipliers on CA3 -> CA1 basket (feedforward inhibition) and CA1 basket -> CA1 PYR weights.
+    ca1_ff_scale=1.0,
+    ca1_ie_scale=1.0,
     # Phase 12: >0 biases each CA1 PYR cell's (reduced, via schaffer_k) K
     # Schaffer sources toward ONE CA3 sequence group instead of sampling
     # uniformly -- see grouped_fixed_connect's docstring for why group
@@ -1499,8 +1502,10 @@ def build_replay_network(
                       w_schaffer_sup_pyr*_wc*_sc_sup*schaffer_w_scale,   _d_sch)
         fixed_connect(CA3_DEEP, CA1_PYR, _K_deep,
                       w_schaffer_deep_pyr*_wc*_sc_deep*schaffer_w_scale, _d_sch)
-    fixed_connect(CA3_SUP,  CA1_BASKET, K("schaffer_sup_basket",  N_ca3_sup),  w_schaffer_sup_basket, d_fast, compensate=False)
-    fixed_connect(CA3_DEEP, CA1_BASKET, K("schaffer_deep_basket", N_ca3_deep), w_schaffer_deep_basket,d_fast, compensate=False)
+    if ca1_ff_scale != 1.0 or ca1_ie_scale != 1.0:
+        print(f"    CA1 inhibition (WORKLOG 142): CA3 -> basket x{ca1_ff_scale:.2f}, basket -> PYR x{ca1_ie_scale:.2f}")
+    fixed_connect(CA3_SUP,  CA1_BASKET, K("schaffer_sup_basket",  N_ca3_sup),  w_schaffer_sup_basket * ca1_ff_scale, d_fast, compensate=False)
+    fixed_connect(CA3_DEEP, CA1_BASKET, K("schaffer_deep_basket", N_ca3_deep), w_schaffer_deep_basket * ca1_ff_scale, d_fast, compensate=False)
     print(f"    done in {time.perf_counter()-t_sch:.1f}s")
 
     # ---- CA1 local (fixed_indegree) -----------------------------------------
@@ -1509,7 +1514,7 @@ def build_replay_network(
 
     fixed_connect(CA1_PYR,    CA1_PYR,    K("ca1_EE", N_ca1_pyr),     w_ca1_ee,  d_slow)
     fixed_connect(CA1_PYR,    CA1_BASKET, K("ca1_EI", N_ca1_pyr),     w_ca1_ei,  d_fast, compensate=False)
-    fixed_connect(CA1_BASKET, CA1_PYR,    K("ca1_IE", N_ca1_basket),  w_ca1_ie,  d_fast)
+    fixed_connect(CA1_BASKET, CA1_PYR,    K("ca1_IE", N_ca1_basket),  w_ca1_ie * ca1_ie_scale,  d_fast)
     fixed_connect(CA1_OLM,    CA1_PYR,    K("ca1_OE", N_ca1_olm),     w_ca1_oe,  d_slow)
     print(f"    done in {time.perf_counter()-t_ca1:.1f}s")
 
@@ -5972,6 +5977,12 @@ Dentate gyrus (Phase 6.2):
              "wiring); varying only one leaves runs partially identical. Use to "
              "replicate an effect across independent networks.")
     parser.add_argument(
+        "--ca1-ff-scale", type=float, default=1.0, metavar="X",
+        help="WORKLOG 142: multiplier on the CA3 -> CA1 basket weights (feedforward inhibition). 1.0 = off (default).")
+    parser.add_argument(
+        "--ca1-ie-scale", type=float, default=1.0, metavar="X",
+        help="WORKLOG 142: multiplier on the CA1 basket -> CA1 PYR weights. 1.0 = off (default).")
+    parser.add_argument(
         "--ca3-rec-scale", type=float, default=1.0, metavar="X",
         help="WORKLOG 137: multiplier on every CA3 -> CA3 weight of the sequence chain. 1.0 = off (default).")
     parser.add_argument(
@@ -6644,6 +6655,8 @@ def build_model(args, run):
         schaffer_k     = args.schaffer_k,
         schaffer_w_scale = args.schaffer_w_scale,
         ca3_rec_scale = args.ca3_rec_scale,
+        ca1_ff_scale = args.ca1_ff_scale,
+        ca1_ie_scale = args.ca1_ie_scale,
         schaffer_group_frac = args.schaffer_group_frac,
         **({} if args.seed is None else
            dict(master_seed=args.seed, seed_connect=args.seed)),

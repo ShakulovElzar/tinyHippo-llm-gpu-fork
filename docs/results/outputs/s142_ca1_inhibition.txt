@@ -1,0 +1,10 @@
+# §142 pilot, F 3, seed 2222, 1%, Mac. analysis/ca1_regime.py and analysis/offline_return_path.py --k 50
+p142_f3_ff2_ie1_s2222.h5 F 3: CA1 decoding 0.83, active 0.87, spikes/cell 1.13 | CA3 SUP decoding 1.00, active 0.45
+p142_f3_ff2_ie1_s2222.h5 F 3: enrichment of the own code 1.63 (shuffled 1.58, best possible 3.33), accuracy 0.42 (shuffled 0.42, chance 0.33)
+p142_f3_ff4_ie1_s2222.h5 F 3: CA1 decoding 0.42, active 0.62, spikes/cell 0.69 | CA3 SUP decoding 1.00, active 0.41
+p142_f3_ff4_ie1_s2222.h5 F 3: enrichment of the own code 1.57 (shuffled 1.78, best possible 3.33), accuracy 0.17 (shuffled 0.42, chance 0.33)
+p142_f3_ff4_ie2_s2222.h5 F 3: CA1 decoding 0.42, active 0.46, spikes/cell 0.49 | CA3 SUP decoding 1.00, active 0.40
+p142_f3_ff4_ie2_s2222.h5 F 3: enrichment of the own code 1.65 (shuffled 1.60, best possible 3.33), accuracy 0.33 (shuffled 0.33, chance 0.33)
+# S0 digest after the flags:
+8631eb295f551caa64c316de052ca3f1235d194f8f80fd895a16c63dec472607  out/s0_fix.h5
+8631eb295f551caa64c316de052ca3f1235d194f8f80fd895a16c63dec472607  out/em/s0_after142.h5

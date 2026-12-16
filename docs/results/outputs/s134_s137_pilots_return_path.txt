@@ -1,7 +1,11 @@
 # §134 and §137 pilots, F 3, seed 2222, 1%, Mac. Recomputed 2026-12-16 from out/em/p13{4,7}_*.h5:
 # .venv/bin/python analysis/offline_return_path.py --k 50 <files>. Columns 'path accuracy, shuffled' of the WORKLOG tables.
-# The CA1 decoding / active columns came from an inline readout that was not saved; they are not reproduced here.
+# CA1 decoding / active columns: analysis/ca1_regime.py (added 2026-12-16, §142), below; all equal to the tables.
 p134_f3_x0.75_s2222.h5 F 3: enrichment of the own code 1.56 (shuffled 1.64, best possible 3.33), accuracy 0.42 (shuffled 0.33, chance 0.33)
 p134_f3_x0.4_s2222.h5 F 3: enrichment of the own code 1.74 (shuffled 1.54, best possible 3.33), accuracy 0.67 (shuffled 0.08, chance 0.33)
 p137_f3_r0.5_s2222.h5 F 3: enrichment of the own code 1.70 (shuffled 1.52, best possible 3.33), accuracy 0.67 (shuffled 0.33, chance 0.33)
 p137_f3_r0.25_s2222.h5 F 3: enrichment of the own code 1.84 (shuffled 1.57, best possible 3.33), accuracy 0.75 (shuffled 0.33, chance 0.33)
+p134_f3_x0.75_s2222.h5 F 3: CA1 decoding 0.58, active 0.58, spikes/cell 0.59 | CA3 SUP decoding 1.00, active 0.43
+p134_f3_x0.4_s2222.h5 F 3: CA1 decoding 0.21, active 0.18, spikes/cell 0.18 | CA3 SUP decoding 1.00, active 0.39
+p137_f3_r0.5_s2222.h5 F 3: CA1 decoding 0.92, active 0.98, spikes/cell 1.66 | CA3 SUP decoding 1.00, active 0.47
+p137_f3_r0.25_s2222.h5 F 3: CA1 decoding 1.00, active 0.98, spikes/cell 1.67 | CA3 SUP decoding 1.00, active 0.47

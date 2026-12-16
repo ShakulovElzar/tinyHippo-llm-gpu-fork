@@ -5476,3 +5476,27 @@ CV of the CA1 drive: random K 500 0.12, random K 30 0.55, grouped 0.53–0.63, t
 - The weak point of random K 500 is the small contrast: every CA1 cell gets almost the same drive (CV 0.12, as §97 computed). Here a perfect top-10% competition still reads it; the spiking CA1 has no such competition and fires 93–98% of cells in the burst. K 30 raises the contrast (0.55), which matches the gain from K 500 to K 30 in §97 (CA1 decoding 0.08 → 0.79).
 - So the evidence points to the CA1 regime (no sparse competition, population burst), not to random wiring. Making the wiring predictable is not expected to help and makes the readout worse for the real codes.
 - Limits: a rate model with ideal top-10% selection and my own noise model; no spikes, no recurrence, no inhibition dynamics. It can only rule a wiring in or out at the level of information, not show that a spiking CA1 will use it.
+
+## §142. Feedforward inhibition in CA1 for the slot-free path (pilot pre-registered 2026-12-16 16:29, before any run)
+
+**Why.** §141: random wiring carries the fact to CA1, but every CA1 cell gets almost the same drive, and the spiking CA1 fires 93–98% of its cells in wake, so a top-k competition is missing. Feedforward inhibition (CA3 → CA1 basket → CA1 PYR) grows with the total CA3 input and leaves only the cells with the most input firing: a soft top-k. §134 lowered the Schaffer drive itself and lost the fact; this changes the inhibition, not the drive.
+**Code.** Two opt-in flags, 1.0 = off: `--ca1-ff-scale X` (CA3 → CA1 basket weights × X), `--ca1-ie-scale X` (CA1 basket → PYR weights × X). S0 must stay bit-identical.
+**Pilot.** `out/em/p97_one.sh` settings (no labels, `--ec-ca3-w 16`, K 30), F 3, seed 2222 (failed in §99), `--ca1-ff-scale` 2 and 4. Mac, CPU, 1%. If neither passes and CA1 stays above 0.50 active: `--ca1-ff-scale 4 --ca1-ie-scale 2`. No other settings.
+**Gate (the §134 gate):** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled (`analysis/offline_return_path.py --k 50`); CA1 decoding ≥ 0.80 (0–120 ms); CA1 active share in 0–120 ms ≤ 0.50 (`analysis/ca1_regime.py`, which reproduces the §134/§137 columns).
+**Test, if a setting passes:** fresh seeds 2323 and 2424, F 3 then F 10, the §99 rules (F 3: accuracy ≥ 0.70, F 10: ≥ 0.50, both ≥ 0.30 above shuffled, both seeds) plus CA1 active ≤ 0.50. Then one 12% check on the GPU before any claim.
+**It can fail:** with 140 basket cells at 1% the inhibition is global, so it may silence CA1 evenly (as §134) instead of selecting.
+Prediction: some setting passes the pilot gate, 25%.
+
+**Result of §142 (2026-12-16 16:47, seed 2222, F 3, 1%, Mac; output `s142_ca1_inhibition.txt`): FAIL, no setting passes the gate. The line stops.**
+S0 is bit-identical with the new flags (digest `8631eb29…`).
+
+| setting | path accuracy (≥ 0.70), shuffled | CA1 decoding (≥ 0.80) | CA1 active (≤ 0.50) |
+|---|---|---|---|
+| none (§99, K 30) | 0.42, 0.50 | 0.58 | 0.98 |
+| CA3 → basket ×2 | 0.42, 0.42 | **0.83** | 0.87 |
+| CA3 → basket ×4 | 0.17, 0.42 | 0.42 | 0.62 |
+| CA3 → basket ×4, basket → PYR ×2 | 0.33, 0.33 | 0.42 | **0.46** |
+
+- Prediction (25%): not met.
+- Same pattern as §134: inhibition lowers CA1 activity, but the fact goes with it. The global inhibition (140 basket cells at 1%) silences CA1 evenly instead of keeping the cells with the most fact input. ×2 raises CA1 decoding (0.58 → 0.83) at 87% active, but the return path stays at shuffled level.
+- With §141: the information reaches CA1 in the wiring; no tested CA1 setting (Schaffer drive §134, CA3 recurrence §137, both §137b, feedforward inhibition §142) makes a sparse CA1 that keeps it. A top-k CA1 would need a different inhibitory circuit (local, many basket cells per CA1 cell) or learned Schaffer weights; neither is built.
