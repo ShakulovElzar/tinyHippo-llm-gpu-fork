@@ -5456,3 +5456,23 @@ An external review of §116–§138 recomputed the p-values and means from the c
 - **Pilot outputs**: the path-accuracy columns of §134 and §137 are recomputed and committed (`outputs/s134_s137_pilots_return_path.txt`, all equal to the tables). The CA1 decoding / active columns came from an unsaved inline readout and are not reproduced.
 
 Not taken up: the review's proposed new experiments (slot-free placement, a fact-update benchmark against recency-ranked vector search). They are outside the current plan.
+
+## §141. Is random EC LII → CA3 → CA1 wiring the reason the slot-free path fails at CA1? (offline, 2026-12-16; no runs, no model code)
+
+**Why.** The slot-free runs (§97, §99, §134, §137) wire EC LII → CA3 → CA1 at random (all group fractions 0). Suggested cause of the failure: random connections; suggested fix: predictable ones.
+**Method.** `analysis/wiring_selectivity.py` (numpy, 7 s). Sizes of the 1% slot-free runs: EC LII 1000, real fact codes (300 cells, `out/em/p85_codes_F_sSEED.json`), EC → CA3 K 12, CA3 SUP 2640, Schaffer K 500 or 30, CA1 4600. Each stage: drive = active inputs, active set = top 10%. Each fact shown 8 times with noise (code cells on with p 0.8, 5% of other cells on). Wiring: random (as the runs), grouped (10 blocks, g → g), topographic (ring, Gaussian σ 3%). Control: local codes (each fact one band of 300 cells, as with slots). Readout: CV of the drive over cells; decoding accuracy of the fact from the active set (nearest mean, leave-one-out).
+**Result (F 3 and F 10, seeds 202 and 2222; output `s141_wiring_selectivity.txt`).** CA1 decoding accuracy:
+
+| wiring | real codes F 3 | real codes F 10 | local codes F 10 |
+|---|---|---|---|
+| random, K 500 (as runs before §97) | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 |
+| random, K 30 (as §97–§137) | 1.00, 1.00 | 1.00, 1.00 | 1.00, 1.00 |
+| grouped | 0.71, 0.75 | 0.39, 0.21 | 0.42, 0.42 |
+| topographic | 0.88, 0.83 | 0.55, 0.57 | 0.89, 0.84 |
+
+CV of the CA1 drive: random K 500 0.12, random K 30 0.55, grouped 0.53–0.63, topographic 0.45–0.54.
+**Reading.**
+- Random wiring carries the fact to CA1 without loss in this model. Predictable wiring loses it with scattered codes (F 10: 0.21–0.57): a code spread over the whole EC LII falls about equally on every block or neighbourhood. Topographic wiring helps only local codes, which is what slots give.
+- The weak point of random K 500 is the small contrast: every CA1 cell gets almost the same drive (CV 0.12, as §97 computed). Here a perfect top-10% competition still reads it; the spiking CA1 has no such competition and fires 93–98% of cells in the burst. K 30 raises the contrast (0.55), which matches the gain from K 500 to K 30 in §97 (CA1 decoding 0.08 → 0.79).
+- So the evidence points to the CA1 regime (no sparse competition, population burst), not to random wiring. Making the wiring predictable is not expected to help and makes the readout worse for the real codes.
+- Limits: a rate model with ideal top-10% selection and my own noise model; no spikes, no recurrence, no inhibition dynamics. It can only rule a wiring in or out at the level of information, not show that a spiking CA1 will use it.

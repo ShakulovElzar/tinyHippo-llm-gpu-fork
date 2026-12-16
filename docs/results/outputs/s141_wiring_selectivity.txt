@@ -1,0 +1,40 @@
+F 3 seed 202 codes real (chance accuracy 0.33)
+  random      K 500 | CA3 CV 0.44 same 0.25 other 0.07 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.06 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.54 same 0.14 other 0.06 acc 1.00
+  grouped     K 500 | CA3 CV 0.44 same 0.25 other 0.07 acc 1.00 | CA1 CV 0.62 same 0.33 other 0.04 acc 0.71
+  topographic K 500 | CA3 CV 0.47 same 0.25 other 0.07 acc 1.00 | CA1 CV 0.54 same 0.20 other 0.06 acc 0.88
+F 3 seed 202 codes local (chance accuracy 0.33)
+  random      K 500 | CA3 CV 0.44 same 0.25 other 0.02 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.04 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.23 other 0.02 acc 1.00 | CA1 CV 0.54 same 0.13 other 0.04 acc 1.00
+  grouped     K 500 | CA3 CV 1.42 same 0.28 other 0.00 acc 1.00 | CA1 CV 1.84 same 0.41 other 0.00 acc 1.00
+  topographic K 500 | CA3 CV 1.41 same 0.27 other 0.00 acc 1.00 | CA1 CV 1.74 same 0.45 other 0.00 acc 1.00
+F 3 seed 2222 codes real (chance accuracy 0.33)
+  random      K 500 | CA3 CV 0.44 same 0.23 other 0.06 acc 1.00 | CA1 CV 0.12 same 0.12 other 0.05 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.23 other 0.07 acc 1.00 | CA1 CV 0.55 same 0.13 other 0.06 acc 1.00
+  grouped     K 500 | CA3 CV 0.44 same 0.25 other 0.06 acc 1.00 | CA1 CV 0.53 same 0.21 other 0.08 acc 0.75
+  topographic K 500 | CA3 CV 0.46 same 0.25 other 0.07 acc 1.00 | CA1 CV 0.45 same 0.22 other 0.07 acc 0.83
+F 3 seed 2222 codes local (chance accuracy 0.33)
+  random      K 500 | CA3 CV 0.45 same 0.25 other 0.02 acc 1.00 | CA1 CV 0.12 same 0.14 other 0.04 acc 1.00
+  random      K  30 | CA3 CV 0.45 same 0.24 other 0.02 acc 1.00 | CA1 CV 0.55 same 0.14 other 0.04 acc 1.00
+  grouped     K 500 | CA3 CV 1.42 same 0.27 other 0.00 acc 1.00 | CA1 CV 1.84 same 0.43 other 0.00 acc 1.00
+  topographic K 500 | CA3 CV 1.41 same 0.27 other 0.00 acc 1.00 | CA1 CV 1.72 same 0.41 other 0.00 acc 1.00
+F 10 seed 202 codes real (chance accuracy 0.10)
+  random      K 500 | CA3 CV 0.43 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.06 acc 1.00
+  random      K  30 | CA3 CV 0.43 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.54 same 0.13 other 0.06 acc 1.00
+  grouped     K 500 | CA3 CV 0.44 same 0.25 other 0.06 acc 1.00 | CA1 CV 0.63 same 0.29 other 0.10 acc 0.39
+  topographic K 500 | CA3 CV 0.46 same 0.25 other 0.06 acc 1.00 | CA1 CV 0.50 same 0.22 other 0.07 acc 0.55
+F 10 seed 202 codes local (chance accuracy 0.10)
+  random      K 500 | CA3 CV 0.44 same 0.24 other 0.05 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.05 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.24 other 0.05 acc 1.00 | CA1 CV 0.54 same 0.13 other 0.05 acc 1.00
+  grouped     K 500 | CA3 CV 1.53 same 0.20 other 0.04 acc 0.99 | CA1 CV 1.53 same 0.29 other 0.07 acc 0.42
+  topographic K 500 | CA3 CV 1.41 same 0.27 other 0.04 acc 1.00 | CA1 CV 1.73 same 0.44 other 0.04 acc 0.89
+F 10 seed 2222 codes real (chance accuracy 0.10)
+  random      K 500 | CA3 CV 0.44 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.05 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.55 same 0.13 other 0.06 acc 1.00
+  grouped     K 500 | CA3 CV 0.44 same 0.24 other 0.06 acc 1.00 | CA1 CV 0.56 same 0.24 other 0.09 acc 0.21
+  topographic K 500 | CA3 CV 0.46 same 0.26 other 0.06 acc 1.00 | CA1 CV 0.48 same 0.25 other 0.06 acc 0.57
+F 10 seed 2222 codes local (chance accuracy 0.10)
+  random      K 500 | CA3 CV 0.44 same 0.24 other 0.05 acc 1.00 | CA1 CV 0.12 same 0.13 other 0.05 acc 1.00
+  random      K  30 | CA3 CV 0.44 same 0.24 other 0.05 acc 1.00 | CA1 CV 0.55 same 0.13 other 0.05 acc 1.00
+  grouped     K 500 | CA3 CV 1.53 same 0.20 other 0.04 acc 0.99 | CA1 CV 1.53 same 0.36 other 0.07 acc 0.42
+  topographic K 500 | CA3 CV 1.41 same 0.27 other 0.04 acc 1.00 | CA1 CV 1.74 same 0.42 other 0.03 acc 0.84
