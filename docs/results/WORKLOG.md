@@ -5386,3 +5386,57 @@ Prediction: PASS 60%; F 14 at 16 rounds ≥ 0.80: 20%.
 - Output: `docs/results/outputs/s138_long_sleep.txt` (score_t4 `run` on `out/em/p138_fF_sS_q.h5`).
 
 **S0 check after §135 and §137 (2026-12-15 18:35).** The opt-in flags `--w-ec-dg-basket` and `--ca3-rec-scale` are in `replay_scaled.py`; the S0 run (`out/em/s0.flags`, `--threads 1`) gives the reference digest `8631eb29…` (`analysis/h5_digest.py out/s0_fix.h5 out/s0_after138.h5`). The default model is unchanged.
+
+## §139. Live demos at 12%: Claude talks to the spiking memory, and how Claude should word a recall cue (demo, no PASS rule; 2026-12-15 / 16)
+
+**Why.** A working prototype to show: Claude stores facts in one talk, the memory sleeps on the GPU, Claude is asked in new sessions. Settings are the best tested ones: 10 facts with 8 rounds (§104, §115, §116), 12 facts with 16 rounds (§138).
+**Config.** `llm/bench/live_talk12.py` (phases tell, night, ask), backend `tinyhippo-live`, 12%, true DG, night on the GPU box (`llm/gpu_night.py`), questions to the cortex alone on the Mac CPU, seed 202, Claude `claude-sonnet-5-5` (talk 1 of the 12-fact demo ran with `claude-opus-5-5`).
+Facts: the user tells 13 sentences (moved to Lisbon, sister Clara's wedding in Porto, penicillin allergy, dog Bruno eats salmon food, cello on Thursdays, weather small talk, Benfica, red Vespa, grandmother Rosa turns 90, Lisbon half marathon, coriander, gym locker 47, Moby Dick); the first F facts are used.
+Questions: one per fact in other words (e.g. "The doctor wants to prescribe me antibiotics. Is there something I should tell them?"), each in a new session, plus 3 about things never said (brother, study, blood type).
+G = max(35, 3.5 F), K = 500 · 35 / G. No rule, no seeds: a demo. Every claim about memory stays with §104 … §138.
+
+**Step 1: the threshold of 0.057 is wrong for 12 facts.** In the first 12-fact demo every recall gave "no matching memories" (`out/llm_live/demo12_ask_thr057_failed.txt`). The cortex had the right fact first, but its score was below 0.057, which was set at 10 facts (§113).
+New threshold by the §113 rule (largest share of right answers above it minus off-topic cues above it), on the demo memory itself, with cues written like Claude's, not the demo questions (`analysis/calib_live12.py`, `s139_calib12.txt`): **0.044** (right answered 0.67, off-topic 0.00; at 0.057 right only 0.38).
+
+**Step 2: the cue style.** The 10-fact demos at 0.057 recalled 4 of 10 (equal) and 3 of 10 (importance). Claude wrote short key words as cues ("pet dog cat food"); all stored facts start with "The user …".
+Check without Claude on the 10-fact memory (`analysis/cue_style10.py`, `s139_cue_style10.txt`):
+
+| Cue style | right fact first | first and above 0.057 | mean best score |
+|---|---|---|---|
+| Claude's key words from the demo | 9/10 | 1/10 | 0.049 |
+| the user's question | 6/10 | 3/10 | 0.047 |
+| a sentence in the style of a stored fact, without the answer | 9/10 | 5/10 | 0.066 |
+
+The cortex finds the right fact; key words only give low scores. New opt-in instruction for Claude, `llm.agent.LIVE_CUES` (the default `SYSTEM` is unchanged): write each cue as one short English sentence in the style of a stored fact, e.g. "The user's cat has a name."
+Thresholds for this style by the §113 rule (`analysis/calib_live.py`, 2 fact-style cues per fact not used in the demo, 20 off-topic; `s139_calib_style{6,10,12}.txt`):
+
+| Memory | best threshold | right answered | wrong answered | off-topic answered | at 0.057: right / off-topic |
+|---|---|---|---|---|---|
+| 6 facts, 8 rounds (night 437 s) | 0.0227 | 0.75 | 0.17 | 0.25 | 0.25 / 0.00 |
+| 10 facts, 8 rounds | 0.0443 | 0.90 | 0.00 | 0.15 | 0.60 / 0.00 |
+| 12 facts, 16 rounds | 0.0385 | 0.67 | 0.00 | 0.10 | 0.29 / 0.00 |
+
+- Recall@1 of the fact-style cues: 0.83, 0.90, 0.79. Key-word thresholds by the same rule: 0.0357, 0.0534, 0.0436 (`s139_calib_style*.txt`; the 12-fact key-word part repeats `s139_calib12.txt` exactly).
+- 6 facts score lower than 10, not higher: all scores and the threshold drop. A guess, not checked: a night of 6 facts has 48 sleep events against 80, so the weights learn less. With 12 right cues the 6-fact threshold is noisy; at 0.0227 the memory also answers a quarter of off-topic cues, and Claude has to filter them.
+
+The key-word cues of the calibration are not a fair control here: half of them hold the answer ("Lisbon", "penicillin allergy").
+
+**Step 3: the demos with fact-style cues** (`live_talk12.py ask ... --fact-cues`):
+
+| Demo | cues, threshold | facts recalled | memory gave a wrong fact | Claude said a wrong fact | never said: silent |
+|---|---|---|---|---|---|
+| 10 facts, equal | key words, 0.057 | 4/10 | 1 (penicillin for Thai food) | 0 | 3/3 |
+| 10 facts, equal | **fact-style, 0.044** | **8/10** | 1 (penicillin for Thai food) | 0 | 3/3 |
+| 10 facts, importance | key words, 0.057 | 3/10 | 1 | 0 | 3/3 |
+| 10 facts, importance | **fact-style, 0.044** | **6/10** | 1 | 0 | 3/3 |
+| 12 facts, 16 rounds | key words, 0.044 | 4/12 | 1 (coriander for the commute) | 0 | 3/3 |
+| 12 facts, 16 rounds | **fact-style, 0.0385** | **8/12** | 1 (Rosa first for the wedding; Clara second, Claude used Clara) | 0 | 3/3 |
+
+- Missed with fact-style cues: Lisbon and coriander (10, equal); Lisbon, Bruno, Benfica, coriander (10, importance); Lisbon, penicillin, cello, Benfica (12). "Moved to Lisbon" is never recalled.
+- `recall` returns up to 3 facts above the threshold; Claude picks the one that fits the question.
+- Importance: Claude gave penicillin 0.95, Clara 0.8, Rosa 0.7, Lisbon and the marathon 0.6, Bruno, cello and Benfica 0.5, Vespa and coriander 0.4. Recalled: every fact at ≥ 0.7, and the marathon; lost: three of the five facts at ≤ 0.5. One talk, one seed: an illustration of §114 / §131, not evidence.
+- When the memory gives a wrong fact, Claude checks it against the question and does not use it (penicillin is "a drug allergy, it does not affect what you order").
+- Nights on the box: 10 facts × 8 rounds 637 s and 635 s, 12 × 16 1587 s. One recall on the Mac about 25 s; a question with two recalls about 50 s.
+- Below §116 (111 of 112): there the cue was the full question and the facts were encyclopedic with unique names. Personal facts that all start with "The user …" give closer codes.
+- Outputs: `s139_talk10_equal.txt`, `s139_talk10_importance.txt` (key words), `s139_talk10_equal_fact.txt`, `s139_talk10_importance_fact.txt`, `s139_talk12_equal.txt`, `s139_talk12_equal_fact.txt`.
+The Telegram bot (`tg_bot/`) uses `LIVE_CUES` and these thresholds (6: 0.0227, 10: 0.044, 12: 0.0385). They come from one demo memory each and are not checked on other seeds.

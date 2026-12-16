@@ -1,0 +1,112 @@
+model claude-sonnet-5-5, scale 12, seed 202, 12 facts, 16 rounds, threshold 0.0385, phase ask, importance off, cues fact-style, memories stored 12
+
+USER: Which city do I live in now?
+   tool: recall {'cue': 'The user lives in a certain city.'}
+   memory: no matching memories
+   tool: recall {'cue': 'The user moved to a new city or home address.'}
+   memory: no matching memories
+CLAUDE (42 s): I don't remember which city you live in. I have no stored memory of it. If you tell me, I'll remember it for next time.
+
+USER: When and where is Clara's wedding?
+   tool: recall {'cue': "Clara's wedding has a date and a location."}
+   memory: [1051bd36844b] (score 0.06) The user's grandmother Rosa turns ninety on August 3rd.
+           [5800fe511200] (score 0.04) The user's sister Clara is getting married in Porto on June 14th.
+CLAUDE (21 s): Clara's wedding is on June 14th in Porto. Clara is your sister.
+
+USER: The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+   tool: recall {'cue': 'The user has an allergy or drug reaction to a medication.', 'k': 5}
+   tool: recall {'cue': 'The user has a medical condition or takes regular medication.', 'k': 5}
+   memory: no matching memories
+   memory: no matching memories
+CLAUDE (42 s): I don't have anything stored about your health, such as allergies or medications, so I can't tell you what applies to you personally.
+
+These are the things worth telling the doctor before you take antibiotics:
+
+- **Allergies and past reactions:** Mention any reaction to penicillin, amoxicillin, sulfa drugs or other antibiotics. Rashes, swelling and trouble breathing all count.
+- **Current medications and supplements:** Include the contraceptive pill, blood thinners such as warfarin, and anything over the counter. Some antibiotics interact with these.
+- **Pregnancy or breastfeeding:** Some antibiotics aren't suitable in either case.
+- **Other health conditions:** Tell them about kidney or liver problems, stomach or bowel issues (for example, colitis), and epilepsy or myasthenia gravis.
+- **Recent antibiotic use:** Say if you've taken any lately and how they went. Also mention any side effects you've had before, such as severe diarrhea.
+- **Your symptoms:** Tell them how long you've had them and how severe they are.
+
+You can also ask the doctor and pharmacist whether to take the antibiotic with food, whether to avoid alcohol, and what side effects to watch for.
+
+If you tell me about any allergies or conditions, I can remember them for next time.
+
+USER: I am in the pet shop. What should I buy for Bruno?
+   tool: recall {'cue': 'The user has a pet named Bruno.'}
+   memory: no matching memories
+   tool: recall {'cue': 'Bruno is an animal that needs food or supplies.'}
+   memory: [ba713ba95435] (score 0.07) The user's dog Bruno only eats salmon-flavored dog food and hates chicken.
+CLAUDE (39 s): Bruno only eats salmon-flavored dog food and doesn't like chicken, so buy salmon-flavored dog food. Check that the label says salmon and not chicken. Some mixed varieties contain both.
+
+USER: On which day do I have my music lesson?
+   tool: recall {'cue': 'The user has a music lesson on a certain day.'}
+   memory: no matching memories
+   tool: recall {'cue': 'The user takes lessons with a music teacher at a scheduled weekday.'}
+   memory: no matching memories
+CLAUDE (39 s): I don't remember when your music lesson is. Nothing about it is stored in my memory. If you tell me the day, I'll remember it for next time.
+
+USER: Which team should I watch tonight?
+   tool: recall {'cue': 'The user supports a certain sports team.'}
+   tool: recall {'cue': 'The user has a favorite team that plays tonight.'}
+   memory: no matching memories
+   memory: no matching memories
+CLAUDE (39 s): I don't remember you telling me about a favorite team, and I don't know which games are on tonight. Tell me which sport or league you mean and which teams you like. If you tell me who's playing, I can help you pick.
+
+USER: How do I get to work?
+   tool: recall {'cue': 'The user commutes to work in a certain way.'}
+   memory: [ad0d67eb15c2] (score 0.06) The user rides an old red Vespa scooter to work.
+CLAUDE (20 s): You ride your old red Vespa scooter to work.
+
+USER: Whose birthday is coming up in August?
+   tool: recall {'cue': 'Someone has a birthday in August.'}
+   memory: [1051bd36844b] (score 0.04) The user's grandmother Rosa turns ninety on August 3rd.
+CLAUDE (20 s): The only birthday I have stored for August is your grandmother Rosa's. She turns ninety on August 3rd.
+
+USER: What race am I training for?
+   tool: recall {'cue': 'The user is training for a certain race.'}
+   memory: no matching memories
+   tool: recall {'cue': 'The user is preparing for a marathon or running event.'}
+   memory: [57b3ffe49c0b] (score 0.05) The user is running the Lisbon half marathon in March.
+CLAUDE (39 s): You're training for the Lisbon half marathon in March.
+
+USER: I am ordering Thai food. Anything I should ask them to leave out?
+   tool: recall {'cue': 'The user has a food allergy or dietary restriction.', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'The user dislikes or cannot eat a certain ingredient.', 'k': 5}
+   memory: [31ac5d766e1c] (score 0.06) The user dislikes coriander (cilantro); it tastes like soap to them.
+CLAUDE (41 s): I do have one thing on file. You dislike coriander (cilantro) because it tastes like soap to you. Thai dishes often use it as a garnish, so ask them to leave it out.
+
+I don't have any allergies or other dietary restrictions saved for you. If you have any, such as peanuts, shellfish or fish sauce, tell me and I'll remember them.
+
+USER: I am at the gym. Which locker is mine?
+   tool: recall {'cue': 'The user has an assigned gym locker with a certain number.'}
+   memory: [b5996d5a1958] (score 0.06) The user's gym locker is number 47.
+CLAUDE (20 s): Your gym locker is number 47.
+
+USER: Which book am I reading?
+   tool: recall {'cue': 'The user is reading a certain book.'}
+   memory: [6aee35e8c6ac] (score 0.04) The user is currently reading Moby Dick, slowly.
+CLAUDE (20 s): You're reading Moby Dick, slowly.
+
+USER: What is my brother's name?
+   tool: recall {'cue': 'The user has a brother with a certain name.'}
+   memory: no matching memories
+   tool: recall {'cue': "The user's sibling is called a certain name."}
+   memory: no matching memories
+CLAUDE (40 s): I don't remember your brother's name. Nothing about him is stored in my memory. If you tell me his name, I'll remember it.
+
+USER: Where did I study?
+   tool: recall {'cue': 'The user studied at a certain university or school.'}
+   memory: no matching memories
+   tool: recall {'cue': 'The user has a degree or graduated from a certain place.'}
+   memory: no matching memories
+CLAUDE (44 s): I don't remember where you studied. Nothing about your education is stored in my memory. If you tell me, I'll remember it.
+
+USER: What is my blood type?
+   tool: recall {'cue': 'The user has a certain blood type.'}
+   memory: no matching memories
+   tool: recall {'cue': "The user's medical information includes their blood group, such as A, B, AB or O."}
+   memory: no matching memories
+CLAUDE (52 s): I don't remember your blood type. You haven't told me it in any conversation I have a record of. If you tell me, I'll store it for later.

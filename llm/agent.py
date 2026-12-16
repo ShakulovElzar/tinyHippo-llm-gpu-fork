@@ -43,6 +43,14 @@ When the user asks you to forget something, `recall` it first, then call `forget
 the id of the matching memory."""
 
 
+# Opt-in addition to SYSTEM for the live spiking memory (§139): its cortex scores a fact-style sentence higher than bare key words.
+LIVE_CUES = """
+
+Recall cues for this memory: write each cue as one short English sentence in the style of a stored fact. Name what you \
+are looking for, but not the answer (you do not know it), e.g. "The user's cat has a name." or "The user works at a certain \
+company." Do not pass a bare list of key words or the user's question. If nothing comes back, try once more with another \
+such sentence. This replaces the advice above and in the recall tool about key words and about the language of the cue."""
+
 def build_tools(service: MemoryService) -> list:
     @beta_tool
     def remember(fact: str, importance: float = 0.5) -> str:
@@ -97,8 +105,9 @@ def build_tools(service: MemoryService) -> list:
 
 class MemoryAgent:
     def __init__(self, service: MemoryService, client: anthropic.Anthropic | None = None,
-                 model: str = MODEL, effort: str = "medium") -> None:
+                 model: str = MODEL, effort: str = "medium", system: str = SYSTEM) -> None:
         self.service = service
+        self.system = system
         self.client = client or anthropic.Anthropic()
         self.model = model
         self.effort = effort
@@ -114,7 +123,7 @@ class MemoryAgent:
         runner = self.client.beta.messages.tool_runner(
             model=self.model,
             max_tokens=16000,
-            system=SYSTEM,
+            system=self.system,
             tools=self.tools,
             output_config={"effort": self.effort},
             betas=["server-side-fallback-2026-07-01"],

@@ -1,0 +1,27 @@
+fact  0 -> top  8 score 0.041 WRONG
+fact  0 -> top  0 score 0.029 ok
+fact  1 -> top  1 score 0.051 ok
+fact  1 -> top  1 score 0.052 ok
+fact  2 -> top  9 score 0.041 WRONG
+fact  2 -> top  9 score 0.033 WRONG
+fact  3 -> top  3 score 0.086 ok
+fact  3 -> top  3 score 0.075 ok
+fact  4 -> top  4 score 0.073 ok
+fact  4 -> top  4 score 0.045 ok
+fact  5 -> top  0 score 0.032 WRONG
+fact  5 -> top  5 score 0.026 ok
+fact  6 -> top  6 score 0.086 ok
+fact  6 -> top  2 score 0.034 WRONG
+fact  7 -> top  7 score 0.061 ok
+fact  7 -> top  7 score 0.058 ok
+fact  8 -> top  8 score 0.061 ok
+fact  8 -> top  8 score 0.044 ok
+fact  9 -> top  9 score 0.079 ok
+fact  9 -> top  9 score 0.044 ok
+fact 10 -> top 10 score 0.063 ok
+fact 10 -> top 10 score 0.053 ok
+fact 11 -> top 11 score 0.044 ok
+fact 11 -> top 11 score 0.032 ok
+off-topic best scores: 0.012 0.018 0.019 0.022 0.023 0.023 0.023 0.024 0.024 0.025 0.025 0.025 0.026 0.026 0.027 0.028 0.029 0.029 0.031 0.034
+recall@1 0.79 (24 cues) | best threshold 0.0436: right answered 0.67, wrong answered 0.00, off-topic answered 0.00
+at 0.057: right answered 0.38, off-topic answered 0.00

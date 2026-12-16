@@ -1,0 +1,57 @@
+memory out/llm_live/demo12.db.model, 12 facts, night 1
+keywords fact  0 -> top  8 score 0.041 WRONG
+keywords fact  0 -> top  0 score 0.029 ok
+keywords fact  1 -> top  1 score 0.051 ok
+keywords fact  1 -> top  1 score 0.052 ok
+keywords fact  2 -> top  9 score 0.041 WRONG
+keywords fact  2 -> top  9 score 0.033 WRONG
+keywords fact  3 -> top  3 score 0.086 ok
+keywords fact  3 -> top  3 score 0.075 ok
+keywords fact  4 -> top  4 score 0.073 ok
+keywords fact  4 -> top  4 score 0.045 ok
+keywords fact  5 -> top  0 score 0.032 WRONG
+keywords fact  5 -> top  5 score 0.026 ok
+keywords fact  6 -> top  6 score 0.086 ok
+keywords fact  6 -> top  2 score 0.034 WRONG
+keywords fact  7 -> top  7 score 0.061 ok
+keywords fact  7 -> top  7 score 0.058 ok
+keywords fact  8 -> top  8 score 0.061 ok
+keywords fact  8 -> top  8 score 0.044 ok
+keywords fact  9 -> top  9 score 0.079 ok
+keywords fact  9 -> top  9 score 0.044 ok
+keywords fact 10 -> top 10 score 0.063 ok
+keywords fact 10 -> top 10 score 0.053 ok
+keywords fact 11 -> top 11 score 0.044 ok
+keywords fact 11 -> top 11 score 0.032 ok
+keywords off-topic best scores: 0.012 0.018 0.019 0.022 0.023 0.023 0.023 0.024 0.024 0.025 0.025 0.025 0.026 0.026 0.027 0.028 0.029 0.029 0.031 0.034
+keywords: recall@1 0.79 (24 cues) | best threshold 0.0436: right answered 0.67, wrong answered 0.00, off-topic answered 0.00
+keywords at 0.044: right answered 0.58, wrong answered 0.00, off-topic answered 0.00
+keywords at 0.057: right answered 0.38, wrong answered 0.00, off-topic answered 0.00
+fact-style fact  0 -> top  0 score 0.025 ok
+fact-style fact  0 -> top  0 score 0.047 ok
+fact-style fact  1 -> top  8 score 0.020 WRONG
+fact-style fact  1 -> top  1 score 0.040 ok
+fact-style fact  2 -> top  9 score 0.030 WRONG
+fact-style fact  2 -> top  2 score 0.047 ok
+fact-style fact  3 -> top  3 score 0.060 ok
+fact-style fact  3 -> top  3 score 0.090 ok
+fact-style fact  4 -> top  4 score 0.058 ok
+fact-style fact  4 -> top  4 score 0.053 ok
+fact-style fact  5 -> top  8 score 0.027 WRONG
+fact-style fact  5 -> top  8 score 0.031 WRONG
+fact-style fact  6 -> top  6 score 0.062 ok
+fact-style fact  6 -> top  6 score 0.044 ok
+fact-style fact  7 -> top  7 score 0.057 ok
+fact-style fact  7 -> top  7 score 0.030 ok
+fact-style fact  8 -> top  8 score 0.041 ok
+fact-style fact  8 -> top  8 score 0.060 ok
+fact-style fact  9 -> top  9 score 0.064 ok
+fact-style fact  9 -> top  3 score 0.027 WRONG
+fact-style fact 10 -> top 10 score 0.039 ok
+fact-style fact 10 -> top 10 score 0.069 ok
+fact-style fact 11 -> top 11 score 0.045 ok
+fact-style fact 11 -> top 11 score 0.037 ok
+fact-style off-topic best scores: 0.015 0.015 0.015 0.017 0.018 0.021 0.023 0.023 0.025 0.026 0.026 0.027 0.027 0.032 0.033 0.034 0.034 0.038 0.041 0.042
+fact-style: recall@1 0.79 (24 cues) | best threshold 0.0385: right answered 0.67, wrong answered 0.00, off-topic answered 0.10
+fact-style at 0.044: right answered 0.50, wrong answered 0.00, off-topic answered 0.00
+fact-style at 0.057: right answered 0.29, wrong answered 0.00, off-topic answered 0.00

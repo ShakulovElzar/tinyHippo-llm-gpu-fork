@@ -1,0 +1,4 @@
+# out/bot_venv on the GPU box (python3 -m venv --system-site-packages: sees NEST GPU, numpy, h5py of the system).
+# Fact codes need a separate out/emb_venv with sentence-transformers (README).
+python-telegram-bot>=21,<23
+anthropic>=2.7

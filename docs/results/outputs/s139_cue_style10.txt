@@ -1,0 +1,33 @@
+fact 0 keywords   top 0 score 0.049 ok  | user lives in city
+fact 0 question   top 7 score 0.026 WRONG  | Which city do I live in now?
+fact 0 fact-style top 0 score 0.046 ok  | The user lives in the city they moved to.
+fact 1 keywords   top 1 score 0.054 ok  | Clara wedding
+fact 1 question   top 1 score 0.073 ok  | When and where is Clara's wedding?
+fact 1 fact-style top 1 score 0.057 ok  | The user's sister Clara is getting married.
+fact 2 keywords   top 2 score 0.077 ok  | allergy antibiotics
+fact 2 question   top 2 score 0.061 ok  | The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+fact 2 fact-style top 2 score 0.102 ok  | The user is allergic to a medicine.
+fact 3 keywords   top 3 score 0.029 ok  | Bruno
+fact 3 question   top 3 score 0.036 ok  | I am in the pet shop. What should I buy for Bruno?
+fact 3 fact-style top 3 score 0.076 ok  | The user's dog Bruno eats a special food.
+fact 4 keywords   top 4 score 0.050 ok  | music lesson
+fact 4 question   top 4 score 0.091 ok  | On which day do I have my music lesson?
+fact 4 fact-style top 4 score 0.072 ok  | The user has music lessons on a weekday.
+fact 5 keywords   top 5 score 0.044 ok  | favorite team watch game tonight
+fact 5 question   top 5 score 0.034 ok  | Which team should I watch tonight?
+fact 5 fact-style top 5 score 0.114 ok  | The user's favourite football club.
+fact 6 keywords   top 6 score 0.044 ok  | commute to work
+fact 6 question   top 0 score 0.035 WRONG  | How do I get to work?
+fact 6 fact-style top 6 score 0.062 ok  | The user rides a vehicle to work.
+fact 7 keywords   top 7 score 0.052 ok  | birthday August
+fact 7 question   top 7 score 0.038 ok  | Whose birthday is coming up in August?
+fact 7 fact-style top 7 score 0.051 ok  | A relative of the user has a birthday in August.
+fact 8 keywords   top 8 score 0.024 ok  | training for race
+fact 8 question   top 6 score 0.028 WRONG  | What race am I training for?
+fact 8 fact-style top 8 score 0.045 ok  | The user is running a race.
+fact 9 keywords   top 2 score 0.070 WRONG  | allergy food allergic dislikes avoid ingredients
+fact 9 question   top 2 score 0.044 WRONG  | I am ordering Thai food. Anything I should ask them to leave out?
+fact 9 fact-style top 3 score 0.033 WRONG  | The user dislikes a food ingredient.
+keywords  : right first 0.90, right and above 0.057 0.10, mean best score 0.049
+question  : right first 0.60, right and above 0.057 0.30, mean best score 0.047
+fact-style: right first 0.90, right and above 0.057 0.50, mean best score 0.066

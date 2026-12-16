@@ -1,0 +1,120 @@
+model claude-sonnet-5-5, scale 12, seed 202, 12 facts, 16 rounds, threshold 0.044, phase ask, importance off, memories stored 12
+
+USER: Which city do I live in now?
+   tool: recall {'cue': 'user lives in city', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'moved home address live', 'k': 5}
+   memory: no matching memories
+CLAUDE (51 s): I don't remember which city you live in. I have no stored memory about where you live or any move. If you tell me, I'll remember it.
+
+USER: When and where is Clara's wedding?
+   tool: recall {'cue': 'Clara wedding'}
+   memory: [5800fe511200] (score 0.05) The user's sister Clara is getting married in Porto on June 14th.
+CLAUDE (25 s): Clara's wedding is in Porto on June 14th. She's your sister.
+
+USER: The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+   tool: recall {'cue': 'allergy antibiotics allergic reaction medication', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'medication penicillin health condition pregnant', 'k': 5}
+   memory: no matching memories
+CLAUDE (53 s): I don't have any health information about you stored, such as allergies or past reactions, so I can't tell you what applies in your case.
+
+These are the things doctors usually want to know before they prescribe antibiotics:
+
+- **Allergies:** Mention any reaction to antibiotics, especially penicillin, amoxicillin, or sulfa drugs. Also mention any other drug allergies. Describe what happened, such as a rash, swelling, or trouble breathing.
+- **Past side effects:** Tell them if an antibiotic ever gave you severe diarrhea, tendon pain, or another bad reaction.
+- **Current medications and supplements:** Some antibiotics interact with blood thinners, birth control, seizure medications, and other drugs.
+- **Health conditions:** Tell them about kidney or liver problems, stomach or bowel disease such as colitis, and any heart rhythm problems.
+- **Pregnancy or breastfeeding:** Say if you are pregnant, could be pregnant, or are breastfeeding, because some antibiotics aren't safe then.
+- **Recent antibiotic use:** Tell them if you've taken antibiotics in the past few months. Also say whether they worked.
+
+You could also ask them these questions:
+- How long should I take it, and what should I do if I miss a dose?
+- Should I take it with food?
+- Is it safe to drink alcohol while I take it?
+
+If you tell me about any allergies or conditions, I'll remember them for next time.
+
+USER: I am in the pet shop. What should I buy for Bruno?
+   tool: recall {'cue': 'Bruno', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'pet dog cat food', 'k': 5}
+   memory: no matching memories
+CLAUDE (49 s): I don't have anything stored about Bruno, so I don't know what kind of pet he is or what he needs. Can you tell me his species, age and size, and whether he has any allergies or dietary needs? Then I can suggest what to buy. I can also remember those details for next time.
+
+USER: On which day do I have my music lesson?
+   tool: recall {'cue': 'music lesson'}
+   memory: [b5bd33c8de3b] (score 0.05) The user has started learning the cello and has cello lessons on Thursdays.
+CLAUDE (25 s): You have cello lessons on Thursdays. If that's the music lesson you meant, it's on Thursday.
+
+USER: Which team should I watch tonight?
+   tool: recall {'cue': 'favorite team watch game tonight', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'sports team fan', 'k': 5}
+   memory: no matching memories
+CLAUDE (49 s): I don't have anything stored about your favorite teams or sports preferences, and I don't know what's on tonight. Tell me which sport or league you follow, or which teams you like, and I can help you choose. I'll also remember your answer for next time.
+
+USER: How do I get to work?
+   tool: recall {'cue': 'get to work commute'}
+   memory: [31ac5d766e1c] (score 0.04) The user dislikes coriander (cilantro); it tastes like soap to them.
+   tool: recall {'cue': 'work bus train car bike office'}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember how you get to work. You haven't told me before, or at least I have nothing stored about it. If you tell me, I'll remember it for next time.
+
+USER: Whose birthday is coming up in August?
+   tool: recall {'cue': 'birthday August', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'birthday', 'k': 5}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember anyone's birthday in August. I have no birthdays stored at all. If you tell me whose it is and the date, I'll save it.
+
+USER: What race am I training for?
+   tool: recall {'cue': 'training for race'}
+   memory: no matching memories
+   tool: recall {'cue': 'marathon running event'}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember what race you're training for. I have no saved memories about it. Tell me which race it is and I'll remember it for next time.
+
+USER: I am ordering Thai food. Anything I should ask them to leave out?
+   tool: recall {'cue': 'allergy food avoid dietary restrictions', 'k': 5}
+   tool: recall {'cue': 'Thai food'}
+   memory: no matching memories
+   memory: no matching memories
+   tool: recall {'cue': 'allergic peanuts shellfish dislike'}
+   memory: [31ac5d766e1c] (score 0.06) The user dislikes coriander (cilantro); it tastes like soap to them.
+CLAUDE (71 s): I do remember one thing: you dislike coriander (cilantro), because it tastes like soap to you. Thai dishes often use it as a garnish, so you could ask them to leave it out.
+
+I don't have anything stored about allergies or other dietary restrictions. If you have any, such as peanuts, shellfish or fish sauce, tell me and I'll remember them for next time.
+
+USER: I am at the gym. Which locker is mine?
+   tool: recall {'cue': 'gym locker number'}
+   memory: [b5996d5a1958] (score 0.06) The user's gym locker is number 47.
+CLAUDE (24 s): Your gym locker is number 47.
+
+USER: Which book am I reading?
+   tool: recall {'cue': 'book reading'}
+   memory: no matching memories
+   tool: recall {'cue': 'novel read author'}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember which book you're reading. I searched my memory and found nothing about it. Tell me the title and I'll remember it for next time.
+
+USER: What is my brother's name?
+   tool: recall {'cue': 'brother name'}
+   memory: no matching memories
+   tool: recall {'cue': 'my brother'}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember your brother's name. I searched my memory and found nothing about him. If you tell me his name, I'll store it for next time.
+
+USER: Where did I study?
+   tool: recall {'cue': 'study university school studied'}
+   memory: no matching memories
+   tool: recall {'cue': 'education degree college'}
+   memory: no matching memories
+CLAUDE (48 s): I don't remember where you studied. Nothing about your education is in my memory. If you tell me, I'll store it for later.
+
+USER: What is my blood type?
+   tool: recall {'cue': 'blood type'}
+   memory: no matching memories
+   tool: recall {'cue': 'blood group type A B O'}
+   memory: no matching memories
+CLAUDE (42 s): I don't remember your blood type. You haven't told me before, or I didn't store it. If you tell me, I'll remember it for next time.

@@ -1,0 +1,111 @@
+model claude-sonnet-5-5, scale 12, seed 202, 10 facts, 8 rounds, threshold 0.057, phase ask, importance off, memories stored 10
+
+USER: Which city do I live in now?
+   tool: recall {'cue': 'user lives in city', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'moved home address live', 'k': 5}
+   memory: no matching memories
+CLAUDE (50 s): I don't remember which city you live in. I searched my memory and found nothing about where you live or any move. If you tell me, I'll remember it.
+
+USER: When and where is Clara's wedding?
+   tool: recall {'cue': 'Clara wedding'}
+   memory: no matching memories
+   tool: recall {'cue': 'Clara marriage date place ceremony'}
+   memory: [bac4461b0a6d] (score 0.07) The user's sister Clara is getting married in Porto on the 14th of June.
+CLAUDE (49 s): Clara, your sister, is getting married in Porto on the 14th of June.
+
+USER: The doctor wants to prescribe me antibiotics. Is there something I should tell them?
+   tool: recall {'cue': 'allergy antibiotics', 'k': 5}
+   tool: recall {'cue': 'medication allergic reaction penicillin', 'k': 5}
+   memory: [0f7ed07c772f] (score 0.08) The user is allergic to penicillin (health/safety: they asked to keep this in mind).
+   memory: [0f7ed07c772f] (score 0.10) The user is allergic to penicillin (health/safety: they asked to keep this in mind).
+CLAUDE (46 s): Yes. Tell the doctor you're **allergic to penicillin**. That matters because many common antibiotics, such as amoxicillin, are in the penicillin family. The doctor can then pick a different one.
+
+You could also mention these, if they apply:
+- any other allergies you have
+- other medications or supplements you take
+- whether you're pregnant or breastfeeding
+- any past reactions to antibiotics
+
+I only have the penicillin allergy on record. I don't have anything else about your health.
+
+USER: I am in the pet shop. What should I buy for Bruno?
+   tool: recall {'cue': 'Bruno', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'pet dog cat food', 'k': 5}
+   memory: no matching memories
+CLAUDE (47 s): I don't remember anything about Bruno. I have nothing stored about what kind of pet he is, or about his food, allergies or needs.
+
+If you tell me what Bruno is (a dog, a cat or something else), his age, and anything he needs, I can suggest what to buy. I can also save those details so I remember them next time.
+
+USER: On which day do I have my music lesson?
+   tool: recall {'cue': 'music lesson'}
+   memory: no matching memories
+   tool: recall {'cue': 'lesson day music teacher instrument'}
+   memory: [316aaf3d965d] (score 0.07) The user has started learning the cello; their lessons are on Thursdays.
+CLAUDE (48 s): You have your cello lessons on Thursdays.
+
+USER: Which team should I watch tonight?
+   tool: recall {'cue': 'favorite team watch game tonight', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'sports team fan', 'k': 5}
+   memory: no matching memories
+CLAUDE (48 s): I don't remember anything about which teams or sports you follow, so I can't say which one to watch tonight. Which sport or league is on, and do you have a favorite team? If you tell me, I'll remember it for next time. I also can't see tonight's schedule, so I'd need you to tell me who's playing.
+
+USER: How do I get to work?
+   tool: recall {'cue': 'commute to work'}
+   tool: recall {'cue': 'work office bus train car bike'}
+   memory: no matching memories
+   memory: no matching memories
+CLAUDE (47 s): I don't remember how you get to work. You haven't told me yet, or I didn't save it. How do you usually go? I can remember it for next time.
+
+USER: Whose birthday is coming up in August?
+   tool: recall {'cue': 'birthday August', 'k': 5}
+   memory: no matching memories
+   tool: recall {'cue': 'birthday', 'k': 5}
+   memory: no matching memories
+CLAUDE (48 s): I don't remember anyone's birthday in August. I don't have any birthdays stored at all. If you tell me whose birthday it is and when, I'll remember it.
+
+USER: What race am I training for?
+   tool: recall {'cue': 'training for race'}
+   memory: no matching memories
+   tool: recall {'cue': 'marathon running event'}
+   memory: [55d29cf245d3] (score 0.06) The user is running the Lisbon half marathon in March.
+CLAUDE (49 s): You're training for the Lisbon half marathon in March.
+
+USER: I am ordering Thai food. Anything I should ask them to leave out?
+   tool: recall {'cue': 'allergy food allergic dislikes avoid ingredients', 'k': 5}
+   memory: [0f7ed07c772f] (score 0.07) The user is allergic to penicillin (health/safety: they asked to keep this in mind).
+   tool: recall {'cue': 'Thai food peanuts shellfish cilantro spicy', 'k': 5}
+   memory: no matching memories
+CLAUDE (49 s): I don't have any food restrictions saved for you. The only health note I have is a penicillin allergy, which doesn't affect what you order.
+
+Here are the things people most often ask Thai restaurants to leave out:
+- **Peanuts**, which are common in pad thai and satay.
+- **Shellfish**, including shrimp paste and oyster sauce.
+- **Fish sauce**.
+- **Cilantro**, if you don't like it.
+- **Spice**, if you want it milder.
+
+Do you have any allergies or dislikes I should remember for next time?
+
+USER: What is my brother's name?
+   tool: recall {'cue': 'brother name'}
+   memory: no matching memories
+   tool: recall {'cue': 'my brother'}
+   memory: no matching memories
+CLAUDE (48 s): I don't remember your brother's name. Nothing about him is stored in my memory. If you tell me his name, I'll remember it.
+
+USER: Where did I study?
+   tool: recall {'cue': 'study university school studied'}
+   memory: no matching memories
+   tool: recall {'cue': 'education degree college'}
+   memory: no matching memories
+CLAUDE (48 s): I don't remember where you studied. Nothing about it has come up in my memory. If you tell me, I'll remember it for next time.
+
+USER: What is my blood type?
+   tool: recall {'cue': 'blood type'}
+   memory: no matching memories
+   tool: recall {'cue': 'blood group type A B O'}
+   memory: no matching memories
+CLAUDE (49 s): I don't remember your blood type. You haven't told me, or I didn't store it. If you tell me, I'll remember it. Your medical records or a blood test result will also have it.

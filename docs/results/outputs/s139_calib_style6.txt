@@ -1,0 +1,33 @@
+memory out/llm_live/demo6.db.model, 6 facts, night 1
+keywords fact  0 -> top  0 score 0.051 ok
+keywords fact  0 -> top  0 score 0.024 ok
+keywords fact  1 -> top  1 score 0.064 ok
+keywords fact  1 -> top  1 score 0.053 ok
+keywords fact  2 -> top  2 score 0.042 ok
+keywords fact  2 -> top  2 score 0.040 ok
+keywords fact  3 -> top  3 score 0.037 ok
+keywords fact  3 -> top  3 score 0.050 ok
+keywords fact  4 -> top  4 score 0.027 ok
+keywords fact  4 -> top  4 score 0.036 ok
+keywords fact  5 -> top  1 score 0.032 WRONG
+keywords fact  5 -> top  3 score 0.012 WRONG
+keywords off-topic best scores: 0.010 0.010 0.011 0.012 0.012 0.012 0.013 0.014 0.015 0.015 0.019 0.021 0.021 0.023 0.025 0.026 0.027 0.028 0.031 0.037
+keywords: recall@1 0.83 (12 cues) | best threshold 0.0357: right answered 0.67, wrong answered 0.00, off-topic answered 0.05
+keywords at 0.044: right answered 0.33, wrong answered 0.00, off-topic answered 0.00
+keywords at 0.057: right answered 0.08, wrong answered 0.00, off-topic answered 0.00
+fact-style fact  0 -> top  0 score 0.016 ok
+fact-style fact  0 -> top  0 score 0.039 ok
+fact-style fact  1 -> top  0 score 0.023 WRONG
+fact-style fact  1 -> top  1 score 0.058 ok
+fact-style fact  2 -> top  2 score 0.032 ok
+fact-style fact  2 -> top  2 score 0.060 ok
+fact-style fact  3 -> top  3 score 0.059 ok
+fact-style fact  3 -> top  3 score 0.030 ok
+fact-style fact  4 -> top  4 score 0.023 ok
+fact-style fact  4 -> top  4 score 0.039 ok
+fact-style fact  5 -> top  2 score 0.023 WRONG
+fact-style fact  5 -> top  5 score 0.048 ok
+fact-style off-topic best scores: 0.009 0.010 0.011 0.012 0.013 0.014 0.015 0.015 0.018 0.018 0.019 0.019 0.020 0.021 0.022 0.029 0.032 0.032 0.039 0.057
+fact-style: recall@1 0.83 (12 cues) | best threshold 0.0227: right answered 0.75, wrong answered 0.17, off-topic answered 0.25
+fact-style at 0.044: right answered 0.33, wrong answered 0.00, off-topic answered 0.05
+fact-style at 0.057: right answered 0.25, wrong answered 0.00, off-topic answered 0.00
