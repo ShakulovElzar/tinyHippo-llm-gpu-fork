@@ -5551,3 +5551,13 @@ Prediction: F 3 PASS 70%, F 10 PASS 55%.
 - Reading: without slots, CA3 picks its own cells (§96) and the first CA1 wave carries the fact to a CA1 → EC LII readout. The earlier failures (§97, §99, §134, §137) came from the 0–120 ms window: the later CA1 burst (93–98% active) buries the first wave.
 - Limits: 1% only, Mac CPU; the return path is an offline covariance readout (odd presentations train, even ones test), not a synapse the model learns; the 0–30 ms window comes from §143 data (fixed before these runs). p137b-type configs have almost no first wave, so the result holds for the §97 config only.
 - Next (as registered): a 12% check of the same readout, then in-model learning of the CA1 → EC LII path restricted to the first-wave window (plan step 8c).
+
+## §145. The first CA1 wave at 12% (test pre-registered 2026-12-16, before any run)
+
+**Why.** §144 passed at 1% only. Plan rule: a result counts after it holds at 12%.
+**Runs.** GPU box, `out/em/p145_one.sh F SEED`: the §144 config (p97 flags, K 30, no slots, no new flag, model code unchanged) at `--scale 12 --dg-scale 12`, `--backend nestgpu`; fact codes for the 12,005 EC LII cells (`out/em/p91_codes_fF_sSEED.json`, 3,600 cells, made by `analysis/make_ec_codes.py` as in §91). F 3 and F 10, seeds 2525, 1515, 1616, 1717. First a build-only connection check (`check 10 2525`), then one job at a time; the queue stops at the first failure or spike overflow.
+**Readout.** Unchanged from §144: `offline_return_path.py --k 50 --win 0,30`, `ca1_regime.py --win 0,30`.
+**PASS F 3:** accuracy ≥ 0.70 and ≥ 0.30 above shuffled on ≥ 3 of 4 seeds, mean ≥ 0.70; CA1 active (0–30 ms) ≤ 0.50 on every seed. **PASS F 10:** accuracy ≥ 0.50 and ≥ 0.30 above shuffled on ≥ 3 of 4 seeds, mean ≥ 0.50; same activity limit.
+**If PASS:** next is in-model learning of CA1 → EC LII in the first-wave window (step 8c). **If FAIL:** the §144 result stays a 1% pilot; we look at the 12% CA1 timing before any change.
+**It can fail:** at 12% each CA1 cell gets the same in-degrees but CA3 has 12 times more cells, so the first wave may be wider or later; the GPU CA1 runs slightly lower (§58).
+Prediction: F 3 PASS 55%, F 10 PASS 45%.
