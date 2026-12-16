@@ -11,10 +11,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from score_reinstate import counts
 args = sys.argv[1:]; K = 50
 if args[0] == "--k": K, args = int(args[1]), args[2:]
+W1 = (0, 120)   # CA1 window; --win A,B (WORKLOG 143) reads only the first CA1 wave
+if args[0] == "--win": W1, args = tuple(float(v) for v in args[1].split(",")), args[2:]
 for path in args:
     with h5py.File(path) as f:
         P, U = int(f.attrs["n_patterns"]), int(f["lii_lv"].attrs["learn_until"]); y = np.asarray(f.attrs["epoch_pattern"])[:U]
-        C1, X = counts(f, "ca1_pyr", (0, 120))[:U], counts(f, "ec_lii", (0, 120))[:U]
+        C1, X = counts(f, "ca1_pyr", W1)[:U], counts(f, "ec_lii", (0, 120))[:U]
         code = np.zeros((P, X.shape[1]), bool)
         for p in range(P): code[p, f[f"ec_codes/{p}"][:]] = True
     rep = np.arange(U) // P; tr, te = np.flatnonzero(rep % 2 == 1), np.flatnonzero(rep % 2 == 0)

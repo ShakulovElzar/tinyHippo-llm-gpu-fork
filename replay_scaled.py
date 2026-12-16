@@ -1142,6 +1142,9 @@ def build_replay_network(
     # WORKLOG 142 (opt-in, 1.0 = off): multipliers on CA3 -> CA1 basket (feedforward inhibition) and CA1 basket -> CA1 PYR weights.
     ca1_ff_scale=1.0,
     ca1_ie_scale=1.0,
+    # WORKLOG 143 (opt-in): CA1 PYR -> basket in-degree (0 = default) and weight multiplier (feedback inhibition).
+    ca1_ei_k=0,
+    ca1_ei_scale=1.0,
     # Phase 12: >0 biases each CA1 PYR cell's (reduced, via schaffer_k) K
     # Schaffer sources toward ONE CA3 sequence group instead of sampling
     # uniformly -- see grouped_fixed_connect's docstring for why group
@@ -1513,7 +1516,10 @@ def build_replay_network(
     t_ca1 = time.perf_counter()
 
     fixed_connect(CA1_PYR,    CA1_PYR,    K("ca1_EE", N_ca1_pyr),     w_ca1_ee,  d_slow)
-    fixed_connect(CA1_PYR,    CA1_BASKET, K("ca1_EI", N_ca1_pyr),     w_ca1_ei,  d_fast, compensate=False)
+    if ca1_ei_k or ca1_ei_scale != 1.0:
+        print(f"    CA1 feedback inhibition (WORKLOG 143): PYR -> basket K {ca1_ei_k or K('ca1_EI', N_ca1_pyr)}, w x{ca1_ei_scale:.2f}")
+    fixed_connect(CA1_PYR,    CA1_BASKET, min(ca1_ei_k, N_ca1_pyr) if ca1_ei_k else K("ca1_EI", N_ca1_pyr),
+                  w_ca1_ei * ca1_ei_scale,  d_fast, compensate=False)
     fixed_connect(CA1_BASKET, CA1_PYR,    K("ca1_IE", N_ca1_basket),  w_ca1_ie * ca1_ie_scale,  d_fast)
     fixed_connect(CA1_OLM,    CA1_PYR,    K("ca1_OE", N_ca1_olm),     w_ca1_oe,  d_slow)
     print(f"    done in {time.perf_counter()-t_ca1:.1f}s")
@@ -5983,6 +5989,12 @@ Dentate gyrus (Phase 6.2):
         "--ca1-ie-scale", type=float, default=1.0, metavar="X",
         help="WORKLOG 142: multiplier on the CA1 basket -> CA1 PYR weights. 1.0 = off (default).")
     parser.add_argument(
+        "--ca1-ei-k", type=int, default=0, metavar="K",
+        help="WORKLOG 143: CA1 PYR -> CA1 basket in-degree (feedback inhibition). 0 = default (10).")
+    parser.add_argument(
+        "--ca1-ei-scale", type=float, default=1.0, metavar="X",
+        help="WORKLOG 143: multiplier on the CA1 PYR -> CA1 basket weights. 1.0 = off (default).")
+    parser.add_argument(
         "--ca3-rec-scale", type=float, default=1.0, metavar="X",
         help="WORKLOG 137: multiplier on every CA3 -> CA3 weight of the sequence chain. 1.0 = off (default).")
     parser.add_argument(
@@ -6657,6 +6669,8 @@ def build_model(args, run):
         ca3_rec_scale = args.ca3_rec_scale,
         ca1_ff_scale = args.ca1_ff_scale,
         ca1_ie_scale = args.ca1_ie_scale,
+        ca1_ei_k = args.ca1_ei_k,
+        ca1_ei_scale = args.ca1_ei_scale,
         schaffer_group_frac = args.schaffer_group_frac,
         **({} if args.seed is None else
            dict(master_seed=args.seed, seed_connect=args.seed)),

@@ -1,0 +1,16 @@
+# §143 pilot, F 3, seed 2222, 1%, Mac (gate readouts, CA1 0-120 ms)
+p143_f3_ff0.5_ie1_eik200_eis2_s2222.h5 F 3: CA1 decoding 0.58, active 0.98, spikes/cell 1.70 | CA3 SUP decoding 1.00, active 0.47
+p143_f3_ff0.5_ie1_eik200_eis2_s2222.h5 F 3: enrichment of the own code 1.59 (shuffled 1.68, best possible 3.33), accuracy 0.50 (shuffled 0.58, chance 0.33)
+p143_f3_ff0.5_ie1_eik400_eis2_s2222.h5 F 3: CA1 decoding 0.21, active 0.98, spikes/cell 1.60 | CA3 SUP decoding 1.00, active 0.48
+p143_f3_ff0.5_ie1_eik400_eis2_s2222.h5 F 3: enrichment of the own code 1.62 (shuffled 1.52, best possible 3.33), accuracy 0.58 (shuffled 0.25, chance 0.33)
+p143_f3_ff0.5_ie2_eik200_eis2_s2222.h5 F 3: CA1 decoding 0.25, active 0.98, spikes/cell 1.64 | CA3 SUP decoding 1.00, active 0.46
+p143_f3_ff0.5_ie2_eik200_eis2_s2222.h5 F 3: enrichment of the own code 1.68 (shuffled 1.47, best possible 3.33), accuracy 0.25 (shuffled 0.08, chance 0.33)
+# S0 digest after the flags:
+8631eb295f551caa64c316de052ca3f1235d194f8f80fd895a16c63dec472607  out/s0_fix.h5
+8631eb295f551caa64c316de052ca3f1235d194f8f80fd895a16c63dec472607  out/em/s0_after143.h5
+# Exploratory (window chosen after seeing the data): return path from the first CA1 wave, --win 0,30, existing slot-free runs
+p97_f3_k30_s202.h5 F 3: enrichment of the own code 2.05 (shuffled 1.37, best possible 3.33), accuracy 0.83 (shuffled 0.17, chance 0.33)
+p97_f3_k30_s1414.h5 F 3: enrichment of the own code 2.17 (shuffled 1.58, best possible 3.33), accuracy 1.00 (shuffled 0.25, chance 0.33)
+p97_f3_k30_s2222.h5 F 3: enrichment of the own code 2.15 (shuffled 1.63, best possible 3.33), accuracy 0.92 (shuffled 0.50, chance 0.33)
+p97_f10_k30_s1414.h5 F 10: enrichment of the own code 1.59 (shuffled 1.26, best possible 3.33), accuracy 0.72 (shuffled 0.10, chance 0.10)
+p97_f10_k30_s2222.h5 F 10: enrichment of the own code 1.66 (shuffled 1.25, best possible 3.33), accuracy 0.82 (shuffled 0.15, chance 0.10)

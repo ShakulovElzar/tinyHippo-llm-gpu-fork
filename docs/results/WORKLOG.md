@@ -5500,3 +5500,36 @@ S0 is bit-identical with the new flags (digest `8631eb29…`).
 - Prediction (25%): not met.
 - Same pattern as §134: inhibition lowers CA1 activity, but the fact goes with it. The global inhibition (140 basket cells at 1%) silences CA1 evenly instead of keeping the cells with the most fact input. ×2 raises CA1 decoding (0.58 → 0.83) at 87% active, but the return path stays at shuffled level.
 - With §141: the information reaches CA1 in the wiring; no tested CA1 setting (Schaffer drive §134, CA3 recurrence §137, both §137b, feedforward inhibition §142) makes a sparse CA1 that keeps it. A top-k CA1 would need a different inhibitory circuit (local, many basket cells per CA1 cell) or learned Schaffer weights; neither is built.
+
+## §143. Feedback inhibition in CA1 (E%-max / k-WTA) for the slot-free path (pilot pre-registered 2026-12-16 17:00, before any run)
+
+**Why.** §142 and the research note (`docs/plans/research_slot_free_ca1_2026-12-16.md`): a CA1 basket cell gets 700 CA3 inputs and a tonic 820 Hz drive, but only 10 CA1 PYR inputs (w 0.5). So CA1 inhibition is feedforward; it scales the output evenly (Pouille et al. 2009) and does not pick winners. In E%-max (de Almeida, Idiart & Lisman 2009) fast feedback inhibition from the first cells to fire silences the rest, so only the most-driven cells fire.
+**Code.** Two opt-in flags: `--ca1-ei-k K` (CA1 PYR → basket in-degree; 0 = default 10) and `--ca1-ei-scale X` (its weight × X; 1.0 = off). Used with `--ca1-ff-scale` (§142) to move inhibition from feedforward to feedback. S0 must stay bit-identical.
+**Pilot.** `out/em/p142_one.sh` settings (no labels, `--ec-ca3-w 16`, K 30), F 3, seed 2222. Mac, CPU, 1%. Three settings, no others:
+A `--ca1-ei-k 200 --ca1-ei-scale 2 --ca1-ff-scale 0.5`; B `--ca1-ei-k 400 --ca1-ei-scale 2 --ca1-ff-scale 0.5`; C = A plus `--ca1-ie-scale 2`.
+**Gate (as §134, §142):** path accuracy ≥ 0.70 and ≥ 0.30 above shuffled (`offline_return_path.py --k 50`); CA1 decoding ≥ 0.80; CA1 active ≤ 0.50 (`ca1_regime.py`).
+**Test, if a setting passes:** fresh seeds 2323 and 2424, F 3 then F 10, the §99 rules plus CA1 active ≤ 0.50; then one 12% check on the GPU before any claim.
+**It can fail:** the CA3 burst is one synchronous wave; feedback (delay 1.5 ms) may come too late to select, or may lock CA1 into the same few hub cells for every fact.
+Prediction: some setting passes the pilot gate, 25%.
+
+**Result of §143 (2026-12-16 17:27, seed 2222, F 3, 1%, Mac; output `s143_ca1_feedback.txt`): FAIL, CA1 stays 98% active in every setting.** S0 bit-identical (`8631eb29…`).
+
+| setting | path accuracy, shuffled | CA1 decoding | CA1 active | basket Hz 0–120 ms |
+|---|---|---|---|---|
+| A: PYR → basket K 200 w ×2, CA3 → basket ×0.5 | 0.50, 0.58 | 0.58 | 0.98 | 93 |
+| B: K 400 w ×2, ×0.5 | 0.58, 0.25 | 0.21 | 0.98 | 127 |
+| C: A + basket → PYR ×2 | 0.25, 0.08 | 0.25 | 0.98 | 91 |
+
+- Prediction (25%): not met.
+- Why (10 ms bins): the feedback loop works but comes late. CA1 PYR fires as one wave at 20–50 ms (21–26% of cells per 10 ms, then 45–53%); the basket cells reach 170–330 Hz only in the 30–40 ms bin. Over 0–120 ms every cell fires at least once.
+- **Exploratory finding (window chosen after seeing the data, not counted):** the first CA1 wave alone carries the fact. In 0–30 ms, the §97 runs without any new flag give CA1 decoding 0.99–1.00 at 33–37% active (seeds 202, 1414, 2222; F 3 and F 10), and the offline return path passes the §99 rules on every one of them: F 3 0.83 / 1.00 / 0.92 (shuffled 0.17 / 0.25 / 0.50), F 10 0.72 / 0.82 (shuffled 0.10 / 0.15). The §99 failure on 2222 came from the 0–120 ms window, which mixes the fact-specific first wave with the later burst. Same idea as the CA3 early index of §96 (0–30 ms). `offline_return_path.py` has a new opt-in `--win A,B` for the CA1 window.
+
+## §144. The first CA1 wave carries the fact without slots (test pre-registered 2026-12-16, before any run, on fresh seeds)
+
+**Why.** §143 exploratory: CA1 0–30 ms carries the fact and passes the §99 return-path rule on all existing slot-free runs. The window was chosen after seeing the data, so only fresh seeds count.
+**Runs.** `out/em/p97_one.sh F SEED 30` (the §97/§99 config, no new flag, model code unchanged), F 3 and F 10, seeds 2525, 1515, 1616, 1717 (never used in the slot-free line). Mac, CPU, 1%.
+**Readout.** `analysis/offline_return_path.py --k 50 --win 0,30` (path accuracy, shuffled) and CA1 0–30 ms decoding and active share (as `ca1_regime.py`, window 0–30). Window fixed now: 0–30 ms.
+**PASS F 3:** accuracy ≥ 0.70 and ≥ 0.30 above shuffled on ≥ 3 of 4 seeds, mean accuracy ≥ 0.70; CA1 active (0–30 ms) ≤ 0.50 on every seed. **PASS F 10:** accuracy ≥ 0.50 and ≥ 0.30 above shuffled on ≥ 3 of 4 seeds, mean ≥ 0.50; same activity limit.
+**If PASS:** the slot-free CA1 → EC LII path is open at 1% as an offline readout; next steps are a 12% check and the in-model learning of the return path in the first-wave window (step 8c). **If FAIL:** the slot-free line stays closed.
+**It can fail:** on some seeds the first wave may start later or carry the burst from the start.
+Prediction: F 3 PASS 70%, F 10 PASS 55%.
