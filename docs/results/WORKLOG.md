@@ -5440,3 +5440,19 @@ The key-word cues of the calibration are not a fair control here: half of them h
 - Below §116 (111 of 112): there the cue was the full question and the facts were encyclopedic with unique names. Personal facts that all start with "The user …" give closer codes.
 - Outputs: `s139_talk10_equal.txt`, `s139_talk10_importance.txt` (key words), `s139_talk10_equal_fact.txt`, `s139_talk10_importance_fact.txt`, `s139_talk12_equal.txt`, `s139_talk12_equal_fact.txt`.
 The Telegram bot (`tg_bot/`) uses `LIVE_CUES` and these thresholds (6: 0.0227, 10: 0.044, 12: 0.0385). They come from one demo memory each and are not checked on other seeds.
+
+## §140. Wording corrections after an external review (2026-12-16; no runs, no code change)
+
+An external review of §116–§138 recomputed the p-values and means from the committed outputs; all matched. It found wording above the data. Older sections are not rewritten; the corrections are listed here and applied to `OVERVIEW_2026-12-14_ru.md` and `WORKLOG_SUMMARY.md`.
+
+- **§116 title** says "DG 1%". The runs used the true 12% DG (`--dg-scale 12`), as the section notes at 19:49.
+- **§116 "0 of 72 off-topic"**: 18 easy off-topic questions on 4 seeds, so the effective n is 18. No near-miss negatives (similar facts that were never stored) were tested.
+- **§131C**: PASS at the registered seed level (p 0.0078). Per fact p 0.012 (12 critical facts, each on two seeds). Ordinary facts 0.54 → 0.34, so the mean over all 10 facts is about 0.53 → 0.42. Headline now: works for critical facts, total recall does not grow.
+- **§125/§126 "the rule and schedule explain it"** → "consistent with; spikes are not shown to be needed". The twin had a perfect teacher (a fixed EC LV pattern) and noise fitted on seed 202, so it is an upper bound, not a matched rival. The ~0.10 forgetting residual (model − twin, 7/8) is the only measured difference in the model's favour.
+- **§132 ">10 facts"**: by the registered control rule the gain is not credited to the night (C1 gives 0.506 of it); the sparse night adds +0.17 over C1 (4/4). The 20- and 10-fact arms use different question weights (12 vs 4).
+- **Scale labels**: the §134, §135 and §137/§137b pilots ran at 1% on the Mac (1–2 seeds), not at 12% as the overview said.
+- **Summary**: header date, statuses of §81, §83–84, §85 (replaced by §89), §98 (F 6 and F 3 never scored; queue dropped after §102), §100 (replaced by §104), and the §67/§74c rows (old 12% runs invalid, §102; 12% shown again in §115, §127).
+- **Tied seed values** (§122: F 10 0.955 / 0.955 with facts held 9.5 / 9.5; F 16 0.321 three times with facts held 4.1 / 4.6 / 4.8): not explained; recorded as an open item.
+- **Pilot outputs**: the path-accuracy columns of §134 and §137 are recomputed and committed (`outputs/s134_s137_pilots_return_path.txt`, all equal to the tables). The CA1 decoding / active columns came from an unsaved inline readout and are not reproduced.
+
+Not taken up: the review's proposed new experiments (slot-free placement, a fact-update benchmark against recency-ranked vector search). They are outside the current plan.
