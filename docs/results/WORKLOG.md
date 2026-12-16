@@ -5533,3 +5533,21 @@ Prediction: some setting passes the pilot gate, 25%.
 **If PASS:** the slot-free CA1 → EC LII path is open at 1% as an offline readout; next steps are a 12% check and the in-model learning of the return path in the first-wave window (step 8c). **If FAIL:** the slot-free line stays closed.
 **It can fail:** on some seeds the first wave may start later or carry the burst from the start.
 Prediction: F 3 PASS 70%, F 10 PASS 55%.
+
+**Result (2026-12-16, 19:05): PASS for F 3 and F 10.** Output: [s144_first_wave.txt](outputs/s144_first_wave.txt).
+
+| F | Seed | Path accuracy | Shuffled | CA1 decoding (0–30 ms) | CA1 active (0–30 ms) |
+|---|---|---|---|---|---|
+| 3 | 2525 | 1.00 | 0.25 | 1.00 | 0.32 |
+| 3 | 1515 | 0.92 | 0.42 | 1.00 | 0.36 |
+| 3 | 1616 | 1.00 | 0.50 | 1.00 | 0.34 |
+| 3 | 1717 | 0.92 | 0.33 | 1.00 | 0.31 |
+| 10 | 2525 | 0.85 | 0.03 | 1.00 | 0.34 |
+| 10 | 1515 | 0.78 | 0.15 | 1.00 | 0.38 |
+| 10 | 1616 | 0.65 | 0.10 | 1.00 | 0.34 |
+| 10 | 1717 | 0.70 | 0.03 | 1.00 | 0.33 |
+
+- F 3: 4 of 4 seeds pass (rule: 3 of 4), mean 0.96 (rule: 0.70). F 10: 4 of 4 seeds pass, mean 0.75 (rule: 0.50; chance 0.10). CA1 active 0.31–0.38 on every seed (limit 0.50).
+- Reading: without slots, CA3 picks its own cells (§96) and the first CA1 wave carries the fact to a CA1 → EC LII readout. The earlier failures (§97, §99, §134, §137) came from the 0–120 ms window: the later CA1 burst (93–98% active) buries the first wave.
+- Limits: 1% only, Mac CPU; the return path is an offline covariance readout (odd presentations train, even ones test), not a synapse the model learns; the 0–30 ms window comes from §143 data (fixed before these runs). p137b-type configs have almost no first wave, so the result holds for the §97 config only.
+- Next (as registered): a 12% check of the same readout, then in-model learning of the CA1 → EC LII path restricted to the first-wave window (plan step 8c).
