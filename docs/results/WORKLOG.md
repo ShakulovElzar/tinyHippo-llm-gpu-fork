@@ -5561,3 +5561,22 @@ Prediction: F 3 PASS 70%, F 10 PASS 55%.
 **If PASS:** next is in-model learning of CA1 → EC LII in the first-wave window (step 8c). **If FAIL:** the §144 result stays a 1% pilot; we look at the 12% CA1 timing before any change.
 **It can fail:** at 12% each CA1 cell gets the same in-degrees but CA3 has 12 times more cells, so the first wave may be wider or later; the GPU CA1 runs slightly lower (§58).
 Prediction: F 3 PASS 55%, F 10 PASS 45%.
+
+**Result (2026-12-16, scored 22:35): PASS for F 3 and F 10.** Output: [s145_first_wave_12.txt](outputs/s145_first_wave_12.txt). Connection check: 0 of 50,221,210 differ. No run failed, no spike overflow. Wall time 3.6 min (F 3), 10.5 min (F 10).
+
+| F | Seed | Path accuracy | Shuffled | CA1 decoding (0–30 ms) | CA1 active (0–30 ms) |
+|---|---|---|---|---|---|
+| 3 | 2525 | 1.00 | 0.00 | 1.00 | 0.47 |
+| 3 | 1515 | 1.00 | 0.00 | 1.00 | 0.46 |
+| 3 | 1616 | 1.00 | 0.00 | 1.00 | 0.46 |
+| 3 | 1717 | 1.00 | 0.08 | 1.00 | 0.47 |
+| 10 | 2525 | 1.00 | 0.10 | 1.00 | 0.47 |
+| 10 | 1515 | 1.00 | 0.12 | 1.00 | 0.47 |
+| 10 | 1616 | 1.00 | 0.12 | 1.00 | 0.46 |
+| 10 | 1717 | 1.00 | 0.15 | 1.00 | 0.48 |
+
+- 8 of 8 seeds pass; mean accuracy 1.00 for F 3 and F 10 (chance 0.33 and 0.10). Return-path enrichment is higher than at 1% (F 10: 1.76–1.80 vs 1.57–1.71).
+- CA1 active in the first wave is 0.46–0.48: inside the 0.50 limit, but with little margin, and higher than at 1% (0.31–0.38).
+- Reading: at 12% the slot-free chain EC LII → CA3 → CA1 → EC LII carries the fact on every seed when the first CA1 wave is read. More cells per stage average out the noise of one presentation, so 1.00 at 12% versus 0.65–1.00 at 1% is expected rather than suspicious; still, every accuracy is at ceiling, so this test cannot rank variants.
+- Limits: the return path is still an offline covariance readout, not a synapse the model learns; wake presentations only (no sleep, no questions after a cut).
+- Next (as registered): in-model learning of CA1 → EC LII in the first-wave window (step 8c).

@@ -1,0 +1,18 @@
+# §145 first CA1 wave (0-30 ms) at 12% (full DG, GPU), p97 config K 30, slot-free; ca1_regime.py --win 0,30; offline_return_path.py --k 50 --win 0,30
+[check] SUMMARY 0 of 50,221,210 connections differ
+p145_f3_s2525.h5 F 3: CA1 decoding 1.00, active 0.47, spikes/cell 0.51 | CA3 SUP decoding 1.00, active 0.10
+p145_f3_s2525.h5 F 3: enrichment of the own code 2.32 (shuffled 1.34, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+p145_f3_s1515.h5 F 3: CA1 decoding 1.00, active 0.46, spikes/cell 0.50 | CA3 SUP decoding 1.00, active 0.10
+p145_f3_s1515.h5 F 3: enrichment of the own code 2.21 (shuffled 1.41, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+p145_f3_s1616.h5 F 3: CA1 decoding 1.00, active 0.46, spikes/cell 0.50 | CA3 SUP decoding 1.00, active 0.09
+p145_f3_s1616.h5 F 3: enrichment of the own code 2.29 (shuffled 1.38, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+p145_f3_s1717.h5 F 3: CA1 decoding 1.00, active 0.47, spikes/cell 0.51 | CA3 SUP decoding 1.00, active 0.09
+p145_f3_s1717.h5 F 3: enrichment of the own code 2.24 (shuffled 1.41, best possible 3.33), accuracy 1.00 (shuffled 0.08, chance 0.33)
+p145_f10_s2525.h5 F 10: CA1 decoding 1.00, active 0.47, spikes/cell 0.51 | CA3 SUP decoding 1.00, active 0.10
+p145_f10_s2525.h5 F 10: enrichment of the own code 1.77 (shuffled 1.14, best possible 3.33), accuracy 1.00 (shuffled 0.10, chance 0.10)
+p145_f10_s1515.h5 F 10: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p145_f10_s1515.h5 F 10: enrichment of the own code 1.76 (shuffled 1.17, best possible 3.33), accuracy 1.00 (shuffled 0.12, chance 0.10)
+p145_f10_s1616.h5 F 10: CA1 decoding 1.00, active 0.46, spikes/cell 0.50 | CA3 SUP decoding 1.00, active 0.09
+p145_f10_s1616.h5 F 10: enrichment of the own code 1.80 (shuffled 1.15, best possible 3.33), accuracy 1.00 (shuffled 0.12, chance 0.10)
+p145_f10_s1717.h5 F 10: CA1 decoding 1.00, active 0.48, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p145_f10_s1717.h5 F 10: enrichment of the own code 1.78 (shuffled 1.17, best possible 3.33), accuracy 1.00 (shuffled 0.15, chance 0.10)
