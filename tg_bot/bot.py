@@ -7,6 +7,7 @@ import asyncio
 import html
 import logging
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -51,8 +52,10 @@ async def send(c: Chat, text: str, kb=None):
 
 
 async def send_plain(c: Chat, text: str) -> None:
+    """Claude's answer: **bold** becomes <b>, everything else is escaped."""
     for i in range(0, len(text), 4000):                 # Telegram limit 4096
-        await APP.bot.send_message(c.id, text[i:i + 4000])
+        part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc(text[i:i + 4000]))
+        await APP.bot.send_message(c.id, part, parse_mode=ParseMode.HTML)
 
 
 def esc(s: str) -> str:
@@ -153,7 +156,7 @@ def talk(c: Chat, text: str) -> tuple[str, list[str], float]:
             foot.append(tr(c, "not_slept", k=waiting))
         if recalled and c.cfg["debug"]:
             foot.append(tr(c, "took", s=time.time() - t))
-        return answer, foot, time.time() - t
+        return answer, list(dict.fromkeys(foot)), time.time() - t   # two recalls with the same hit show it once
 
 
 async def typing(c: Chat, stop: asyncio.Event) -> None:
@@ -210,7 +213,7 @@ async def cmd_sleep(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     pos = NIGHTS.add(c)
     if again:
         await send(c, tr(c, "sleep_again", n=len(c.service.backend.brain["nights"]) + 1, new=c.service.backend.not_slept()))
-    await send(c, tr(c, "sleep_start", k=k, r=c.rounds, e=k * c.rounds, m=night_minutes(c.cfg["size"])))
+    await send(c, tr(c, "sleep_start", k=k, r=c.rounds, e=k * c.rounds, m=night_minutes(c.cfg["size"], k)))
     if pos:
         await send(c, tr(c, "sleep_queue", pos=pos, m=NIGHTS.wait_minutes(pos)))
     msg = await send(c, tr(c, "progress_wait"))

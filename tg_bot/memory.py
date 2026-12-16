@@ -43,8 +43,9 @@ Answer the user in their own language. Sleep is started by the user with the /sl
 If recall says that memories are not consolidated yet, tell the user to send /sleep."""
 
 
-def night_minutes(n_facts: int) -> int:
-    return round((n_facts * SETTINGS[n_facts]["rounds"] * SEC_PER_EVENT + OVERHEAD) / 60)
+def night_minutes(size: int, n_facts: int | None = None) -> int:
+    """A night replays only the stored facts: n_facts (default: a full notebook of this size) x the rounds of the size."""
+    return max(1, round(((n_facts or size) * SETTINGS[size]["rounds"] * SEC_PER_EVENT + OVERHEAD) / 60))
 
 
 class BoxBackend(TinyHippoLiveBackend):

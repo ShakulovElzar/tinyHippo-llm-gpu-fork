@@ -2,3 +2,4 @@
 # Fact codes need a separate out/emb_venv with sentence-transformers (README).
 python-telegram-bot>=21,<23
 anthropic>=2.7
+brotli>=1.1   # the system brotli 1.0.9 breaks the response decoding of httpx
