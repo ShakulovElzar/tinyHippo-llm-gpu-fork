@@ -1103,6 +1103,9 @@ def build_replay_network(
     # the same trigger/scaffold timing, but the cells are drawn at random
     # (new draw per epoch) instead of from the pattern's groups.
     random_replay=False,
+    # WORKLOG 147 (opt-in): per pattern, CA3 SUP cell offsets ranked by how selectively the cell fired for that pattern in
+    # a previous wake run. Sleep epochs drive these cells (at most as many as the groups hold) in place of the groups.
+    replay_sets=None,
     # Phase 7: where the pattern-defining external drive attaches.
     # "ca3" (default) is the original Watson-replay direction: the trigger/
     # scaffold below inject pattern identity straight into CA3 SUP, modelling
@@ -1579,6 +1582,12 @@ def build_replay_network(
             _pick = _rr.choice(_pool, size=sum(len(g) for g in grp), replace=False)
             _cuts = np.cumsum([len(g) for g in grp])[:-1]
             grp = [sorted(int(x) for x in c) for c in np.split(_pick, _cuts)]
+        if replay_sets is not None and ep < ca3_sleep_epochs:   # WORKLOG 147: the cells the network chose in wake
+            _sup0 = int(CA3_SUP.tolist()[0])
+            _cells = [_sup0 + int(i) for i in replay_sets[_p][: sum(len(g) for g in grp)]]   # at most the groups' size
+            if len(_cells) < len(grp):
+                raise ValueError(f"--ca3-replay-sets: pattern {_p} has only {len(_cells)} cells")
+            grp = [sorted(int(x) for x in c) for c in np.array_split(np.asarray(_cells), len(grp))]
         f_s, r_s = t0_ep + swr_fwd_start, t0_ep + swr_rev_start
         # pattern_source="ec-lii": CA3 gets no direct pattern-specific
         # injection at all -- the encoding-direction drive is wired onto
@@ -5163,6 +5172,14 @@ def save_replay_hdf5(net, sim_ms, scale_label, outpath, bin_ms=10.0,
         h5.create_dataset("times_ms", data=times_ms)
 
         # --save-epoch-weights: weight vectors after each epoch (n_epochs, n_syn)
+        if net.get("ca1_ec_cov") is not None:   # WORKLOG 146: learned CA1 -> EC LII weights (host mirror)
+            _h, _g = net["ca1_ec_cov"], h5.create_group("ca1_ec_cov")
+            for _k, _v in (("pre_gid", np.asarray(_h.pre_ids, np.int64)), ("post_gid", np.asarray(_h.post_ids_g, np.int64)),
+                           ("w0", np.asarray(_h.w0, np.float32)), ("w", np.asarray(_h.w, np.float32))):
+                _g.create_dataset(_k, data=_v)
+            _g.attrs["w_init"] = float(_h.w_init)
+            for _k, _v in _h.attrs.items():
+                _g.attrs[_k] = _v
         if net.get("lii_lv") is not None:   # WORKLOG 67
             _h, _g = net["lii_lv"], h5.create_group("lii_lv")
             for _k, _v in (("pre_gid", _h.pre), ("post_gid", _h.post), ("w_M", _h.M.w.astype(np.float32)),
@@ -6110,6 +6127,27 @@ Dentate gyrus (Phase 6.2):
         "--cov-win-post", default=None, metavar="A,B",
         help="WORKLOG 67: as --cov-win-pre, for the post (EC LV) spikes.")
     parser.add_argument(
+        "--ca3-replay-sets", default=None, metavar="FILE",
+        help="WORKLOG 147: JSON {'sets': [[CA3 SUP offsets, best first], ...]} per pattern (analysis/make_night_inputs.py). "
+             "Sleep epochs drive these cells instead of the pattern's CA3 groups. Needs --sleep-until.")
+    parser.add_argument(
+        "--ca1-ec-weights", default=None, metavar="FILE",
+        help="WORKLOG 147: .npz (pre_off, post_off, w) of CA1 -> EC LII weights learned in a wake run (--ca1-ec-cov-eta); "
+             "set before the first epoch. The synapse set must match exactly.")
+    parser.add_argument(
+        "--ca1-ec-cov-eta", type=float, default=0.0, metavar="ETA",
+        help="WORKLOG 146: learn CA1 -> EC LII in wake with the covariance rule (run_cov_hook, common mode removed), "
+             "on the first --ca1-ec-cov-until epochs. 0 (default) = off.")
+    parser.add_argument("--ca1-ec-cov-start", type=float, default=1.0, metavar="X",
+                        help="WORKLOG 146: CA1 -> EC LII weights start at X x the build weight (0.1 = the rule's floor: "
+                             "the path grows only by learning). Default 1.0.")
+    parser.add_argument("--ca1-ec-cov-until", type=int, default=0, metavar="N",
+                        help="WORKLOG 146: --ca1-ec-cov-eta learns on epochs 0 .. N-1.")
+    parser.add_argument("--ca1-ec-cov-win-pre", default="0,30", metavar="A,B",
+                        help="WORKLOG 146: CA1 spike window after the event start (default 0,30: the first CA1 wave).")
+    parser.add_argument("--ca1-ec-cov-win-post", default="0,120", metavar="A,B",
+                        help="WORKLOG 146: EC LII spike window after the event start (default 0,120).")
+    parser.add_argument(
         "--lii-lv-cov-eta", type=float, default=0.0, metavar="ETA",
         help="WORKLOG 67: covariance learning on a random, silent EC LII -> EC LV path (see LIILVHook). "
              "0 (default) = off.")
@@ -6423,6 +6461,15 @@ def setup_run(args, parser, run):
                           "(the last pattern index is the one held back)")
     global _CORTEX_SEED
     _CORTEX_SEED = args.cortex_seed
+    if args.ca3_replay_sets and not args.sleep_until:
+        parser.error("--ca3-replay-sets needs --sleep-until")
+    for _f in ("ca1_ec_cov_win_pre", "ca1_ec_cov_win_post"):
+        setattr(args, _f, tuple(float(v) for v in getattr(args, _f).split(",")))
+    if args.ca1_ec_cov_eta > 0:
+        if args.ca1_ec_cov_until <= 0 or not args.ec_lii:
+            parser.error("--ca1-ec-cov-eta needs --ec-lii and --ca1-ec-cov-until > 0")
+        if (args.stc and not args.no_stc_hook) or args.sleep_ca1_ec_gain != 1.0 or args.stc_ec_lv:
+            parser.error("--ca1-ec-cov-eta: CA1 -> EC LII must have no other plasticity or gain (STC hook, --sleep-ca1-ec-gain)")
     for _f in ("cov_win_pre", "cov_win_post"):
         if getattr(args, _f) is not None:
             setattr(args, _f, tuple(float(v) for v in getattr(args, _f).split(",")))
@@ -6656,6 +6703,7 @@ def build_model(args, run):
         n_patterns     = args.n_patterns,
         train_pattern  = args.train_pattern,
         random_replay  = args.random_replay,
+        replay_sets    = (__import__("json").load(open(args.ca3_replay_sets))["sets"] if args.ca3_replay_sets else None),
         pattern_source = args.pattern_source,
         swr_rev_on     = not args.no_swr_rev,
         ca3_sleep_epochs = args.sleep_until,
@@ -6982,6 +7030,33 @@ def build_model(args, run):
         run.stc_lv_hook.norm_sum0 = np.bincount(
             run.stc_lv_hook.post_idx, weights=run.stc_lv_w0, minlength=run.eclv_module.N)
 
+    if args.ca1_ec_weights:   # WORKLOG 147: CA1 -> EC LII weights from the wake run
+        _z = np.load(args.ca1_ec_weights)
+        _c, _s, _t, _w = get_conns_between(run.net["PYR"], run.ec_module.population)
+        _s = np.asarray(_s, np.int64) - int(run.net["PYR"].tolist()[0])
+        _t = np.asarray(_t, np.int64) - int(run.ec_module.population.tolist()[0])
+        _on, _of = np.lexsort((_t, _s)), np.lexsort((_z["post_off"], _z["pre_off"]))
+        if not (len(_s) == len(_z["pre_off"]) and np.array_equal(_s[_on], _z["pre_off"][_of])
+                and np.array_equal(_t[_on], _z["post_off"][_of])):
+            raise RuntimeError("--ca1-ec-weights: the CA1 -> EC LII synapses differ from the wake run")
+        _new = np.empty(len(_s)); _new[_on] = np.asarray(_z["w"], float)[_of]
+        sim.SetStatus(_c, "weight", _new.tolist())
+        _back = np.asarray(get_conns_between(run.net["PYR"], run.ec_module.population)[3], float)
+        if not np.allclose(np.sort(_back), np.sort(_new), atol=1e-4):
+            raise RuntimeError("--ca1-ec-weights: weights did not take effect")
+        print(f"  [WORKLOG 147] CA1 -> EC LII: {len(_new):,} learned weights set from {args.ca1_ec_weights} "
+              f"(mean {_new.mean():.4f}, build mean {np.mean(_w):.4f})")
+    run.ca1_ec_hook = None
+    if args.ca1_ec_cov_eta > 0:   # WORKLOG 146
+        print(">>> Initialising CA1 -> EC LII covariance learning (WORKLOG 146)...")
+        run.ca1_ec_hook = run.net["ca1_ec_cov"] = build_stc_hook(run.ec_module)
+        run.ca1_ec_hook.w0 = run.ca1_ec_hook.w.copy()
+        if args.ca1_ec_cov_start != 1.0:
+            run.ca1_ec_hook.w = (run.ca1_ec_hook.w * args.ca1_ec_cov_start).astype(run.ca1_ec_hook.w.dtype)
+            sim.SetStatus(run.ca1_ec_hook.conns, "weight", run.ca1_ec_hook.w.tolist())
+            print(f"    [CA1->EC cov] weights start at x{args.ca1_ec_cov_start} of the build weight")
+        run.ca1_ec_hook.attrs = dict(eta=args.ca1_ec_cov_eta, until=args.ca1_ec_cov_until, start=args.ca1_ec_cov_start,
+                                     win_pre=args.ca1_ec_cov_win_pre, win_post=args.ca1_ec_cov_win_post)
     run.lii_lv_hook = None
     if args.lii_lv_cov_eta > 0:
         run.lii_lv_hook = run.net["lii_lv"] = LIILVHook(run.ec_module, run.eclv_module)
@@ -7083,6 +7158,13 @@ def run_consolidation(args, run):
                   f"{args.sleep_ca1_ec_gain if epoch == 0 else 1.0} on {len(_s):,} synapses")
         sim.Simulate(run.SIM_MS)
 
+        if run.ca1_ec_hook is not None and epoch < args.ca1_ec_cov_until:   # WORKLOG 146
+            _t0 = epoch_t0 + run.swr_fwd[0]
+            run_cov_hook(run.ca1_ec_hook, run.ec_module, _t0, _t0, eta=args.ca1_ec_cov_eta, center=True,
+                         win_pre=args.ca1_ec_cov_win_pre, win_post=args.ca1_ec_cov_win_post)
+            _h = run.ca1_ec_hook
+            print(f"    [CA1->EC cov] epoch {epoch}: w/w_init mean {_h.w.mean() / _h.w_init:.3f}, "
+                  f"at floor {(_h.w <= 0.1 * _h.w_init + 1e-9).mean():.3f}, at ceiling {(_h.w >= 1.5 * _h.w_init - 1e-9).mean():.3f}")
         if run.lii_lv_hook is not None and epoch < args.lii_lv_learn_until:
             run.lii_lv_hook.learn(epoch_t0 + run.swr_fwd[0], args.cov_win_pre, args.cov_win_post,
                                   args.lii_lv_cov_eta, pattern=run.net["epoch_pattern"][epoch])
