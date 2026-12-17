@@ -1106,6 +1106,7 @@ def build_replay_network(
     # WORKLOG 147 (opt-in): per pattern, CA3 SUP cell offsets ranked by how selectively the cell fired for that pattern in
     # a previous wake run. Sleep epochs drive these cells (at most as many as the groups hold) in place of the groups.
     replay_sets=None,
+    replay_sets_deep=None,
     # Phase 7: where the pattern-defining external drive attaches.
     # "ca3" (default) is the original Watson-replay direction: the trigger/
     # scaffold below inject pattern identity straight into CA3 SUP, modelling
@@ -1568,6 +1569,7 @@ def build_replay_network(
     # patterns[epoch % n_patterns], which is also what lets different patterns
     # occupy different epochs so downstream selectivity can be measured.
     epoch_pattern = []
+    deferred_sleep_drive = []
     for ep in range(max(1, n_epochs)):
         t0_ep = ep * epoch_ms
         _p = ep % len(patterns) if train_pattern is None else train_pattern % len(patterns)
@@ -1588,12 +1590,22 @@ def build_replay_network(
             if len(_cells) < len(grp):
                 raise ValueError(f"--ca3-replay-sets: pattern {_p} has only {len(_cells)} cells")
             grp = [sorted(int(x) for x in c) for c in np.array_split(np.asarray(_cells), len(grp))]
+            if replay_sets_deep is not None:   # the fact's DEEP cells too, at most as many as its DEEP groups hold
+                _dp0 = int(CA3_DEEP.tolist()[0]); _nd = sum(len(ca3_deep_groups[i]) for i in pat)
+                _dc = [_dp0 + int(i) for i in replay_sets_deep[_p][:_nd]]
+                for _g, _c in zip(grp, np.array_split(np.asarray(_dc, dtype=np.int64), len(grp))):
+                    _g.extend(int(x) for x in _c); _g.sort()
         f_s, r_s = t0_ep + swr_fwd_start, t0_ep + swr_rev_start
         # pattern_source="ec-lii": CA3 gets no direct pattern-specific
         # injection at all -- the encoding-direction drive is wired onto
         # EC LII instead, in main(), after build_ec_lii() runs.
         # WORKLOG 68 sleep epochs: in ec-lii mode, CA3 gets the scaffold (and EC LII no drive)
         ca3_here = pattern_source in ("ca3", "both") or ep < ca3_sleep_epochs
+        if replay_sets is not None and ca3_here:
+            # WORKLOG 147: created after the whole model (main), so the cell ids and the random wiring of every later
+            # module stay those of the day run (a generator created here shifts every later id and the wiring drawn on it)
+            deferred_sleep_drive.append((grp, f_s, r_s))
+            continue
         if trigger_on and ca3_here:
             make_replay_trigger(grp[0],  f_s, trigger_dur_ms=trigger_dur_ms,
                                 trigger_rate=trigger_rate, weight=trigger_weight)
@@ -1700,6 +1712,11 @@ def build_replay_network(
         spk_ca3_pyr=spk_ca3_sup, spk_ca3_int=spk_ca3_int_sup,
         vm=vm,
         patterns=patterns, epoch_pattern=epoch_pattern, n_patterns=len(patterns),
+        deferred_sleep_drive=deferred_sleep_drive,
+        replay_drive=dict(trigger_on=trigger_on, scaffold_on=scaffold_on, swr_rev_on=swr_rev_on,
+                          trigger_dur_ms=trigger_dur_ms, trigger_rate=trigger_rate, trigger_weight=trigger_weight,
+                          scaffold_step_ms=scaffold_step_ms, scaffold_rate=scaffold_rate,
+                          scaffold_dur_ms=scaffold_dur_ms, scaffold_weight=scaffold_weight),
         ca3_seq_groups=ca3_sup_groups, ca3_sup_groups=ca3_sup_groups,
         ca3_deep_groups=ca3_deep_groups, n_seq_groups=n_seq_groups,
         swr_on=True,
@@ -6131,9 +6148,23 @@ Dentate gyrus (Phase 6.2):
         help="WORKLOG 147: JSON {'sets': [[CA3 SUP offsets, best first], ...]} per pattern (analysis/make_night_inputs.py). "
              "Sleep epochs drive these cells instead of the pattern's CA3 groups. Needs --sleep-until.")
     parser.add_argument(
+        "--ec-group-by-index", action="store_true",
+        help="WORKLOG 148: EC LII group labels = cell index mod n_groups even with --ec-codes, so every grouped EC LII "
+             "projection is predictable (g -> g) but not aligned with the facts.")
+    parser.add_argument(
+        "--ca3-replay-volley", default=None, metavar="DUR,RATE,W",
+        help="WORKLOG 147: with --ca3-replay-sets, drive the whole set with one Poisson volley (DUR ms, RATE Hz, weight W) "
+             "at the event start, in place of the trigger and the staggered scaffold.")
+    parser.add_argument(
+        "--ca3-replay-deep", action="store_true",
+        help="WORKLOG 147: also drive the fact's selective CA3 DEEP cells (sets_deep of the --ca3-replay-sets file).")
+    parser.add_argument(
         "--ca1-ec-weights", default=None, metavar="FILE",
         help="WORKLOG 147: .npz (pre_off, post_off, w) of CA1 -> EC LII weights learned in a wake run (--ca1-ec-cov-eta); "
              "set before the first epoch. The synapse set must match exactly.")
+    parser.add_argument(
+        "--ca1-ec-weights-norm", action="store_true",
+        help="WORKLOG 147: scale the loaded --ca1-ec-weights so their mean equals the build mean (keeps the learned pattern).")
     parser.add_argument(
         "--ca1-ec-cov-eta", type=float, default=0.0, metavar="ETA",
         help="WORKLOG 146: learn CA1 -> EC LII in wake with the covariance rule (run_cov_hook, common mode removed), "
@@ -6704,6 +6735,8 @@ def build_model(args, run):
         train_pattern  = args.train_pattern,
         random_replay  = args.random_replay,
         replay_sets    = (__import__("json").load(open(args.ca3_replay_sets))["sets"] if args.ca3_replay_sets else None),
+        replay_sets_deep = (__import__("json").load(open(args.ca3_replay_sets)).get("sets_deep")
+                            if args.ca3_replay_sets and args.ca3_replay_deep else None),
         pattern_source = args.pattern_source,
         swr_rev_on     = not args.no_swr_rev,
         ca3_sleep_epochs = args.sleep_until,
@@ -6793,7 +6826,10 @@ def build_model(args, run):
               f"{', '.join(str(len(c)) for c in args.ec_codes_data)} cells; ring drive off")
     if args.ec_lii:
         ec_group_of = ec_lii_group_labels(N_ec_lii, run.net["n_seq_groups"],
-                                          max(1, run.net["n_patterns"]), ec_field_centers)
+                                          max(1, run.net["n_patterns"]),
+                                          None if args.ec_group_by_index else ec_field_centers)
+        if args.ec_group_by_index:   # WORKLOG 148: predictable wiring that knows nothing of the facts
+            print(f">>> EC LII group labels by cell index (i mod {run.net['n_seq_groups']}), not by the fact codes")
         print(">>> Building EC LII/III module...")
         run.ec_module = build_ec_lii(
             ca1_pyr       = run.net["PYR"],
@@ -7007,6 +7043,29 @@ def build_model(args, run):
     # --- Plasticity hooks: only after ALL populations are wired ---
     # Schaffer collateral STDP (--schaffer-stdp). Built here, after every Connect: built earlier (before WORKLOG §71) its
     # cached CA1-incoming handles went stale on CPU NEST (1% of targets matched, analysis/check_hooks.py).
+    if run.net.get("deferred_sleep_drive"):   # WORKLOG 147: the sleep drive of --ca3-replay-sets, after every module
+        _d = run.net["replay_drive"]
+        for _grp, _f_s, _r_s in run.net["deferred_sleep_drive"]:
+            if args.ca3_replay_volley:   # one short synchronous volley on the whole set, like the wake first wave
+                _vd, _vr, _vw = (float(v) for v in args.ca3_replay_volley.split(","))
+                make_staggered_replay_drive([sorted(int(i) for g in _grp for i in g)], _f_s, direction="forward",
+                                            inter_step_ms=0.0, drive_rate=_vr, drive_dur_ms=_vd, weight=_vw)
+                continue
+            if _d["trigger_on"]:
+                make_replay_trigger(_grp[0], _f_s, trigger_dur_ms=_d["trigger_dur_ms"],
+                                    trigger_rate=_d["trigger_rate"], weight=_d["trigger_weight"])
+                if _d["swr_rev_on"]:
+                    make_replay_trigger(_grp[-1], _r_s, trigger_dur_ms=_d["trigger_dur_ms"],
+                                        trigger_rate=_d["trigger_rate"], weight=_d["trigger_weight"])
+            if _d["scaffold_on"]:
+                make_staggered_replay_drive(_grp, _f_s, direction="forward", inter_step_ms=_d["scaffold_step_ms"],
+                                            drive_rate=_d["scaffold_rate"], drive_dur_ms=_d["scaffold_dur_ms"],
+                                            weight=_d["scaffold_weight"])
+                if _d["swr_rev_on"]:
+                    make_staggered_replay_drive(_grp, _r_s, direction="reverse", inter_step_ms=_d["scaffold_step_ms"],
+                                                drive_rate=_d["scaffold_rate"], drive_dur_ms=_d["scaffold_dur_ms"],
+                                                weight=_d["scaffold_weight"])
+        print(f"  [WORKLOG 147] sleep drive of the replay sets created after the model: {len(run.net['deferred_sleep_drive'])} epochs")
     run.schaffer_hook = None
     if args.schaffer_stdp:
         run.schaffer_hook = build_schaffer_stdp_hook(run.net)
@@ -7040,6 +7099,8 @@ def build_model(args, run):
                 and np.array_equal(_t[_on], _z["post_off"][_of])):
             raise RuntimeError("--ca1-ec-weights: the CA1 -> EC LII synapses differ from the wake run")
         _new = np.empty(len(_s)); _new[_on] = np.asarray(_z["w"], float)[_of]
+        if args.ca1_ec_weights_norm:
+            _new *= float(np.mean(_w)) / float(_new.mean())
         sim.SetStatus(_c, "weight", _new.tolist())
         _back = np.asarray(get_conns_between(run.net["PYR"], run.ec_module.population)[3], float)
         if not np.allclose(np.sort(_back), np.sort(_new), atol=1e-4):
