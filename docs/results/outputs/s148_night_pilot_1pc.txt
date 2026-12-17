@@ -1,0 +1,20 @@
+p146m_f3_s2525_e1_st_idx_night_base.h5: ca3_sup active 0.03/0.35 sp/cell 0.35; ca1_pyr active 0.05/0.93 sp/cell 1.33; ec_lii active 0.00/0.01 sp/cell 0.01; ec_lv active 0.01/0.64 sp/cell 0.76 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.018, other codes 0.017, no code 0.008
+p146m_f3_s2525_e1_st_idx_night_deep_w1.h5: ca3_sup active 0.03/0.49 sp/cell 0.51; ca1_pyr active 0.09/0.96 sp/cell 1.62; ec_lii active 0.00/0.16 sp/cell 0.22; ec_lv active 0.02/0.76 sp/cell 1.03 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.343, other codes 0.320, no code 0.022
+p146m_f3_s2525_e1_st_night.h5: ca3_sup active 0.04/0.32 sp/cell 0.33; ca1_pyr active 0.07/0.93 sp/cell 1.29; ec_lii active 0.00/0.01 sp/cell 0.01; ec_lv active 0.01/0.72 sp/cell 0.86 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.006, other codes 0.012, no code 0.006
+p146m_f3_s2525_e1_st_night_deep_w1.h5: ca3_sup active 0.04/0.43 sp/cell 0.44; ca1_pyr active 0.12/0.95 sp/cell 1.47; ec_lii active 0.00/0.16 sp/cell 0.19; ec_lv active 0.02/0.68 sp/cell 0.82 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.293, other codes 0.286, no code 0.022
+p146m F3 2525 eta 1: >>> Total wall time: 368.8s  01:35
+p146m_f3_s2525_e1_st_idx.h5 F 3: learned on 12 epochs, tested on 12; accuracy 0.67 (build weights 0.33, chance 0.33); enrichment 1.72 (build 1.01, best 3.33); w/w_init mean 0.22, at floor 0.20, at ceiling 0.02
+p146m_f3_s2525_e1_st_idx.h5: 3 facts, selective CA3 cells per fact 573-994 SUP, 236-292 DEEP, top-200 overlap between facts mean 3.0; 50,000 CA1 -> EC LII weights -> out/em/p146m_f3_s2525_e1_st_idx_base_*
+p147m F3 2525: >>> Total wall time: 471.8s   [WORKLOG 147] sleep drive of the replay sets created after the model: 24 epochs 01:44
+p146m_f3_s2525_e1_st_idx_night_base_q.h5 M: recall@1 0.42 (36 probes), confidence AUC question vs off-topic 0.38 (gap 0.038 / 0.061), EC LV 7.1 Hz
+p146m_f3_s2525_e1_st_idx_night_base_q.h5 N: recall@1 0.28 (36 probes), confidence AUC question vs off-topic 0.44 (gap 0.042 / 0.056), EC LV 7.1 Hz
+p146m_f3_s2525_e1_st_idx.h5: 3 facts, selective CA3 cells per fact 573-994 SUP, 236-292 DEEP, top-200 overlap between facts mean 3.0; 50,000 CA1 -> EC LII weights -> out/em/p146m_f3_s2525_e1_st_idx_deep_w1_*
+p147m F3 2525: >>> Total wall time: 472.0s   [WORKLOG 147] sleep drive of the replay sets created after the model: 24 epochs 01:44
+p146m_f3_s2525_e1_st_idx_night_deep_w1_q.h5 M: recall@1 0.42 (36 probes), confidence AUC question vs off-topic 0.47 (gap 0.050 / 0.057), EC LV 7.2 Hz
+p146m_f3_s2525_e1_st_idx_night_deep_w1_q.h5 N: recall@1 0.42 (36 probes), confidence AUC question vs off-topic 0.55 (gap 0.057 / 0.047), EC LV 7.1 Hz
+
+[exited with code 0]
