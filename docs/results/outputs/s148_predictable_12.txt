@@ -1,0 +1,48 @@
+window 0,30
+p148_f10_s2525.h5 F 10: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p148_f10_s2525.h5 F 10: enrichment of the own code 1.83 (shuffled 1.14, best possible 3.33), accuracy 1.00 (shuffled 0.10, chance 0.10)
+window 0,120
+p148_f10_s2525.h5 F 10: CA1 decoding 1.00, active 1.00, spikes/cell 2.36 | CA3 SUP decoding 1.00, active 0.55
+p148_f10_s2525.h5 F 10: enrichment of the own code 1.45 (shuffled 1.15, best possible 3.33), accuracy 0.90 (shuffled 0.03, chance 0.10)
+window 0,30
+p148_f10_s1515.h5 F 10: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p148_f10_s1515.h5 F 10: enrichment of the own code 1.81 (shuffled 1.16, best possible 3.33), accuracy 1.00 (shuffled 0.15, chance 0.10)
+window 0,120
+p148_f10_s1515.h5 F 10: CA1 decoding 0.97, active 1.00, spikes/cell 2.40 | CA3 SUP decoding 1.00, active 0.56
+p148_f10_s1515.h5 F 10: enrichment of the own code 1.49 (shuffled 1.13, best possible 3.33), accuracy 0.90 (shuffled 0.03, chance 0.10)
+window 0,30
+p148_f10_s1616.h5 F 10: CA1 decoding 1.00, active 0.46, spikes/cell 0.51 | CA3 SUP decoding 1.00, active 0.09
+p148_f10_s1616.h5 F 10: enrichment of the own code 1.83 (shuffled 1.14, best possible 3.33), accuracy 1.00 (shuffled 0.10, chance 0.10)
+window 0,120
+p148_f10_s1616.h5 F 10: CA1 decoding 0.99, active 1.00, spikes/cell 2.35 | CA3 SUP decoding 1.00, active 0.53
+p148_f10_s1616.h5 F 10: enrichment of the own code 1.49 (shuffled 1.17, best possible 3.33), accuracy 0.95 (shuffled 0.10, chance 0.10)
+window 0,30
+p148_f10_s1717.h5 F 10: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p148_f10_s1717.h5 F 10: enrichment of the own code 1.83 (shuffled 1.16, best possible 3.33), accuracy 1.00 (shuffled 0.17, chance 0.10)
+window 0,120
+p148_f10_s1717.h5 F 10: CA1 decoding 0.96, active 1.00, spikes/cell 2.37 | CA3 SUP decoding 1.00, active 0.54
+p148_f10_s1717.h5 F 10: enrichment of the own code 1.48 (shuffled 1.14, best possible 3.33), accuracy 0.95 (shuffled 0.07, chance 0.10)
+window 0,30
+p148_f3_s2525.h5 F 3: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.10
+p148_f3_s2525.h5 F 3: enrichment of the own code 2.36 (shuffled 1.36, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+window 0,120
+p148_f3_s2525.h5 F 3: CA1 decoding 1.00, active 1.00, spikes/cell 2.33 | CA3 SUP decoding 1.00, active 0.55
+p148_f3_s2525.h5 F 3: enrichment of the own code 1.86 (shuffled 1.45, best possible 3.33), accuracy 1.00 (shuffled 0.25, chance 0.33)
+window 0,30
+p148_f3_s1515.h5 F 3: CA1 decoding 1.00, active 0.46, spikes/cell 0.51 | CA3 SUP decoding 1.00, active 0.09
+p148_f3_s1515.h5 F 3: enrichment of the own code 2.25 (shuffled 1.36, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+window 0,120
+p148_f3_s1515.h5 F 3: CA1 decoding 1.00, active 1.00, spikes/cell 2.39 | CA3 SUP decoding 1.00, active 0.55
+p148_f3_s1515.h5 F 3: enrichment of the own code 1.93 (shuffled 1.35, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+window 0,30
+p148_f3_s1616.h5 F 3: CA1 decoding 1.00, active 0.46, spikes/cell 0.50 | CA3 SUP decoding 1.00, active 0.09
+p148_f3_s1616.h5 F 3: enrichment of the own code 2.32 (shuffled 1.40, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+window 0,120
+p148_f3_s1616.h5 F 3: CA1 decoding 1.00, active 1.00, spikes/cell 2.33 | CA3 SUP decoding 1.00, active 0.53
+p148_f3_s1616.h5 F 3: enrichment of the own code 1.88 (shuffled 1.54, best possible 3.33), accuracy 1.00 (shuffled 0.42, chance 0.33)
+window 0,30
+p148_f3_s1717.h5 F 3: CA1 decoding 1.00, active 0.47, spikes/cell 0.52 | CA3 SUP decoding 1.00, active 0.09
+p148_f3_s1717.h5 F 3: enrichment of the own code 2.25 (shuffled 1.36, best possible 3.33), accuracy 1.00 (shuffled 0.00, chance 0.33)
+window 0,120
+p148_f3_s1717.h5 F 3: CA1 decoding 1.00, active 1.00, spikes/cell 2.36 | CA3 SUP decoding 1.00, active 0.53
+p148_f3_s1717.h5 F 3: enrichment of the own code 1.83 (shuffled 1.49, best possible 3.33), accuracy 0.92 (shuffled 0.25, chance 0.33)
