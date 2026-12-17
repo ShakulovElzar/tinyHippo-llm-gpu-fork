@@ -5593,6 +5593,9 @@ Prediction: F 3 PASS 55%, F 10 PASS 45%.
 **It can fail:** at 12% EC LII and CA1 counts differ from 1%, so η 1 can be too weak or saturate.
 Prediction: PASS 65%.
 
+**Result (2026-12-17 01:20): PASS.** Held-out accuracy with the model's own learned CA1 → EC LII weights (chance 0.10; build weights in brackets): 2222 0.97 (0.03), 2323 1.00 (0.07), 2424 0.95 (0.10), 2525 0.97 (0.05); mean 0.97, every seed ≥ 0.85 above the control. Enrichment 1.37–1.39 (build 1.00–1.01, best 3.33). Weights at the floor 0.09, at the ceiling 0.03 on every seed (sum 0.12 < 0.50). CA1 first wave active 0.48–0.49, CA1 and CA3 SUP decoding 1.00. Output: `docs/results/outputs/s146_ca1_ec_learned_12.txt`.
+Reading: without any fact label in the wiring, the model learns the CA1 → EC LII return path itself, in wake, from the first CA1 wave, at 12% with full DG on 4 seeds.
+
 ## §147. A night without slots: recall by questions after the cut (plan task 4 steps 8b and 8d; pre-registered 2026-12-16 22:55, before the test runs)
 
 **Why.** The last fixed slots: in sleep the scaffold drives the CA3 groups assigned to the fact, and CA1 → EC LII, CA3 → CA1, EC LII → DG, DG → CA3 and CA1 → EC LV are wired by group labels. This test removes all of them at once and asks the questions of §115.
@@ -5603,6 +5606,13 @@ Prediction: PASS 65%.
 **It can fail:** the scripted drive of scattered CA3 cells may not give a selective CA1 event in sleep; the learned CA1 → EC LII weights are weaker on average (×0.2) than the build weights, so EC LII may fire too little in sleep for EC LII → EC LV to learn.
 Prediction: PASS 40%.
 
+**Result (2026-12-17 01:30): the test was not run; no night configuration passed the pilot.** This is recorded as a negative (pilot series, not a test).
+- 12%, seed 202, F 10 (chance 0.10), 5 configurations (`docs/results/outputs/s147_night_pilots_12.txt`): recall M / N = base 0.06 / 0.08; learned weights scaled to the build mean (`--ca1-ec-weights-norm`) 0.11 / 0.06; plus EC → CA3 weight 1 in sleep 0.12 / 0.13; plus CA3 recurrence ×0.1 0.12 / 0.11; plus CA3 DEEP cells in the replay sets (`--ca3-replay-deep`) 0.06 / 0.04. AUC 0.37–0.59. Every M − N ≤ +0.05.
+- 1%, seed 2525, F 3 (chance 0.33), 19 configurations (`docs/results/outputs/s147_night_pilots_1pc.txt`, rescored with the default window): best M − N +0.11; none reaches +0.20.
+- Where the fact is lost (`analysis/night_stages.py`, `docs/results/outputs/s147_night_stages_12.txt`, sleep blocks, 0–120 ms): the scripted replay of the network's own CA3 cells is selective (CA3 decoding 1.00), and with the DEEP cells CA1 becomes selective too (decoding 0.96). But each event ends in a global burst: CA1 97% active in 0–120 ms (0–30 ms: 4–6%), and EC LII fires the codes of all facts nearly equally (own code 0.285 spikes/cell, other codes 0.259, ratio 1.10). In the slot night of §115 on seed 2222, CA1 is 68% active and EC LII fires the own code 10× more than the other codes (0.191 vs 0.019).
+- The burst stayed with CA3 recurrence ×0.01, with the EC → CA3 and mossy loop cut in sleep and with a single minimal volley in place of the scaffold (1% pilots). Offline, learning on any window that holds the burst loses the fact (day and night).
+- Reading: without slots, the wake first wave carries the fact (§144–§146), but the sleep event in this model is a global CA3 → CA1 burst. With slot wiring the burst itself is shaped by the fact's groups, so it still carries the fact. Without it, it carries the codes of all facts. The remaining obstacle is the shape of the sleep event, not the randomness of the wiring (§141, §148).
+
 ## §148. The question itself: do predictable EC → CA3 → CA1 → EC connections help without slots? (pre-registered 2026-12-17 01:20, before any run)
 
 **Why.** The slot-free failure (§97, §99, §134, §137) was put down to random EC → CA3 → CA1 wiring, with the proposal to make the connections predictable. §141 tested this offline (random wiring carries the fact; grouped and topographic wiring lose scattered codes); §144–§146 showed in the spiking model that the random wiring carries the fact in the first CA1 wave. This test puts the proposal itself into the spiking model at 12%.
@@ -5611,3 +5621,5 @@ Prediction: PASS 40%.
 **Readout.** As §145 (`offline_return_path.py --k 50`, `ca1_regime.py`) in two CA1 windows: 0–30 ms (first wave) and 0–120 ms (the window where the slot-free path failed). The §145 runs are scored in 0–120 ms as well, as the paired random-wiring baseline.
 **Rules.** "Predictable wiring helps": return-path accuracy in 0–120 ms ≥ random + 0.20 on ≥ 3 of 4 seeds (for F 3 and F 10 separately). "Predictable wiring hurts": accuracy in 0–30 ms ≤ random − 0.20 on ≥ 3 of 4 seeds. Otherwise: no difference shown.
 Prediction: does not help in 0–120 ms (80%); hurts in 0–30 ms at F 10 (60%).
+**Addendum (2026-12-17 01:25, after the §145 baseline was scored in 0–120 ms and before any §148 number was seen).** Random wiring is near the ceiling of the accuracy readout in 0–120 ms as well (`docs/results/outputs/s148_baseline_random_12.txt`): F 3 1.00 / 1.00 / 1.00 / 0.92, F 10 0.88 / 0.95 / 0.95 / 0.75 (seeds 2525, 1515, 1616, 1717); in 0–30 ms 1.00 on all 8. So the "helps" rule on accuracy cannot pass by construction (at most 1 of 4 seeds has room for +0.20). The rules stay as written; a secondary readout is added that has room: the enrichment of the own code (random: 0–30 ms F 3 2.21–2.32, F 10 1.76–1.80; 0–120 ms F 3 1.72–1.79, F 10 1.34–1.37; best possible 3.33 at F 10, 1.0 = no identity). "Helps" (secondary): 0–120 ms enrichment ≥ random + 0.20 on ≥ 3 of 4 seeds; "hurts" (secondary): 0–30 ms enrichment ≤ random − 0.20 on ≥ 3 of 4 seeds.
+

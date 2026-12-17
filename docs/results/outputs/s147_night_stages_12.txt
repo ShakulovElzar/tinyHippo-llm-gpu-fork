@@ -1,0 +1,9 @@
+== p147_f10_s202_deep_w1
+p147_f10_s202_deep_w1.h5: ca3_sup active 0.01/0.36 sp/cell 0.36; ca1_pyr active 0.06/0.97 sp/cell 1.69; ec_lii active 0.00/0.24 sp/cell 0.25; ec_lv active 0.01/0.67 sp/cell 0.82 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.285, other codes 0.259, no code 0.014
+== p147_f10_s202_norm_w1
+p147_f10_s202_norm_w1.h5: ca3_sup active 0.01/0.34 sp/cell 0.34; ca1_pyr active 0.04/0.97 sp/cell 1.63; ec_lii active 0.00/0.24 sp/cell 0.24; ec_lv active 0.01/0.62 sp/cell 0.76 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.278, other codes 0.252, no code 0.014
+== p115_f10_s2222
+p115_f10_s2222.h5: ca3_sup active 0.01/0.23 sp/cell 0.25; ca1_pyr active 0.00/0.68 sp/cell 0.82; ec_lii active 0.00/0.07 sp/cell 0.07; ec_lv active 0.01/0.51 sp/cell 0.67 (0-30/0-120 ms)
+  EC LII spikes/cell in the own code 0.191, other codes 0.019, no code 0.080
