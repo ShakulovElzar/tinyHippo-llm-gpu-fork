@@ -18,6 +18,20 @@ The bot runs on the GPU box. Each chat gets its own memory: Claude stores facts 
 - `night_box.py`: a night on the box itself (as `llm/gpu_night.py`, without ssh).
 - `texts.py`: all messages.
 
+- `viz/`: live web page of the same memory on this Mac (below).
+
+## Live web page (without Telegram)
+`.venv/bin/python tg_bot/viz/server.py [PORT]`. Only this computer can open it. It runs the same `memory.py`, Claude and model.
+- http://127.0.0.1:8377: the simple page for anyone. A chat; next to it a step-by-step story of the last message (note, active cells, signals to the cortex, who reached
+  the line, answer; for a night: which fact is replayed now, how much the links grew); a shelf of facts (learned, waiting for sleep, forgotten); chapters to try by hand.
+  Three levels of detail: "Просто", "Подробнее", "Как учёному". The numbers are real; line widths and the order of cells on the map are only drawing.
+- http://127.0.0.1:8377/tech: the page for engineers. Architecture, every step on the map, exact flags of every run, how forgetting is built.
+
+Nights go to the GPU box through `llm/gpu_night.py` (they wait for `~/gpu.lock`), questions run on the Mac CPU (about 15 s per search). One memory, in `out/web/live/`; it
+survives a restart, the chat history does not. Russian names of the facts and the suggested questions come from a small Claude model (`claude-haiku-5-5`), only for display. Key:
+`~/.config/tinyhippo/anthropic_key`.
+`viz/data.js` (demo of §139) is built by `viz/make_data.py`.
+
 ## Setup on the box (once)
 ```bash
 cd ~/th-104                                     # copy of this repository

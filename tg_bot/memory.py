@@ -75,7 +75,7 @@ def bot_tools(service: MemoryService) -> list:
         """
         b = service.backend
         if None not in b.places:
-            return f"not stored: the memory is full ({b.n_slots} facts); tell the user to send /sleep"
+            return f"not stored: the memory is full ({b.n_slots} facts). Sleep does not free a place; offer the user to forget one of the stored facts"
         return f"stored as {service.remember(fact, importance=importance)}"
 
     return [remember, recall, forget]

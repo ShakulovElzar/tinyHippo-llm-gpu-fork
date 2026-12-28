@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Память бота изнутри</title>
+<meta name="claude:search" content="Интерактивная схема Telegram-бота, у которого Claude хранит факты в спайковой модели гиппокампа. Можно пройти по шагам настройку, запись факта, сон, вопрос, забывание и сброс, менять порог, расписание сна и удалять факты. Архитектура, диаграмма потоков данных, забывание, файлы, команды. Architecture explainer, data flow diagram.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;700&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170e20);--ink:light-dark(#1f1229,#f3ebf8);--mute:light-dark(#66586f,#b5a5c0);--pan:light-dark(#f6eff8,#241731);--line:light-dark(#dccfe2,#46345a);--v:light-dark(#6d35b0,#a87be8);--o:light-dark(#d9480f,#f0723a);--t:light-dark(#00857a,#1fa79a);--soft:light-dark(#ead9f3,#3a2550);--night:light-dark(#35155c,#0e0716);--code:light-dark(#fff,#170e20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(32px,4.5vw,64px) max(16px,calc(50vw - 630px))}
+header{padding-top:28px}
+h1,h2,h3{font-family:Geologica,"Golos Text",sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,46px);font-weight:700}h2{font-size:clamp(26px,3vw,38px);font-weight:700}h3{font-size:19px;font-weight:700;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}h1+p,h2+p{margin-top:12px;font-size:17px}
+a{color:var(--v)}b{font-weight:600}
+code,pre,.m{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{margin:0;padding:14px;background:var(--code);border:1px solid var(--line);border-radius:8px;overflow-x:auto;line-height:1.5;white-space:pre}pre code{background:none;padding:0}
+.scroll{overflow-x:auto}table+p{margin-top:14px}small,.s{font-size:14px;color:var(--mute)}
+.pan{background:var(--pan)}.nite{background:var(--night);color:#f6edfc;--mute:#c9b3dc;--line:#6a4a92;--pan:#472073;--soft:#5a3089;--v:#c9a2ff;--o:#ff8a55;--t:#5fd6c8;--code:#26104a;--bg:#35155c;--ink:#f6edfc}
+:root[data-theme=dark] .nite{--pan:#1f1230;--code:#170c26;--bg:#0e0716;--soft:#33204a;--line:#4a3563}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nite{--pan:#1f1230;--code:#170c26;--bg:#0e0716;--soft:#33204a;--line:#4a3563}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(16px,calc(50vw - 630px))}
+nav a{flex:none;padding:12px 10px;color:var(--ink);text-decoration:none;font-size:15px}nav a:hover{color:var(--v);text-decoration:underline}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+button:hover{border-color:var(--v)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+button[aria-pressed=true]{background:var(--v);border-color:var(--v);color:light-dark(#fff,#170e20)}.nite button[aria-pressed=true]{color:#26104a}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{min-height:44px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+input[type=range]{accent-color:var(--o);width:100%;height:32px;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:28px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:14px}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px;max-width:80ch}
+svg{display:block;width:100%;height:auto}svg text{font-family:"Golos Text",system-ui,sans-serif}
+/* сцена */
+.stage{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;margin-top:16px}
+.phone{background:light-dark(#d9c6e6,#2a1a3b);border-radius:22px;display:flex;flex-direction:column;height:0;min-height:100%;overflow:hidden;border:1px solid var(--line)}
+.phone>div:first-child{background:light-dark(#54278a,#120a1b);color:#fff;padding:12px 16px;font-weight:600}.phone>div:first-child span{display:block;font-weight:400;font-size:13px;opacity:.85}
+.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:90%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:light-dark(#fff,#402a57);font-size:14px;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:light-dark(#54278a,#7a4bb8);color:#fff}
+.bub.new{outline:2px solid var(--o)}.bub.cut>div{max-height:150px;overflow:hidden;mask-image:linear-gradient(#000 60%,#0000)}
+.bub button{min-height:32px;padding:4px 8px;font-size:13px;margin-top:6px}.kb{display:grid;gap:4px;margin-top:8px}.kb span{display:block;text-align:center;border-radius:8px;padding:7px;font-size:13px;background:light-dark(#efe4f6,#573a78)}.kb .hit{background:var(--o);color:light-dark(#fff,#170e20);font-weight:600}
+.mapbox{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--bg)}.map{min-width:820px}
+.map .nd{cursor:pointer}.map .nd:focus-visible rect{stroke:var(--o);stroke-width:4}
+#play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px}
+#insp{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;margin-top:14px}
+#steps{list-style:none;margin:0;padding:0;max-height:430px;overflow-y:auto}#steps button{display:grid;grid-template-columns:26px 1fr;text-align:left;width:100%;border:0;border-radius:6px;background:none;padding:6px 8px;font-size:14px;min-height:40px;align-items:center}#steps button:hover{background:var(--soft)}#steps button[aria-current=step]{background:var(--o);color:light-dark(#fff,#170e20);font-weight:600}
+#det{background:var(--pan);border-radius:14px;padding:20px;min-height:300px}#det pre{margin-top:12px}
+.flow{stroke-dasharray:7 6;animation:f 1s linear infinite}@keyframes f{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}html{scroll-behavior:auto}}
+/* живой бот */
+#live .stage{grid-template-columns:380px minmax(0,1fr)}#live .phone{min-height:640px}
+#lsay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;background:light-dark(#c8b0d9,#1c1028)}#lsay textarea{font:inherit;font-size:15px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;height:46px}
+#lacts{padding:0 10px 10px;background:light-dark(#c8b0d9,#1c1028)}#lacts button{flex:1 1 auto;padding:6px 10px;font-size:14px}
+button.go{background:var(--o);border-color:var(--o);color:light-dark(#fff,#170e20);font-weight:600}
+#lset{padding:14px;display:grid;gap:10px;background:var(--bg);margin:10px;border-radius:14px}
+#lnow{min-height:76px;margin-bottom:10px;padding:12px 14px;border-radius:12px;background:var(--pan)}#lnow p{margin:0}#lnow code{display:inline-block;margin-top:6px}
+.wait::after{content:"";display:inline-block;width:1.4em;text-align:left;animation:w 1.2s steps(1) infinite}@keyframes w{0%{content:"."}33%{content:".."}66%{content:"..."}}
+.on rect{animation:p 1s ease-in-out infinite alternate}@keyframes p{to{fill:var(--soft)}}
+#llog{list-style:none;margin:12px 0 0;padding:0;max-height:420px;overflow-y:auto;font-size:14px}#llog li{display:grid;grid-template-columns:70px minmax(0,220px) minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}#llog time{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--mute)}
+#lnight .sched{margin:0}#lsched:not(:empty)+figure{margin-top:22px}#lnight .sched>div{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 34px}.sched .ev i.fut{opacity:.3}.sched .ev i.cur{outline:2px solid var(--ink)}
+#lca3{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px}#lca3 i{height:22px;border-radius:2px;background:var(--soft)}#lca3 i.hit{animation:h 1.6s linear infinite}@keyframes h{0%,30%{background:var(--o)}45%,100%{background:var(--v)}}
+#lbars>div>span:first-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.3}#lftab td{padding-block:6px}#lftab th[colspan]{color:var(--ink);padding-top:18px}#lplaces td button{min-height:36px;padding:4px 10px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.on rect,#lca3 i.hit,.wait::after{animation:none}}
+@media(max-width:1080px){#live .stage{grid-template-columns:minmax(0,1fr)}#live .phone{height:600px;min-height:0}}
+@media(max-width:600px){#llog li{grid-template-columns:62px minmax(0,1fr)}#llog li>:last-child{grid-column:2}}
+/* графики */
+.big{font-family:Geologica,sans-serif;font-weight:700;font-size:clamp(30px,3.6vw,46px);line-height:1;display:block;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px}.bars>div{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px}.bars .tr{position:relative;height:18px}.bars .tr i{position:absolute;top:0;height:18px;background:var(--v);border-radius:0 4px 4px 0}.bars .tr i.neg{opacity:.35;border-radius:4px 0 0 4px}.bars .tr u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--o)}.bars b{font-variant-numeric:tabular-nums;text-align:right}
+canvas{display:block;width:100%;image-rendering:pixelated;border-radius:6px}
+.sched{display:grid;gap:3px;margin-top:14px}.sched>div{display:grid;grid-template-columns:minmax(0,170px) 92px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;min-height:30px}.sched .ev{position:relative;height:18px;border-bottom:1px solid var(--line)}.sched .ev i{position:absolute;top:1px;height:16px;background:var(--o);border-radius:2px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:5px 9px;border-radius:6px;display:none;max-width:260px}
+.yes{color:var(--t);font-weight:600}.no{color:var(--o);font-weight:600}
+#sim td button{min-height:36px;padding:4px 10px;font-size:14px}#sim td:nth-child(2){max-width:260px}
+#msgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin-top:16px}#msgs details{border-bottom:1px solid var(--line);padding:4px 0 10px}#msgs summary{cursor:pointer;min-height:40px;padding-top:8px}#msgs details div{white-space:pre-line;font-size:14px;background:var(--pan);padding:12px;border-radius:8px;overflow-wrap:anywhere}
+input[type=search]{min-height:44px;width:min(100%,420px);padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.codes{display:grid;gap:18px;margin-top:20px}.codes>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+footer{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{text-align:left;font-size:15px}.ans{background:var(--pan);border-radius:4px 14px 14px 14px;padding:12px 14px;white-space:pre-line;font-size:15px;max-height:260px;overflow-y:auto;margin-bottom:14px}.qq{background:var(--v);color:light-dark(#fff,#170e20);border-radius:14px 14px 4px 14px;padding:10px 14px;margin:0 0 12px auto;width:fit-content}
+@media(max-width:1080px){.stage{grid-template-columns:minmax(0,1fr)}.mapbox{order:-1}.phone{height:480px;min-height:0}}
+@media(max-width:820px){.g2,.g3,#insp,.codes>div,#msgs{grid-template-columns:minmax(0,1fr)}#steps{max-height:260px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}#sim td:nth-child(2){max-width:none}
+.bars>div{grid-template-columns:minmax(0,112px) minmax(0,1fr) 54px}.sched>div{grid-template-columns:minmax(0,96px) 66px minmax(0,1fr) 24px;gap:6px;font-size:13px}#play{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header>
+<h1>Как бот запоминает, вспоминает и забывает</h1>
+<p>Claude ведёт разговор, а факты о человеке хранит спайковая модель гиппокампа и коры.</p>
+<div class="row" id="mode" role="group" aria-label="Режим страницы">Загружаю…</div>
+<div id="live" hidden>
+<p id="lstat" style="margin-top:14px" aria-live="polite"></p>
+<div class="stage">
+<div class="phone"><div>Память на гиппокампе<span id="lsub"></span></div><div id="lchat" class="chat" tabindex="0" aria-label="Живой чат"></div>
+<div id="lset"><b>Новая память</b><div class="row" id="lsize" role="group" aria-label="Размер памяти"></div><div class="row" id="lmode" role="group" aria-label="Режим сна"></div><button class="go" id="lmake">Создать пустую память</button><button id="ldemo">Загрузить демо: 10 фактов, уже выучены</button></div>
+<form id="lsay"><textarea id="ltext" aria-label="Сообщение" placeholder="Напишите боту"></textarea><button class="go">Отправить</button></form>
+<div class="row" id="lacts"><button id="lsleep" class="go">Отправить на сон</button><button id="lnew">Новый разговор</button><button id="lreset">Стереть всё</button></div></div>
+<div><div id="lnow" aria-live="polite"></div><figure id="lbox" class="mapbox" tabindex="0"><svg id="lmap" class="map" role="img" aria-label="Живая схема: какие части системы работают прямо сейчас"></svg></figure></div>
+</div>
+<div id="lpre"><h3 style="margin-top:28px">Готовые реплики</h3><div class="row" id="lk" role="group" aria-label="Вид реплик"></div><p class="s" id="lkd" style="margin-top:10px"></p><div class="chips" id="lq"></div></div>
+<h3 style="margin-top:36px">Места памяти сейчас</h3><p id="lpsum" class="s"></p>
+<table class="stack" id="lplaces"><thead><tr><th>Место</th><th>Факт в блокноте</th><th>Память ответит?</th><th>След в коре</th><th>Действие</th></tr></thead><tbody></tbody></table>
+<div class="g2" id="lans"><div><h3>Последний ответ коры</h3><div class="row" id="lturn" role="group" aria-label="Подсказки этого хода"></div><p id="lcue" class="s" style="margin-top:8px"></p><div class="bars" id="lbars"></div></div>
+<figure><h3>Код последнего вопроса</h3><label for="lcf" class="s">Сравнить с фактом</label><select id="lcf"></select><canvas id="lcode" width="155" height="78" style="margin-top:12px" role="img" aria-label="Клетки вопроса и факта"></canvas><figcaption id="lcodecap"></figcaption></figure></div>
+<div id="lnight" class="nite" style="margin-top:36px;padding:24px;border-radius:18px"><h3 id="lnh"></h3><p id="lnp"></p><div class="g2" style="margin-top:12px"><div><svg id="lbrain" viewBox="0 0 700 380" role="img" aria-label="Срез гиппокампа и коры"></svg><p class="s" id="lcap" style="margin:14px 0 0"></p><div id="lca3"></div></div>
+<div><h3 id="lsh">Расписание ночи</h3><div class="sched" id="lsched"></div><figure id="lhfig"><h3>Что кора ответила во сне</h3><select id="lhf" aria-label="Факт"></select><canvas id="lheat" style="height:360px;margin-top:12px" role="img" aria-label="Активность групп EC LV по времени"></canvas><div class="row s" style="justify-content:space-between"><span>0 мс</span><span>обведено окно обучения 30–50 мс</span><span>160 мс</span></div><figcaption id="lhcap"></figcaption></figure></div></div></div>
+<div id="lflags" style="margin-top:36px"><h3>Команды и флаги</h3><p class="s" id="lfset"></p><div class="row" id="lfk" role="group" aria-label="Процесс"></div><p id="lfd" class="s" style="margin-top:10px"></p><pre id="lfcmd" tabindex="0" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow-y:auto"></pre><button id="lfcopy" style="margin-top:8px">Скопировать команду</button><table id="lftab"><thead><tr><th>Флаг</th><th>Значение</th><th>Что делает</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin-top:36px">Журнал</h3><ol id="llog" tabindex="0"></ol>
+</div>
+<div id="walk" hidden>
+<p style="margin-top:14px">Выберите функцию и пройдите её по шагам: слева видно чат, справа видно, какие части системы работают.</p>
+<div class="row" id="routes" role="group" aria-label="Функция бота"></div>
+<div class="stage">
+<div class="phone"><div>Память на гиппокампе<span id="src"></span></div><div id="chat" class="chat" tabindex="0" aria-label="Чат с ботом"></div></div>
+<figure id="mapbox" class="mapbox" tabindex="0"><svg id="map" class="map" role="img" aria-label="Архитектура: Telegram и Claude API в интернете, процесс бота, отдельные процессы, файлы чата и модель мозга на GPU. Стрелки показывают путь выбранной функции."></svg></figure>
+</div>
+<div id="play"><div class="row"><button id="prev">Назад</button><button id="auto">Пустить</button><button id="next">Дальше</button></div><input type="range" id="pos" min="0" value="0" aria-label="Шаг"><span class="s" id="cnt"></span></div>
+<div id="insp"><ol id="steps"></ol><div id="det" aria-live="polite"></div></div>
+<p class="s" style="margin-top:12px">Нажмите на любой блок схемы, чтобы прочитать, что он делает и что хранит.</p>
+</div></header>
+<nav aria-label="Разделы"><a href="#zabyt">Забывание</a><a href="#kod">Код факта</a><a href="#son">Сон</a><a href="#vopros">Вопрос</a><a href="#potoki">Потоки и замки</a><a href="#faily">Файлы</a><a href="#komandy">Команды</a><a href="#tochnost">Точность</a><a href="#teksty">Все сообщения</a><a href="#riski">Слабые места</a></nav>
+
+<section id="zabyt" class="pan">
+<h2>Забывание: факт исчезает из ответов сразу, а след в коре остаётся</h2>
+<p>В боте шесть разных способов «не помнить». Только один из них удаляет всё: команда <code>/reset</code>.</p>
+<table class="stack"><thead><tr><th>Что происходит</th><th>Кто запускает</th><th>Что стирается</th><th>Что остаётся</th><th>Можно вернуть?</th></tr></thead><tbody id="kinds"></tbody></table>
+
+<div class="g2" style="grid-template-columns:minmax(0,1fr)"><div><h3>Попробуйте: десять мест памяти</h3>
+<p>Таблица повторяет логику <code>BoxBackend</code>. Забудьте факт, запишите новый на его место, проведите ночь и смотрите, что изменится. Факты взяты из демо на 10 фактов, новые факты придуманы.</p>
+<div class="row"><button id="simNight">Провести ночь</button><button id="simReset">Вернуть начало</button><span id="simMsg" class="s" aria-live="polite"></span></div>
+<table class="stack" id="sim"><thead><tr><th>Место</th><th>Факт в блокноте</th><th>Память ответит?</th><th>След в коре</th><th>Действие</th></tr></thead><tbody></tbody></table></div></div>
+
+<div class="g2"><div><h3>Проверка на копии настоящей памяти</h3>
+<p>Я взял копию демо-памяти на 10 фактов, забыл факт об аллергии и задал тот же вопрос. Кора узнаёт вопрос так же хорошо, как раньше, но ответ отсеивается: место 2 пустое.</p>
+<table><thead><tr><th>Момент</th><th>Оценка места 2 в коре</th><th>Ответ памяти</th></tr></thead><tbody>
+<tr><td>До забывания</td><td>0.096</td><td class="yes">факт об аллергии</td></tr>
+<tr><td>После <code>forget</code></td><td>0.096</td><td class="no">ничего</td></tr>
+<tr><td>Новый факт на том же месте</td><td>0.096</td><td class="no">ничего, ждёт ночи</td></tr></tbody></table>
+<p class="s">Вопрос: «The user has an allergy or drug reaction to a medication.», 8 показов, порог 0.044. Модель 12%, сид 202.</p></div>
+<div><h3>Текст забытого факта остаётся на диске</h3>
+<p>В той же проверке слово penicillin после <code>forget</code> нашлось в четырёх местах:</p>
+<table><tbody><tr><td><code>night1_facts.json</code></td><td>список фактов ночи</td></tr><tr><td><code>night1_texts.json</code></td><td>тексты для кодировщика</td></tr><tr><td><code>night1.log</code></td><td>лог симуляции печатает каждый факт</td></tr><tr><td><code>memory.db</code></td><td>строка удалена, но байты остались в файле SQLite</td></tr></tbody></table>
+<p>Бот эти файлы не показывает и Claude их не видит. Но если человек просит забыть личное, данные физически удаляет только <code>/reset</code>.</p></div></div>
+
+<div class="g2"><div><h3>Путь команды «забудь» в коде</h3><p>Четыре коротких куска. Первые три удаляют запись, четвёртый решает, может ли место ответить.</p></div><div><p>Отдельной команды <code>/forget</code> нет. Человек просит словами, а Claude сначала ищет факт через <code>recall</code>, потому что для удаления нужен его номер.</p></div></div>
+<div class="codes" id="fcode"></div>
+
+<div class="g2"><figure><h3>Кора забывает то, что сон перестал повторять</h3><svg id="fg" role="img" aria-label="Доля верных ответов после ночи 1 и ночи 2 для трёх групп фактов"></svg><figcaption>Тест §119: 8 сидов, 12% модели, 10 фактов. Тонкие линии показывают отдельные сиды, толстые показывают среднее. Во вторую ночь группа «перестали повторять» не проигрывалась, а кора учила 4 новых факта.</figcaption></figure>
+<div><h3>Что это значит для бота</h3>
+<p><b>Записанный факт сам не выветривается.</b> У весов нет затухания со временем. Факт слабеет только тогда, когда кора учит другие факты, а его не повторяет.</p>
+<p><b>Бот повторяет весь блокнот каждую ночь.</b> Поэтому старые факты защищены: в тесте повторяемые факты выросли с 80% до 98%.</p>
+<p><b>Не повторяется только забытый факт.</b> После следующих ночей его след слабеет: в тесте с 83% до 67%. Полностью он не исчез.</p>
+<p><b>Веса всегда считаются заново по всем ночам.</b> <code>join_nights.py</code> складывает спайки всех ночей чата, поэтому старые уроки забытого факта каждый раз входят в расчёт.</p>
+<p><b>Это свойство правила обучения, а не спайков.</b> Обучаемый двойник без спайков показал тот же эффект (§126).</p></div></div>
+
+<h3 style="margin-top:36px">Где забывание работает не так, как ждёт человек</h3>
+<table class="stack"><thead><tr><th>Ситуация</th><th>Что будет</th><th>Почему</th></tr></thead><tbody id="holes"></tbody></table>
+</section>
+
+<section id="kod">
+<h2>Код факта: из текста получается набор из 3601 клетки</h2>
+<p>Модель не видит слов. Предложение проходит через <code>all-MiniLM-L6-v2</code> и даёт 384 числа. Случайная, но постоянная матрица переводит их в 12 005 входов EC LII, и 30% самых сильных клеток становятся кодом. Для вопроса работает тот же путь, поэтому похожий смысл включает похожие клетки.</p>
+<div class="g2"><div><label for="ka">Факт</label><select id="ka"></select><label for="kb" style="display:block;margin-top:12px">Сравнить с</label><select id="kb"></select><p id="ktext" style="margin-top:16px"></p><div class="bars" id="kbars"></div></div>
+<figure><canvas id="kc" width="155" height="78" role="img" aria-label="Клетки EC LII: код факта и код сравнения"></canvas><figcaption><span style="color:var(--v)">■</span> только факт&ensp;<span style="color:var(--t)">■</span> только сравнение&ensp;<span style="color:var(--o)">■</span> обе. Каждая точка соответствует одной из 12 005 клеток. Порядок клеток на картинке не имеет смысла: это их номера.</figcaption></figure></div>
+</section>
+
+<section id="son" class="nite">
+<h2>Сон: гиппокамп проигрывает факты, кора учится отвечать на их коды</h2>
+<p>Ночь состоит из событий по 500 мс модельного времени. В каждом событии гиппокамп проигрывает один факт короткой вспышкой. На GPU одно событие занимает около 5 секунд.</p>
+<div class="g2"><figure><svg id="brain" viewBox="0 0 700 380" role="img" aria-label="Срез гиппокампа и энторинальной коры с путём сигнала во сне"></svg><figcaption>Схема среза, не в масштабе. Числа клеток взяты из лога ночи. Во сне вспышка начинается в CA3, проходит через CA1 и будит в EC LII клетки факта. Пунктиром показана связь, которая учится.</figcaption></figure>
+<div><label for="hf">Какой факт проигрывается</label><select id="hf"></select>
+<figure style="margin-top:14px"><canvas id="heat" width="32" height="35" style="height:300px" role="img" aria-label="Активность 35 групп EC LV по времени"></canvas><div class="row s" style="justify-content:space-between"><span>0 мс</span><span>обведено окно обучения 30–50 мс</span><span>160 мс</span></div><figcaption id="hcap"></figcaption></figure></div></div>
+<div class="g3"><div><span class="big" id="own"></span>клеток кода факта просыпается за одно событие. Среди остальных клеток EC LII просыпается <b id="oth"></b>. Поэтому кора учится именно на клетках факта.</div>
+<div><span class="big">1 440 600</span>связей EC LII → EC LV учатся. Во время сна они молчат и не влияют на вспышку, поэтому веса можно точно посчитать после ночи по спайкам.</div>
+<div><span class="big" id="lim"></span>связей дошли до предела 0.1 или 1.9 после 80 событий. Все веса начинаются с 1.</div></div>
+<div class="g2"><div><h3>Правило обучения</h3><pre>x = спайки клетки EC LII за 0–120 мс
+y = спайки клетки EC LV за 30–50 мс
+Δx = x − бегущее среднее x, минус среднее по клеткам
+Δy = y − бегущее среднее y, минус среднее по клеткам
+w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8px"><code>analysis/relearn.py</code>. Обе клетки активнее обычного: связь растёт. Одна активнее, другая тише: связь слабеет. Здесь новый урок и стирает старые.</p></div>
+<figure><h3>Насколько веса ушли от начальных за ночь</h3><svg id="wd" role="img" aria-label="Среднее отклонение весов по событиям сна"></svg><figcaption>Среднее |w − 1| после каждого из 80 событий. Пересчитано из спайков ночи и совпадает с сохранёнными весами.</figcaption></figure></div>
+
+<h3 style="margin-top:36px">Расписание ночи</h3>
+<p>Меняйте размер памяти, число фактов и важность. Расчёт повторяет функции бота <code>replay_order</code> и <code>night_minutes</code>.</p>
+<div class="row"><span role="group" aria-label="Размер памяти" class="row" id="nsz"></span><span role="group" aria-label="Режим" class="row" id="nmd"></span></div>
+<label for="nk" style="display:block;margin-top:12px">Фактов в блокноте: <b id="nkv"></b></label><input type="range" id="nk" min="2" max="10" value="10" style="max-width:420px">
+<p id="nsum" style="font-size:18px;margin-top:8px"></p><div id="sched" class="sched"></div>
+<p class="s" style="margin-top:10px">Каждая полоска показывает одно событие сна, время идёт слева направо. Начальные значения важности поставил Claude в демо §139. Вес факта равен 36 в степени важности, но хотя бы один повтор получает каждый факт.</p>
+</section>
+
+<section id="vopros">
+<h2>Вопрос: кора узнаёт код или молчит</h2>
+<p>Claude превращает вопрос в короткую фразу в стиле факта. Её код 8 раз показывают коре без гиппокампа. Затем ответ EC LV сравнивают с тем, как кора отвечала на каждый факт во сне.</p>
+<h3 style="margin-top:28px">Готовые воспоминания</h3>
+<p>Нажмите на вопрос. Все ответы настоящие: каждый прошёл через Claude и через кору на копии демо-памяти из 10 фактов.</p>
+<div class="row" id="pk" role="group" aria-label="Вид вопросов"></div><p class="s" id="pkd" style="margin-top:10px"></p>
+<div class="chips" id="pq"></div>
+<div class="g2"><div id="ptext" aria-live="polite"></div>
+<figure><label for="pc">Что показали коре</label><select id="pc"></select><div class="bars" id="cbars" style="margin-top:16px"></div><figcaption id="pcap"></figcaption></figure></div>
+<h3 style="margin-top:36px">Кто находит косвенную связь: Claude или кора</h3>
+<p id="psum"></p><div class="scroll"><table id="ptab" style="min-width:760px"><thead><tr><th>Вопрос</th><th>Нужный факт</th><th>Через фразу Claude</th><th>Сам вопрос, без Claude</th></tr></thead><tbody></tbody></table></div>
+<p class="s">«Да» значит, что нужный факт набрал не меньше порога 0.044. Одна память, один сид, один прогон: это демонстрация, а не тест. Без Claude коре показали английский перевод вопроса.</p>
+<div class="g2" style="margin-top:44px"><div><h3>Порог «не помню»</h3><p>Ниже порога память молчит. Низкий порог ловит больше своих фактов, но пускает посторонние вопросы. Двигайте его сами.</p><div class="row" id="tsz" role="group" aria-label="Размер памяти для порога"></div><label for="th" style="display:block;margin-top:14px">Порог: <b id="thv"></b></label><input type="range" id="th" min="0" max="0.12" step="0.0005"><div class="bars" id="tb" style="margin-top:10px"></div><p class="s" id="tnote" style="margin-top:12px"></p></div>
+<figure><svg id="ts" role="img" aria-label="Оценки своих и посторонних вопросов относительно порога"></svg><figcaption>Каждая точка показывает лучшую оценку одного вопроса при калибровке §139. На каждый размер приходится одна демо-память, на других сидах пороги не проверены.</figcaption></figure></div>
+</section>
+
+<section id="potoki" class="pan">
+<h2>Потоки и замки: кто кого ждёт</h2>
+<p>GPU один, поэтому бот пропускает к нему задачи по одной. Разговоры при этом идут параллельно.</p>
+<div class="g2"><div><h3>Кто работает одновременно</h3><table class="stack"><thead><tr><th>Поток</th><th>Что делает</th><th>Код</th></tr></thead><tbody id="thr"></tbody></table></div>
+<div><h3>Замки</h3><table class="stack"><thead><tr><th>Замок</th><th>Что защищает</th><th>Кто ждёт</th></tr></thead><tbody id="lck"></tbody></table></div></div>
+<h3 style="margin-top:32px">Один поиск в коре занимает около 14 секунд</h3>
+<div class="bars" id="tl" style="max-width:820px"></div><p class="s" style="margin-top:10px">Самотест бота 16 декабря, 6 мест, 3 факта. Время от первого до второго ответа Claude API по логу: внутри него работают инструменты. В вопросе о Бруно отладка показала два поиска, поэтому 29 секунд дают около 14 на поиск.</p>
+</section>
+
+<section id="faily">
+<h2>Файлы чата: что где лежит и что стирается</h2>
+<p>У каждого чата своя папка <code>out/tg/ID чата/</code>. Размеры взяты из демо на 10 фактов после одной ночи.</p>
+<table class="stack"><thead><tr><th>Файл</th><th>Что внутри</th><th>Кто пишет</th><th>Размер</th><th>После «забудь»</th><th>После /reset</th></tr></thead><tbody id="fl"></tbody></table>
+<p style="margin-top:16px"><b>После перезапуска</b> бот читает <code>settings.json</code>, <code>state.json</code> и <code>memory.db</code> и продолжает с того же места. История разговора с Claude и очередь ночей живут только в памяти процесса, поэтому они теряются.</p>
+</section>
+
+<section id="komandy" class="pan">
+<h2>Что ответит бот в каждом состоянии</h2>
+<div class="scroll"><table style="min-width:900px"><thead><tr><th>Действие</th><th>Не настроен</th><th>Не спит</th><th>Ждёт в очереди</th><th>Спит</th></tr></thead><tbody id="cm"></tbody></table></div>
+</section>
+
+<section id="tochnost">
+<h2>Больше сна даёт больше памяти, но место кончается на 12 фактах</h2>
+<div class="g2"><figure><svg id="ds" role="img" aria-label="Доля верных ответов от числа повторов сна"></svg><figcaption>Верный факт стоит первым, среднее по 4 сидам, 12% модели (§122, §138). Фиолетовым выделены настройки бота. Без обучения верных ответов 6–10%.</figcaption></figure>
+<div><table class="stack"><thead><tr><th>Настройка бота</th><th>Тест</th><th>Живое демо</th><th>Ночь, измерено</th><th>Порог</th></tr></thead><tbody>
+<tr><td><b>6 фактов</b>, 8 повторов, 35 групп CA3</td><td>90% при малом DG (§104)</td><td>не было</td><td>7 мин</td><td>0.0227</td></tr>
+<tr><td><b>10 фактов</b>, 8 повторов, 35 групп</td><td>90% (§122)</td><td>8 из 10</td><td>11 мин</td><td>0.044</td></tr>
+<tr><td><b>12 фактов</b>, 16 повторов, 42 группы</td><td>84% (§138)</td><td>8 из 12</td><td>26 мин</td><td>0.0385</td></tr></tbody></table>
+<p style="margin-top:16px">Живые ответы хуже тестов. Вероятная причина: личные факты начинаются одинаково, «The user…», и их коды ближе друг к другу, чем у энциклопедических фактов из тестов.</p>
+<p>Во всех демо Claude не выдал ни одного неверного факта о человеке. На 3 из 3 вопросов о том, чего не говорили, память промолчала.</p></div></div>
+</section>
+
+<section id="teksty" class="pan">
+<h2>Все сообщения бота</h2>
+<p>Русские тексты из <code>tg_bot/texts.py</code>. В фигурных скобках стоят поля, которые бот заполняет сам.</p>
+<label for="ms" class="s" style="display:block">Поиск по ключу или тексту</label><input type="search" id="ms"><div id="msgs"></div>
+</section>
+
+<section id="riski">
+<h2>Слабые места, найденные в коде</h2>
+<table class="stack"><thead><tr><th>Что</th><th>К чему ведёт</th><th>Где</th></tr></thead><tbody id="rs"></tbody></table>
+</section>
+<footer>Собрано 28 декабря 2026 из кода <code>tg_bot/</code> и <code>llm/</code>, лога самотеста бота 16 декабря и демо-памяти §139. Файлы кода на сервере и в репозитории совпадают. Переписки пользователей здесь нет.</footer>
+<div id="tip" role="tooltip"></div>
+<script src="data.js"></script><script src="tech.js"></script><script src="tech_live.js"></script>
+</body></html>
