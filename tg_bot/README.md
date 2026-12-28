@@ -21,7 +21,7 @@ The bot runs on the GPU box. Each chat gets its own memory: Claude stores facts 
 - `viz/`: live web page of the same memory on this Mac (below).
 
 ## Live web page (without Telegram)
-`.venv/bin/python tg_bot/viz/server.py [PORT]`. Only this computer can open it. It runs the same `memory.py`, Claude and model.
+`.venv/bin/python tg_bot/viz/server.py [PORT]`. Only this computer can open it (for the public mode see the end of this section). It runs the same `memory.py`, Claude and model.
 - http://127.0.0.1:8377: the simple page for anyone. A chat; next to it a step-by-step story of the last message (note, active cells, signals to the cortex, who reached
   the line, answer; for a night: which fact is replayed now, how much the links grew); a shelf of facts (learned, waiting for sleep, forgotten); chapters to try by hand.
   Three levels of detail: "Просто", "Подробнее", "Как учёному". The numbers are real; line widths and the order of cells on the map are only drawing.
@@ -35,6 +35,15 @@ Nights go to the GPU box through `llm/gpu_night.py` (they wait for `~/gpu.lock`)
 survives a restart, the chat history does not. Russian names of the facts and the suggested questions come from a small Claude model (`claude-haiku-5-5`), only for display. Key:
 `~/.config/tinyhippo/anthropic_key`.
 `viz/data.js` (demo of §139) is built by `viz/make_data.py`.
+
+Public mode: `server.py --public HOST`. HOST is the name in the address; a tunnel with https must pass it to 127.0.0.1:8377 (for example `sudo tailscale funnel --bg 8377`).
+All visitors share one memory and one chat and see every step at the same time; anybody can erase it. `LIMIT` in `server.py` caps messages and nights per 24 hours for all visitors together
+(the counters start again with the server). Nights need an ssh name `tinyhippo-gpu` (or `TINYHIPPO_GPU_HOST`) on the machine of the server.
+Start on a server, so that it stays after logout (from the repository folder), and stop it by its PID only:
+```
+perl -MPOSIX -e 'POSIX::setsid() or die; exec @ARGV' .venv/bin/python tg_bot/viz/server.py --public HOST > out/site.log 2>&1 < /dev/null & echo $! > out/site.pid
+kill "$(cat out/site.pid)"
+```
 
 ## Setup on the box (once)
 ```bash

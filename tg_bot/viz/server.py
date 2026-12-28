@@ -2,7 +2,9 @@
 """Live web version of the Telegram bot: the same memory (tg_bot/memory.py), Claude and model, and every real step is sent to the page as an event.
 Nights run on the GPU box through llm/gpu_night.py (they wait for ~/gpu.lock there), questions to the cortex run here on the CPU.
 usage: .venv/bin/python tg_bot/viz/server.py [PORT]     then open http://127.0.0.1:8377
-Only this computer can open it. Data: out/web/live/. Key: ANTHROPIC_API_KEY or ~/.config/tinyhippo/anthropic_key."""
+Only this computer can open it. Data: out/web/live/. Key: ANTHROPIC_API_KEY or ~/.config/tinyhippo/anthropic_key.
+With --public HOST (the name in the address, behind a tunnel with https that talks to 127.0.0.1) anybody can open it: all visitors share the one memory and see
+the same chat at the same time. The limits of LIMIT hold then, because each message costs money and each night takes the GPU."""
 import base64
 import json
 import os
@@ -34,7 +36,10 @@ from llm import gpu_night  # noqa: E402
 from llm.backends.tinyhippo import TinyHippoLiveBackend  # noqa: E402
 from texts import T  # noqa: E402
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8377
+ARGS = sys.argv[1:]
+PUBLIC = ARGS.pop(ARGS.index("--public") + 1) if "--public" in ARGS else ""
+PORT = int(next((a for a in ARGS if a.isdigit()), 8377))
+LIMIT = dict(talk=300, night=20)     # for all visitors of a public server together, in 24 hours; talk = messages and pairs of phrases to compare
 DEMO = ROOT / "out/llm_live/demo10.db"
 memory.DATA = ROOT / "out/web"
 
@@ -45,6 +50,24 @@ MSGS: list[dict] = []
 LOG: list[dict] = []
 STEPS: list[dict] = []           # what happened since the last message of the user: the story of the simple page
 LOOK: dict = {}                  # English text of a fact or cue -> {ru, q, hint, cells}: only for the eyes, the memory never reads it
+
+
+USED: dict = {"talk": [], "night": []}
+
+
+def take(kind: str) -> bool:
+    """Count one use against the limits of a public server; False = over."""
+    USED[kind] = [t for t in USED[kind] if time.time() - t < 24 * 3600]
+    if PUBLIC and len(USED[kind]) >= LIMIT[kind]:
+        emit("msg", who="bot", key="limit", text="Сообщения на сегодня закончились, приходи завтра." if kind == "talk" else "Снов на сегодня больше нет, видеокарта одна. Приходи завтра.")
+        return False
+    USED[kind].append(time.time())
+    return True
+
+
+def said(e) -> str:
+    """An error for the page; strangers do not see paths and names of machines."""
+    return "внутренняя ошибка, попробуй ещё раз" if PUBLIC else str(e)[:300]
 
 
 def emit(kind: str, **kw) -> None:
@@ -124,7 +147,7 @@ def compare(a: str, b: str) -> None:
     try:
         x = names([a, b]); ca, cb = encode([i["en"] for i in x])
     except Exception as e:               # noqa: BLE001  (shown on the page)
-        return emit("compare", error=str(e)[:200])
+        return emit("compare", error=said(e))
     emit("compare", a=a, b=b, en=[i["en"] for i in x], cells=[pack(ca), pack(cb)], same=len(set(ca) & set(cb)))
 
 
@@ -136,7 +159,7 @@ def signal(a: str, b: str) -> None:
         subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(d / "s.json"), str(d / "o.json")], cwd=ROOT, check=True, capture_output=True)
         emit("signal", ru=[a, b], **json.loads((d / "o.json").read_text()))
     except Exception as e:               # noqa: BLE001  (shown on the page)
-        emit("signal", error=str(e)[:200])
+        emit("signal", error=said(e))
 
 
 BRAIN: list = [None, None]               # which night the page /inside was built for, and its data
@@ -296,7 +319,7 @@ def state() -> None:
 
 def snapshot() -> dict:
     c, pos, service = CHAT, NIGHTS.position(CHAT), CHAT.service      # another thread may be opening the memory right now
-    r = dict(cfg=c.cfg, ready=bool(c.ready and service), night=pos, queue=JOBS.qsize(), busy=BUSY.is_set(), demo=DEMO.exists())
+    r = dict(public=bool(PUBLIC), cfg=c.cfg, ready=bool(c.ready and service), night=pos, queue=JOBS.qsize(), busy=BUSY.is_set(), demo=DEMO.exists())
     if r["ready"]:
         b = service.backend; k = len(b.brain["nights"])
         f = b.workdir / f"night{k}_facts.json"      # what the last night taught, also of facts forgotten since
@@ -310,6 +333,8 @@ def snapshot() -> dict:
 def say(text: str) -> None:
     c = CHAT
     emit("msg", who="me", text=text)
+    if not take("talk"):
+        return
     edge("tg", "loop", "Сообщение пришло на сервер")
     if not c.ready:
         return bot("need_setup")
@@ -342,6 +367,8 @@ def sleep() -> None:
     k = sum(m is not None for m in c.service.backend.places)
     if k < 2:
         return bot("sleep_few", k=k)
+    if not take("night"):
+        return
     c.agent.new_session(); LAST.pop("night", None)
     c.service.backend.order = []
     edge("loop", "nights", "Ночь встаёт в очередь")
@@ -370,7 +397,7 @@ def watch() -> None:
 
 def night_done(c, err, secs: float) -> None:      # called from the night thread
     if err is not None:
-        emit("night", d=0, e=0, stage="Ночь не удалась", order=[], on=False); bot("sleep_error", err=str(err)[:300]); return state()
+        emit("night", d=0, e=0, stage="Ночь не удалась", order=[], on=False); bot("sleep_error", err=said(err)); return state()
     heat(); c.agent.new_session()
     emit("night", d=1, e=1, stage="Память проснулась", order=c.service.backend.order, on=False)
     edge("loop", "tg", "Бот проснулся"); bot("awake", m=round(secs / 60)); state()
@@ -420,7 +447,11 @@ def wipe() -> bool:
         bot("sleep_already"); return False
     with CHAT.lock:
         CHAT.reset()                 # deletes only out/web/live
-    LAST.clear(); MSGS.clear(); LOG.clear(); STEPS.clear(); emit("clear"); edge("chat", "set", "Папка чата удалена целиком"); state()
+    LAST.clear(); MSGS.clear(); LOG.clear(); STEPS.clear()
+    demo_facts = {m[1] for m in json.loads(Path(f"{DEMO}.model/state.json").read_text())["places"]} if DEMO.exists() else set()
+    for t in [t for t in LOOK if t not in demo_facts]:          # the texts go too, only the names of the demo facts stay
+        del LOOK[t]
+    (memory.DATA / "look.json").write_text(json.dumps(LOOK, ensure_ascii=False)); emit("clear"); edge("chat", "set", "Папка чата удалена целиком"); state()
     return True
 
 
@@ -457,7 +488,7 @@ def drop(mid: str) -> None:
             emit("msg", who="bot", key="dropped", args=dict(text=text), text=f"Забыто: «{text}». Память больше его не назовёт, след в весах коры остался.")
 
 
-DO = {"say": lambda p: [say(str(t)[:2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: AUX.put(lambda: compare(str(p["a"])[:200], str(p["b"])[:200])), "signal": lambda p: AUX.put(lambda: signal(str(p["a"])[:200], str(p["b"])[:200])),
+DO = {"say": lambda p: [say(str(t)[:500 if PUBLIC else 2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: take("talk") and AUX.put(lambda: compare(str(p["a"])[:200], str(p["b"])[:200])), "signal": lambda p: take("talk") and AUX.put(lambda: signal(str(p["a"])[:200], str(p["b"])[:200])),
       "forget": lambda p: drop(str(p["id"])), "setup": lambda p: setup(int(p["size"]), p["mode"]) if int(p["size"]) in memory.SIZES and p["mode"] in ("equal", "importance") else None}
 JOBS: queue.Queue = queue.Queue()
 BUSY = threading.Event()
@@ -470,7 +501,7 @@ def work() -> None:
         try:
             DO[name](p)
         except Exception as e:           # noqa: BLE001  (shown on the page)
-            print(f"{name} failed: {e!r}", file=sys.stderr, flush=True); bot("error", err=str(e)[:300])
+            print(f"{name} failed: {e!r}", file=sys.stderr, flush=True); bot("error", err=said(e))
         BUSY.clear(); state()
 
 
@@ -483,6 +514,8 @@ class Web(BaseHTTPRequestHandler):
     def ours(self) -> bool:
         """Only this page may talk to the server: another site open in the browser must not spend the Claude key or the GPU."""
         host = self.headers.get("Host", "")
+        if PUBLIC:
+            return host == PUBLIC and self.headers.get("Origin", f"https://{host}") == f"https://{host}"
         return host in (f"127.0.0.1:{PORT}", f"localhost:{PORT}") and self.headers.get("Origin", f"http://{host}") == f"http://{host}"
 
     def reply(self, code: int, body: bytes = b"", kind: str = "application/json") -> None:
@@ -493,7 +526,7 @@ class Web(BaseHTTPRequestHandler):
         if not self.ours():
             return self.reply(403)
         if self.path == "/events":
-            return self.events()
+            return self.events() if len(CLIENTS) < 200 else self.reply(503)
         if self.path == "/brain.json":
             return self.reply(200, json.dumps(inside(), ensure_ascii=False).encode())
         if self.path not in self.FILES:
@@ -523,7 +556,10 @@ class Web(BaseHTTPRequestHandler):
         name = self.path.removeprefix("/api/")
         if not self.ours() or self.headers.get("Content-Type") != "application/json" or name not in DO:
             return self.reply(403)
-        JOBS.put((name, json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")))
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 <= size <= 50000 or JOBS.qsize() > 50:
+            return self.reply(503)
+        JOBS.put((name, json.loads(self.rfile.read(size) or b"{}")))
         self.reply(202, b"{}")
 
     def log_message(self, *a) -> None:
@@ -540,5 +576,5 @@ if __name__ == "__main__":
         heat(); open_look()
     for run in (work, aux, aux):          # two helpers: names and cells of a text come at the same time
         threading.Thread(target=run, daemon=True).start()
-    print(f"http://127.0.0.1:{PORT}", flush=True)
+    print(f"http://127.0.0.1:{PORT}" + (f" for https://{PUBLIC}" if PUBLIC else ""), flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Web).serve_forever()

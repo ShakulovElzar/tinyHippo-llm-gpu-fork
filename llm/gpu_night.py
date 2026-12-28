@@ -5,6 +5,7 @@ and a small sample of the spikes of all regions for the web page (night_sample.p
 TINYHIPPO_GPU_HOST: ssh name of the box; TINYHIPPO_GPU_DIR: copy of this repository there. Waits for ~/gpu.lock on the box, so it never runs next to a queue job (out/em/gpu_queue.sh)."""
 import os
 import shlex
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ def ssh(cmd, **kw):
 
 
 def main(args):
-    out = Path(args[-1]); work = f"{DIR}/out/live/{out.parent.name}"
+    out = Path(args[-1]); work = f"{DIR}/out/live/{socket.gethostname().split('.')[0]}_{out.parent.name}"      # two computers never share a folder
     args = args[:-1] + ["night.h5"]
     ssh(f"mkdir -p {work}")
     for flag in ("--ec-memories", "--ec-codes"):

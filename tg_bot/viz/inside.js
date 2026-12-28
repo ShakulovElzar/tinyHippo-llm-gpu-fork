@@ -185,7 +185,7 @@ pick("speed", [[20, "Быстрее"], [50, "В 50 раз медленнее"], 
 let lvl = 1; try { lvl = +localStorage.lvl || 1; } catch {} const setLvl = v => { document.body.dataset.l = v; try { localStorage.lvl = v; } catch {} }; pick("lvl", [[1, "Просто"], [2, "Подробнее"], [3, "Как учёному"]], lvl, setLvl); setLvl(lvl);
 fact = 2; preset(1); all();
 let online = false; const fresh = () => fetch("/brain.json").then(r => r.json()).then(b => { if (b.ev) { b.ru = b.ru.map((t, i) => DEMOB.ru[DEMOB.facts.indexOf(b.facts[i])] ?? t); B = b; } else B = DEMOB; all(); }).catch(() => {});
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { const s = new EventSource("/events"); s.onmessage = m => { const e = JSON.parse(m.data); if (e.kind === "hello") { online = true; fresh(); } else if (["heat", "scores", "clear"].includes(e.kind)) fresh(); else if (e.kind === "signal") { if (e.error) $("tmsg").textContent = "Не получилось: " + e.error; else { $("tmsg").textContent = ""; phrase(e, e.ru); } } }; s.onerror = () => online = false; } else $("home").href = "index.html";
+if (location.protocol !== "file:") { const s = new EventSource("/events"); s.onmessage = m => { const e = JSON.parse(m.data); if (e.kind === "hello") { online = true; fresh(); } else if (["heat", "scores", "clear"].includes(e.kind)) fresh(); else if (e.kind === "signal") { if (e.error) $("tmsg").textContent = "Не получилось: " + e.error; else { $("tmsg").textContent = ""; phrase(e, e.ru); } } }; s.onerror = () => online = false; } else $("home").href = "index.html";
 document.fonts?.ready.then(() => { rasKey = ""; slope(); code(); movie(); neuron(); weights(); });
 if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }

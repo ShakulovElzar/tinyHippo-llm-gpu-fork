@@ -157,7 +157,7 @@ $("hints").onclick = () => { open = $("try").hidden; hints(); chat(); };
 function chat() {
   hints();
   const c = $("msgs"), s = L.st;
-  const F = s?.places?.filter(p => p.id).length; c.innerHTML = (!L.msgs.length && s?.ready ? `<div class="b">${F ? `Привет! У меня ${F} ${many(F, "факт", "факта", "фактов")}. Спроси о них или расскажи новое.` : BOT.ready()}</div>` : "") + L.msgs.map(m => `<div class="b ${m.who === "me" ? "me" : m.key === "stored" ? "log" : ""}">${m.text === "/sleep" ? "Поспи и выучи" : m.local ? LOCAL[m.local]() : m.key === "drop" ? `Забудь: ${nm(m.args.text)}` : BOT[m.key] ? BOT[m.key](m.args || {}) : m.html ?? mdown(m.text)}</div>`).join("") + (s?.busy && s.night == null ? `<div class="b"><span class="wait">Думаю</span></div>` : ""); const z = c.lastElementChild; c.scrollTop = z ? Math.min(c.scrollHeight, z.offsetTop - c.offsetTop - 70) : 0;
+  const F = s?.places?.filter(p => p.id).length; c.innerHTML = (!L.msgs.length && s?.ready ? `<div class="b">${F ? `Привет! У меня ${F} ${many(F, "факт", "факта", "фактов")}. Спроси о них или расскажи новое.` : BOT.ready()}</div>` : "") + L.msgs.map(m => `<div class="b ${m.who === "me" ? "me" : m.key === "stored" ? "log" : ""}">${m.text === "/sleep" ? "Поспи и выучи" : m.local ? LOCAL[m.local]() : m.key === "drop" ? `Забудь: ${nm(m.args.text)}` : BOT[m.key] ? BOT[m.key](m.args || {}) : m.html ?? mdown(m.text)}</div>`).join("") + (s?.busy && s.night == null ? `<div class="b"><span class="wait">${s.public ? "Думаю. Ответ занимает от одной до трёх минут" + (s.queue ? `, в очереди ещё ${s.queue}` : "") : "Думаю"}</span></div>` : ""); const z = c.lastElementChild; c.scrollTop = z ? Math.min(c.scrollHeight, z.offsetTop - c.offsetTop - 70) : 0;
 }
 const local = (k, t) => { L.msgs.push({ who: "me", text: t }, { who: "bot", local: k }); chat(); };
 const cmd = { "/facts": () => local("facts", "Что ты помнишь?"), "/forget": () => local("forget", "Хочу, чтобы ты забыл факт"), "/help": () => local("help", "Что ты умеешь?"), "/start": () => local("help", "Что ты умеешь?"), "/sleep": () => post("sleep"), "/new": () => post("new"), "/reset": () => wipe() };
@@ -219,7 +219,7 @@ let lvl = 1; try { lvl = +localStorage.lvl || 1; } catch {}
 const setLvl = v => { document.body.dataset.l = v; try { localStorage.lvl = v; } catch {} }; pick("lvl", [[1, "Просто"], [2, "Подробнее"], [3, "Как учёному"]], lvl, setLvl); setLvl(lvl);
 function state(s) {
   const was = L.st; L.st = s; const no = !s.ready;
-  $("setup").hidden = !no; for (const i of ["msgs", "say", "cmds"]) $(i).hidden = no;
+  $("setup").hidden = !no; $("pub").hidden = !s.public; for (const i of ["msgs", "say", "cmds"]) $(i).hidden = no;
   $("sleep").classList.toggle("go", s.places?.some(p => p.id && !p.slept)); $("sleep").textContent = s.night != null ? "Память спит" : `Поспать, около ${s.minutes} мин`;
   for (const b of $("cmds").children) b.disabled = s.busy || s.night != null; $("cfacts").disabled = $("hints").disabled = false; $("say").querySelector("button").disabled = s.busy || s.night != null;
   if (s.ready && (!was?.ready || s.nights !== was.nights)) { kind = s.places.some(p => p.slept) ? "direct" : "tell"; off = 0; kinds(); }
@@ -239,5 +239,5 @@ function on(e) {
 }
 function offline() { L.online = false; $("setup").hidden = false; $("setup").innerHTML = `<h3>Чат сейчас выключен</h3><p>Запусти сервер в папке проекта и открой <code>http://127.0.0.1:8377</code></p><code>.venv/bin/python tg_bot/viz/server.py</code>`; for (const i of ["msgs", "try", "say", "cmds"]) $(i).hidden = true; }
 kinds(); ideas(); shelf(); show(1); tick();
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { const s = new EventSource("/events"); s.onmessage = m => on(JSON.parse(m.data)); s.onerror = () => { offline(); s.addEventListener("open", () => location.reload(), { once: true }); }; } else { offline(); $("tech").href = "tech.html"; document.querySelectorAll(".ins").forEach(a => a.href = "inside.html" + a.hash); }
+if (location.protocol !== "file:") { const s = new EventSource("/events"); s.onmessage = m => on(JSON.parse(m.data)); s.onerror = () => { offline(); s.addEventListener("open", () => location.reload(), { once: true }); }; } else { offline(); $("tech").href = "tech.html"; document.querySelectorAll(".ins").forEach(a => a.href = "inside.html" + a.hash); }
 }

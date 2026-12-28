@@ -2,7 +2,7 @@
 const { $, D, T, esc, pct, css, showTip, pick, N, box, pts, ZONES, RY, CW, BH, stop, draw } = window.V;
 const NAME = { ...Object.fromEntries(Object.entries(N).map(([k, n]) => [k, [n[2], n[3], n[4]]])),
   tg: ["Эта страница", "ваш чат", "Здесь вместо Telegram работает страница. Она отправляет реплики серверу и получает каждое событие в момент, когда оно случилось."],
-  loop: ["server.py", "сервер на этом Mac", "Принимает реплики и команды страницы и выполняет их по одной. Открыт только для этого компьютера."],
+  loop: ["server.py", "сервер сайта", "Принимает реплики и команды страницы и выполняет их по одной."],
   talk: ["say()", "ход разговора", "Один ход: берёт замок памяти, вызывает Claude, сообщает о новых записанных фактах."],
   prog: ["watch()", "лог ночи, раз в секунду", "Читает лог, который приходит с GPU-сервера, и показывает, какой факт проигрывается сейчас."],
   back: ["WebBackend", "места, ночи, оценки", N.back[4]],
@@ -210,7 +210,7 @@ setInterval(() => { for (const x of document.querySelectorAll("#live [data-since
 const show = m => { $("live").hidden = m !== "live"; $("walk").hidden = m === "live"; for (const b of $("mode").children) b.setAttribute("aria-pressed", b.dataset.v === m); if (m === "live") stop(); else draw(); };
 pick("mode", [["live", "Живой бот"], ["walk", "Разбор по шагам"]], "walk", show);
 const lost = () => { $("lstat").innerHTML = "<b>Нет связи с сервером.</b> Запустите его в папке проекта: <code>.venv/bin/python tg_bot/viz/server.py</code> и откройте <code>http://127.0.0.1:8377</code>"; $("lset").hidden = $("lsay").hidden = $("lacts").hidden = true; };
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+if (location.protocol !== "file:") {
   show("live"); const s = new EventSource("/events");
   s.onmessage = m => { const e = JSON.parse(m.data); if (e.kind === "hello") return hello(e); q.push(e); if (!busy) play(); };
   s.onerror = lost;
