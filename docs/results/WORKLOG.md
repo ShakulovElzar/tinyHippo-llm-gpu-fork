@@ -5636,3 +5636,18 @@ Prediction: does not help in 0–120 ms (80%); hurts in 0–30 ms at F 10 (60%).
 - Secondary "helps" (0–120 ms enrichment +0.20 on ≥ 3 of 4): no; the gain is +0.07 … +0.15, positive on 8 of 8 runs. A small, consistent gain in the late window, below the pre-registered size.
 - The global CA1 burst stays: CA1 active 1.00 in 0–120 ms on all 8 runs (random 1.00); first wave 0.46–0.47 (random 0.46–0.48).
 - With the 1% night pilot (no go, above) and §141: making EC → CA3 → CA1 → EC predictable does not remove the slot-free failure. The wake path already carries the fact with random wiring (§144–§146: 0.75–1.00). What fails is the sleep event: a global burst that predictable wiring without fact labels does not shape by fact. Only wiring aligned with the facts (the slots) does that.
+
+## §149. Why a fact that sleep stops replaying is recalled worse (exploratory, 2026-12-28; no new run)
+
+**Why.** §119 (3) found that such a fact (A2) falls from 0.83 to 0.67 after a second night, and called it "partly overwritten". The weights were not looked at. Here they are read from the same 8 runs.
+**How.** `analysis/forget_why.py`: weights EC LII → EC LV along both nights, and for the questions about A2 the score of the right fact and of the strongest other fact. No rule was fixed before; this explains §119 and tests nothing new. Output: `outputs/s149_forget_why.txt`.
+
+| Facts | own cells → own group, night 1 → 2 | other cells → own group |
+|---|---|---|
+| A1, replayed in both nights | 1.110 → 1.010 | 0.937 → 0.702 |
+| A2, replayed in night 1 only | 1.118 → 1.118 | 0.930 → 0.929 |
+| B, replayed in night 2 only | 1.000 → 1.054 | 1.000 → 0.760 |
+
+Questions about A2: spikes of the right group stay as they were (0.974 per cell before and after). Score of the right fact 0.043 → 0.038 (lower on 8/8), strongest other fact 0.017 → 0.025 (higher on 8/8).
+**Reading.** "Partly overwritten" is the wrong word: the mean weights of the old fact do not change. The facts that were replayed get a larger difference between their own and other cells (0.17 → 0.31 for A1, 0.00 → 0.29 for B, A2 stays at 0.19),
+so for a question about the old fact another fact wins more often. The old fact is outcompeted, not erased. Not shown: that the larger difference is the only cause (no run in which only this is changed).

@@ -1,0 +1,13 @@
+# WORKLOG 149: analysis/forget_why.py on p119_forget_s*.h5 and *_q.h5, true 12% DG, GPU runs of 119
+2222: A2 right 0.72 -> 0.58 | score of the right fact 0.034 -> 0.031 | strongest other 0.020 -> 0.024 | spikes per cell of the right group 0.929 -> 0.927 | links A1 1.093 -> 1.013, links A2 1.087 -> 1.088, links B 1.000 -> 1.042
+2323: A2 right 0.75 -> 0.44 | score of the right fact 0.027 -> 0.022 | strongest other 0.019 -> 0.026 | spikes per cell of the right group 0.943 -> 0.946 | links A1 1.133 -> 0.987, links A2 1.102 -> 1.101, links B 1.000 -> 1.057
+2424: A2 right 0.75 -> 0.53 | score of the right fact 0.042 -> 0.040 | strongest other 0.018 -> 0.026 | spikes per cell of the right group 0.960 -> 0.963 | links A1 1.053 -> 1.059, links A2 1.118 -> 1.119, links B 1.000 -> 1.047
+2525: A2 right 1.00 -> 0.84 | score of the right fact 0.059 -> 0.056 | strongest other 0.013 -> 0.024 | spikes per cell of the right group 0.987 -> 0.986 | links A1 1.143 -> 1.012, links A2 1.142 -> 1.139, links B 1.000 -> 1.065
+2626: A2 right 0.59 -> 0.50 | score of the right fact 0.035 -> 0.034 | strongest other 0.018 -> 0.029 | spikes per cell of the right group 0.888 -> 0.895 | links A1 1.084 -> 1.051, links A2 1.106 -> 1.108, links B 1.000 -> 1.054
+2727: A2 right 0.97 -> 0.81 | score of the right fact 0.050 -> 0.039 | strongest other 0.014 -> 0.024 | spikes per cell of the right group 1.067 -> 1.059 | links A1 1.156 -> 1.010, links A2 1.108 -> 1.105, links B 1.001 -> 1.064
+2828: A2 right 1.00 -> 0.94 | score of the right fact 0.055 -> 0.049 | strongest other 0.016 -> 0.019 | spikes per cell of the right group 1.040 -> 1.036 | links A1 1.097 -> 0.957, links A2 1.148 -> 1.146, links B 1.000 -> 1.049
+2929: A2 right 0.88 -> 0.75 | score of the right fact 0.041 -> 0.037 | strongest other 0.019 -> 0.028 | spikes per cell of the right group 0.980 -> 0.982 | links A1 1.124 -> 0.993, links A2 1.139 -> 1.135, links B 1.000 -> 1.055
+mean of 24 facts A1: own cells -> group 1.110 -> 1.010, other cells -> group 0.937 -> 0.702
+mean of 24 facts A2: own cells -> group 1.118 -> 1.118, other cells -> group 0.930 -> 0.929
+mean of 32 facts B: own cells -> group 1.000 -> 1.054, other cells -> group 1.000 -> 0.760
+mean score of the right fact 0.0429 -> 0.0385 (lower on 8/8), strongest other 0.0172 -> 0.0251 (higher on 8/8)

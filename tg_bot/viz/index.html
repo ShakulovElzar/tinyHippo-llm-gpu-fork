@@ -2,72 +2,9 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Память, которая учится во сне</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=PT+Mono&display=swap">
-<style>
-:root{color-scheme:light;--ink:#22262e;--mute:#5b6472;--blue:#2450c8;--soft:#e9f0ff;--or:#ee7411;--red:#d8262c;--green:#1f7a50;--line:#cfdcec;--sq:#d7e6f5}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif}
-.w{padding-inline:max(20px,calc(50vw - 620px))}
-h1,h2,h3{font-weight:600;line-height:1.18;letter-spacing:-.01em;margin:0;text-wrap:balance}
-h1{font-size:34px}h2{font-size:30px}h3{font-size:23px}p{margin:0 0 12px;max-width:66ch}
-button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
-button:hover{border-color:var(--blue)}button:disabled{opacity:.45;cursor:default}
-button.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-code{font:14px "PT Mono",monospace;overflow-wrap:anywhere}
-/* обложка */
-#cover{padding-block:26px 18px}#cover p{font-size:18px;margin:8px 0 0;color:var(--mute);max-width:80ch}
-#bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--line);padding-block:8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-#bar nav{margin-left:auto;display:flex;gap:18px}a{color:var(--blue)}
-/* рабочий стол */
-#desk{display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;padding-block:28px 48px;align-items:start}
-#chatbox{border:2px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;height:clamp(600px,calc(100vh - 256px),900px);position:sticky;top:74px}
-#msgs{border-bottom:2px solid var(--line);flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.b{max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 5px;background:var(--soft);white-space:pre-line;overflow-wrap:anywhere;line-height:1.4}.b.me{align-self:flex-end;background:var(--blue);color:#fff;border-radius:18px 18px 5px 18px}
-.b ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;white-space:normal}.b li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.b li button{justify-self:start;min-height:36px;padding:4px 12px}.b small{display:block}
-small{font-size:14px;color:var(--mute)}.me small{color:#dce6ff}
-#try{padding:10px 12px 0}#try .row{gap:4px}#try .row button{min-height:36px;padding:4px 10px;border:0;border-radius:9px;font-size:15px}#ideas{display:grid;gap:5px;margin-top:6px}#ideas button{min-height:38px;padding:5px 12px;text-align:left;font-size:15px;line-height:1.25}
-form{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 12px}form input,.pair input{height:46px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:#fff;width:100%}
-#cmds{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}#cmds button{font-size:15px;min-height:40px;min-width:max-content;padding:4px 12px}#cmds #sleep{flex:auto}#cmds .t{flex:auto;border:0;min-height:30px;padding:2px 0;font-size:14px;color:var(--mute)}#cmds .t:hover{color:var(--blue)}
-#setup{padding:18px;display:grid;gap:12px}
-/* рассказ */
-#dots{display:flex;list-style:none;margin:0 0 18px;padding:0}#dots li{flex:1;position:relative}#dots li+li::before{content:"";position:absolute;right:calc(50% + 18px);left:calc(-50% + 18px);top:17px;height:3px;background:var(--line)}
-#dots button{display:block;width:36px;height:36px;min-height:0;padding:0;margin:auto;border-radius:50%;font-weight:600;font-size:16px;position:relative}#dots .was button{border-color:var(--blue);color:var(--blue)}#dots .was::before{background:var(--blue)!important}#dots [aria-current]{background:var(--blue);border-color:var(--blue);color:#fff!important}
-#dots span{display:block;text-align:center;font-size:14px;color:var(--mute);margin-top:4px;line-height:1.2;padding-inline:3px}
-.sq{background:#fff;border:2px solid var(--line);border-radius:14px}
-.b.log{background:none;padding:0 6px;font-size:14px;color:var(--mute)}.more{color:var(--mute);font-size:15px}#pic{min-height:400px;margin:16px 0;padding:24px;display:grid;align-content:center;justify-items:center;gap:18px;overflow:hidden}
-#txt p{font-size:19px}#txt p.l2{font-size:17px}
-.l2,.l3{display:none}[data-l="2"] .l2,[data-l="3"] .l2,[data-l="3"] .l3{display:block}[data-l="3"] tr.l3{display:table-row}
-p.l3,div.l3{font-size:15px!important;background:#f3f5f8;border-radius:10px;padding:10px 14px;color:#38404d;max-width:80ch}
-.say{background:var(--blue);color:#fff;font-size:21px;line-height:1.35;padding:16px 22px;border-radius:26px 26px 6px 26px;max-width:560px;white-space:pre-line}.say.bot{background:#fff;color:var(--ink);border:2px solid var(--blue);border-radius:26px 26px 26px 6px;font-size:18px;max-height:330px;overflow-y:auto}
-.note{border:2px solid var(--line);border-radius:12px;padding:20px 24px;font-size:22px;line-height:1.3;max-width:520px}.note b{font-weight:600}.note small{display:block;margin-top:8px}.note.out{color:#7b8492}.note.out b{text-decoration:line-through 2px var(--red);font-weight:400}
-.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:f;font-size:16px}.flow li{counter-increment:f;border-top:3px solid var(--blue);padding-top:12px}.flow b{display:block;margin-bottom:6px;font-size:17px}.flow b::before{content:counter(f) ". "}
-.bars{display:grid;gap:12px;width:100%}.bars>div{display:grid;grid-template-columns:230px minmax(0,1fr) 80px;gap:14px;align-items:center}.bars i{height:22px;background:var(--blue);border-radius:0 4px 4px 0}.bars small{display:block}
-.lens{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:center;width:100%}canvas{display:block;width:100%;background:#fff}.lens figure{margin:0}figcaption{font-size:15px;color:var(--mute);margin-top:6px}
-.waf{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:130px;flex:none}.waf i{aspect-ratio:1;border-radius:2px;background:#cbd8f5}.waf i.y{background:var(--or)}
-.cmp{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}.cmp>div{display:flex;gap:14px;align-items:center;max-width:330px;background:#fff}.cmp b{font-size:26px;display:block;line-height:1.2}
-.race{width:100%;display:grid;gap:4px}.race>div{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:14px;align-items:center;font-size:15px;line-height:1.2;min-height:34px}
-.tr{position:relative;height:34px;margin-right:70px}.tr i{position:absolute;left:0;top:7px;height:20px;width:0;background:#a9b8cc;border-radius:0 4px 4px 0;transition:width 1.2s cubic-bezier(.2,.7,.3,1)}.hit .tr i{background:var(--blue)}.hit>span:first-child{font-weight:600}.tr u{position:absolute;top:-2px;bottom:-4px;width:2px;background:var(--red)}.tr em{position:absolute;top:8px;font-style:normal;font-size:14px;line-height:18px;color:var(--mute);white-space:nowrap;padding-left:8px}.race .head{min-height:20px}.head .tr{height:20px}.head b{position:absolute;transform:translateX(-50%);font-size:14px;color:var(--red);font-weight:500}.tr em .l2{display:none}body[data-l="2"] .tr em .l2,body[data-l="3"] .tr em .l2{display:inline}
-.scene{display:grid;grid-template-columns:200px 1fr 200px;align-items:center;gap:16px;width:100%;max-width:760px}.scene>div:not(.wire){border:2px solid var(--blue);border-radius:12px;padding:14px;text-align:center}.scene small{display:block}.wire{position:relative;height:84px;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}.wire canvas{position:absolute;top:18px;width:160px;border:2px solid var(--line);border-radius:6px;animation:fly 2.4s linear infinite}@keyframes fly{0%{left:0;opacity:0}15%,80%{opacity:1}100%{left:calc(100% - 160px);opacity:0}}
-.reps{display:grid;gap:6px;width:100%;max-width:760px;margin-top:10px}.reps>div{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:14px;align-items:center;font-size:15px;line-height:1.25}.reps .now>span:first-child{font-weight:600}.reps i{display:inline-block;width:14px;height:14px;margin-right:5px;border-radius:50%;border:2px solid var(--line);vertical-align:middle}.reps i.d{background:var(--blue);border-color:var(--blue)}.reps i.n{background:var(--or);border-color:var(--or)}
-.wait::after{content:"…";animation:w 1s infinite alternate}@keyframes w{to{opacity:.2}}
-#nav{display:flex;gap:8px;margin-top:16px}
-/* главы */
-section{padding-block:56px}section>p:first-of-type{font-size:19px;margin-top:12px}
-#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:22px}.card{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:200px}.card small{color:var(--green);font-weight:600}.card.new small{color:#b04e00}.card.ghost{background:#eef1f5;color:var(--mute)}.card.ghost small{color:var(--mute)}.card.none{background:none;border-style:dashed;color:var(--mute);place-content:center;text-align:center}.card b{font-size:17px;line-height:1.3;font-weight:600}.card canvas{border-radius:4px;margin-top:auto}.card button{min-height:38px;padding:4px 12px}
-.pair{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin:16px 0 10px}
-.two{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:30px;align-items:center;margin-top:22px}
-input[type=range]{width:100%;accent-color:var(--blue);height:34px}
-.num{font-size:44px;font-weight:600;line-height:1.1;color:var(--blue);display:block;margin-bottom:8px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:26px}
-table{border-collapse:collapse;width:100%;margin-top:18px}td,th{text-align:left;padding:11px 16px 11px 0;border-bottom:2px solid var(--line);vertical-align:top}th{color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
-@media(max-width:1000px){#desk,.two,.lens{grid-template-columns:minmax(0,1fr)}#chatbox{position:static}#dots span{display:none}}
-</style></head><body data-l="1">
+<link rel="stylesheet" href="style.css"></head><body data-l="1">
 <header id="cover" class="w"><div><h1>Память, которая учится во сне</h1><p>Расскажи боту о себе. Он запишет факты, выучит их во сне и вспомнит, когда ты спросишь. Справа от чата видно, что происходит внутри.</p></div></header>
-<div id="bar" class="w"><span>Объясняй:</span><div class="row" id="lvl" role="group" aria-label="Насколько подробно"></div><nav><a href="#facts">Что он помнит</a><a href="#how">Как это работает</a></nav></div>
+<div id="bar" class="w"><span>Объясняй:</span><div class="row" id="lvl" role="group" aria-label="Насколько подробно"></div><nav><a href="#facts">Что он помнит</a><a href="#how">Как это работает</a><a href="/inside" class="ins">Внутри мозга</a></nav></div>
 <main>
 <div id="desk" class="w">
 <div id="chatbox"><div id="msgs" tabindex="0" aria-label="Чат"></div>
@@ -101,9 +38,9 @@ table{border-collapse:collapse;width:100%;margin-top:18px}td,th{text-align:left;
 <div class="sq" id="qrace" style="padding:24px;margin-top:16px"></div><p id="qtxt" style="margin-top:14px;font-size:19px"></p>
 <p class="l3">Записанные ответы коры на демо-памяти из 10 фактов: одна память, один прогон. Оценка: корреляция ответа EC LV с образом факта из сна, порог 0.044.</p></section>
 
-<section class="w"><h2>Чего она пока не умеет</h2><div class="three"><div><span class="num">12</span><p>фактов помещается, дальше они начинают мешать друг другу.</p><p class="l3">Верный факт первым: 10 фактов 90% (§122), 12 фактов 84%, 14 фактов 64% (§138).</p></div><div><span class="num">3 из 16</span><p>раз она догадалась по намёку. Прямые вопросы ей даются лучше, чем хитрые.</p><p class="l3">Косвенные вопросы, пары «вопрос и нужный факт», одна демо-память. Демонстрация, а не тест.</p></div><div><span class="num">Забыть</span><p>полностью она не может. Запись вычёркивается сразу, а след в связях слабеет только со временем.</p><p class="l3">След забытого факта после ещё одной ночи: 83% → 67% (§119). Текст остаётся в файлах ночей до «Стереть всё».</p></div></div></section>
+<section class="w"><h2>Чего она пока не умеет</h2><div class="three"><div><span class="num">12</span><p>фактов помещается, дальше они начинают мешать друг другу.</p><p class="l3">Верный факт первым: 10 фактов 90% (§122), 12 фактов 84%, 14 фактов 64% (§138).</p></div><div><span class="num">3 из 16</span><p>раз она догадалась по намёку. Прямые вопросы ей даются лучше, чем хитрые.</p><p class="l3">Косвенные вопросы, пары «вопрос и нужный факт», одна демо-память. Демонстрация, а не тест.</p></div><div><span class="num">Забыть</span><p>полностью она не может. Запись вычёркивается сразу, а связи в коре остаются прежними. <a href="/inside#forget" class="ins">Почему так, показано здесь</a>.</p><p class="l3">Если факт не повторять ещё одну ночь, верных ответов становится 67% вместо 83% (§119), хотя его связи не меняются. Текст остаётся в файлах ночей до «Стереть всё».</p></div></div></section>
 
 <section class="w"><h2>Что есть что</h2><p>Слева слова с этой страницы, справа то, что за ними стоит.</p><table><tbody id="dict"></tbody></table>
-<p style="margin-top:24px">Все процессы, файлы и флаги запуска показаны на <a href="/tech" id="tech">странице для инженеров</a>.</p></section>
+<p style="margin-top:24px"><a href="/inside" class="ins">«Внутри мозга»</a> показывает код, спайки и связи крупно. Все процессы, файлы и флаги запуска показаны на <a href="/tech" id="tech">странице для инженеров</a>.</p></section>
 </main>
 <script src="data.js"></script><script src="app.js"></script></body></html>

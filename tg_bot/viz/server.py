@@ -29,6 +29,7 @@ import h5py  # noqa: E402
 import numpy as np  # noqa: E402
 
 import memory  # noqa: E402  (tg_bot/memory.py)
+from brain_data import Brain  # noqa: E402
 from llm import gpu_night  # noqa: E402
 from llm.backends.tinyhippo import TinyHippoLiveBackend  # noqa: E402
 from texts import T  # noqa: E402
@@ -80,7 +81,7 @@ AUX: queue.Queue = queue.Queue()
 
 def names(texts: list) -> list[dict]:
     """Russian name, English fact-style sentence, a question and a hint for each text (a small Claude model)."""
-    r = anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=3000, messages=[{"role": "user", "content":
+    r = anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=8000, messages=[{"role": "user", "content":
         "For every text in this JSON list give: ru = the same content in simple natural Russian, addressed to the user as «ты», at most 10 words, no final dot, no words like «помни», no past tense that needs the user's gender (keep it general if the text is general); "
         "en = the same content as one English sentence about 'The user' (keep the text if it is English already); "
         "q = a short natural Russian question the user could ask later in the first person to get exactly this fact back, without giving the answer away; "
@@ -125,6 +126,38 @@ def compare(a: str, b: str) -> None:
     except Exception as e:               # noqa: BLE001  (shown on the page)
         return emit("compare", error=str(e)[:200])
     emit("compare", a=a, b=b, en=[i["en"] for i in x], cells=[pack(ca), pack(cb)], same=len(set(ca) & set(cb)))
+
+
+def signal(a: str, b: str) -> None:
+    """How two phrases become codes, with the numbers in between, for /inside."""
+    d = memory.DATA / f"look{threading.get_ident()}"; d.mkdir(parents=True, exist_ok=True)
+    try:
+        (d / "s.json").write_text(json.dumps([x["en"] for x in names([a, b])]), encoding="utf-8")
+        subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(d / "s.json"), str(d / "o.json")], cwd=ROOT, check=True, capture_output=True)
+        emit("signal", ru=[a, b], **json.loads((d / "o.json").read_text()))
+    except Exception as e:               # noqa: BLE001  (shown on the page)
+        emit("signal", error=str(e)[:200])
+
+
+BRAIN: list = [None, None]               # which night the page /inside was built for, and its data
+BRAINING = threading.Lock()
+
+
+def inside() -> dict:
+    """Spikes, weights and single cells of the live memory after its last night; {} before the first one."""
+    c = CHAT; b = c.service and c.service.backend; k = len(b.brain["nights"]) if b else 0
+    if not k:
+        return {}
+    with BRAINING:
+        key = (k, (b.workdir / f"learned{k}.h5").stat().st_mtime)
+        if BRAIN[0] != key:
+            BRAIN[1] = Brain(b.workdir, k); BRAIN[0] = key
+        try:
+            q = BRAIN[1].question()
+        except OSError:                  # the cortex is writing the next answer right now
+            q = None
+    ru = lambda t: LOOK.get(t, {}).get("ru", t)
+    return dict(BRAIN[1].out, q=q, ru=[ru(t) for t in BRAIN[1].out["facts"]], qru=q and ru(q["text"]))
 
 
 def aux() -> None:
@@ -424,7 +457,7 @@ def drop(mid: str) -> None:
             emit("msg", who="bot", key="dropped", args=dict(text=text), text=f"Забыто: «{text}». Память больше его не назовёт, след в весах коры остался.")
 
 
-DO = {"say": lambda p: [say(str(t)[:2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: AUX.put(lambda: compare(str(p["a"])[:200], str(p["b"])[:200])),
+DO = {"say": lambda p: [say(str(t)[:2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: AUX.put(lambda: compare(str(p["a"])[:200], str(p["b"])[:200])), "signal": lambda p: AUX.put(lambda: signal(str(p["a"])[:200], str(p["b"])[:200])),
       "forget": lambda p: drop(str(p["id"])), "setup": lambda p: setup(int(p["size"]), p["mode"]) if int(p["size"]) in memory.SIZES and p["mode"] in ("equal", "importance") else None}
 JOBS: queue.Queue = queue.Queue()
 BUSY = threading.Event()
@@ -443,7 +476,8 @@ def work() -> None:
 
 # ---------- HTTP ----------
 class Web(BaseHTTPRequestHandler):
-    FILES = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+    FILES = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
+             "/inside": ("inside.html", "text/html"), "/inside.js": ("inside.js", "text/javascript"), "/brain.js": ("brain.js", "text/javascript"),
              "/tech": ("tech.html", "text/html"), "/tech.js": ("tech.js", "text/javascript"), "/tech_live.js": ("tech_live.js", "text/javascript"), "/data.js": ("data.js", "text/javascript")}
 
     def ours(self) -> bool:
@@ -460,6 +494,8 @@ class Web(BaseHTTPRequestHandler):
             return self.reply(403)
         if self.path == "/events":
             return self.events()
+        if self.path == "/brain.json":
+            return self.reply(200, json.dumps(inside(), ensure_ascii=False).encode())
         if self.path not in self.FILES:
             return self.reply(404)
         name, kind = self.FILES[self.path]

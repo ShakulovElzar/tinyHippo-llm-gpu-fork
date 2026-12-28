@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one night of the live memory backend on the GPU box: gpu_night.py REPLAY_SCALED_FLAGS... --out-hdf5 OUT.h5
-Copies the fact and code files there, runs replay_scaled.py on NEST GPU and brings back only what learning needs (spikes of EC LII and EC LV, synapses).
+Copies the fact and code files there, runs replay_scaled.py on NEST GPU and brings back only what learning needs (spikes of EC LII and EC LV, synapses)
+and a small sample of the spikes of all regions for the web page (night_sample.py).
 TINYHIPPO_GPU_HOST: ssh name of the box; TINYHIPPO_GPU_DIR: copy of this repository there. Waits for ~/gpu.lock on the box, so it never runs next to a queue job (out/em/gpu_queue.sh)."""
 import os
 import shlex
@@ -34,6 +35,11 @@ def main(args):
         subprocess.run(["scp", "-q", str(src), f"{HOST}:{work}/{src.name}"], check=True)
     ssh(f"cd {work} && rm -f night.h5 slim.h5 && {ENV} flock ~/gpu.lock python3 -u ../../../replay_scaled.py --backend nestgpu {shlex.join(args)} && python3 -c {shlex.quote(SLIM)} night.h5 slim.h5")
     subprocess.run(["scp", "-q", f"{HOST}:{work}/slim.h5", str(out)], check=True)
+    try:                                                 # only for the web page: a sample of the spikes of all regions; the memory does not need it
+        ssh(f"cd {work} && rm -f brain.h5 && python3 - night.h5 brain.h5", input=(Path(__file__).with_name("night_sample.py")).read_bytes())
+        subprocess.run(["scp", "-q", f"{HOST}:{work}/brain.h5", f"{out.with_suffix('')}_brain.h5"], check=True)
+    except subprocess.CalledProcessError as e:
+        print(f"no sample of the regions: {e}", file=sys.stderr)
 
 
 if __name__ == "__main__":

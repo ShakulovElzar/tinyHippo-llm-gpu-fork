@@ -25,6 +25,10 @@ The bot runs on the GPU box. Each chat gets its own memory: Claude stores facts 
 - http://127.0.0.1:8377: the simple page for anyone. A chat; next to it a step-by-step story of the last message (note, active cells, signals to the cortex, who reached
   the line, answer; for a night: which fact is replayed now, how much the links grew); a shelf of facts (learned, waiting for sleep, forgotten); chapters to try by hand.
   Three levels of detail: "Просто", "Подробнее", "Как учёному". The numbers are real; line widths and the order of cells on the map are only drawing.
+- http://127.0.0.1:8377/inside: the memory from the inside, real records only. How a phrase becomes a code step by step (type two phrases, see which cells switch); a slow movie of the
+  spikes of one replay (DG, CA3, CA1, EC LII, EC LV) or of the last question; one EC LV cell with its 200 inputs; all weights after every replay; the four cases of forgetting (WORKLOG §149).
+  It shows the last night of the live memory, before the first night the demo (`viz/brain.js`, works without the server). `viz/brain_data.py` builds both; `llm/night_sample.py` takes the
+  spike sample of all regions on the GPU box after every night (`nightN_brain.h5`). Nights from before 2026-12-28 have only the cortex.
 - http://127.0.0.1:8377/tech: the page for engineers. Architecture, every step on the map, exact flags of every run, how forgetting is built.
 
 Nights go to the GPU box through `llm/gpu_night.py` (they wait for `~/gpu.lock`), questions run on the Mac CPU (about 15 s per search). One memory, in `out/web/live/`; it
