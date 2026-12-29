@@ -99,7 +99,8 @@ class Brain:
     def question(self) -> dict | None:
         """The last question to the cortex, if it was asked after the last night."""
         f = self.d / "question_answer.h5"
-        if not f.exists() or f.stat().st_mtime < (self.d / f"learned{self.k}.h5").stat().st_mtime:
+        asked = f.stat().st_mtime_ns if f.exists() else 0
+        if not asked or f.stat().st_mtime < (self.d / f"learned{self.k}.h5").stat().st_mtime:
             return None
         code = np.zeros(LII, bool); code[json.loads((self.d / "question_codes.json").read_text())[0]] = True
         with h5py.File(f) as h, h5py.File(self.d / f"reference{self.k}_answer.h5") as r:
@@ -109,7 +110,10 @@ class Brain:
         for c in self.cells:                                           # the drive of one cell: spikes of its inputs in the first 120 ms, each times its weight
             m = (inp[1] >= 300 - WIN[0]) & (inp[1] < 420 - WIN[0]); x = np.bincount(inp[2][m], minlength=LII)[c["pre"]] / n; k = out[2] == c["id"]; fact = np.arange(K) < c["own"]
             cells.append(dict(on=bits(code[c["pre"]]), spk=pick(*inp, c["pre"], n), out=pick(*(v[k] for v in out), [c["id"]], n), sum=[round(float(v), 2) for v in (x[fact].sum(), x[~fact].sum(), (x * c["end"])[fact].sum(), (x * c["end"])[~fact].sum())]))
-        return dict(text=json.loads((self.d / "question_texts.json").read_text())["memories"][0]["text"], n=n, on=bits(code), overlap=[int((code & c).sum()) for c in self.C],
+        text = json.loads((self.d / "question_texts.json").read_text())["memories"][0]["text"]
+        if f.stat().st_mtime_ns != asked:      # the next question began meanwhile (then the file is gone: an OSError)
+            return None
+        return dict(text=text, n=n, on=bits(code), overlap=[int((code & c).sum()) for c in self.C],
                     movie=dict(lii=pick(*inp, self.see["lii"], n) | dict(own=bits(code[self.see["lii"]])), lv=pick(*out, self.see["lv"], n)), homes=b64(self.home, "u1"), team=self.team.tolist(),
                     more={i: round(float(ans[home == self.team[i]].mean()), 4) for i in now}, score={i: round(float(v), 4) for i, v in zip(now, s[0])}, cells=cells)
 

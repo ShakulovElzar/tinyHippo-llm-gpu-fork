@@ -190,6 +190,11 @@ class Nights:
                 chat.service.sleep(chat.rounds)
             except Exception as e:           # noqa: BLE001  (reported to the user)
                 err = e
-            with self.cv:
-                self.current, chat.night_started = None, None
-            self.done(chat, err, time.time() - t)
+            chat.night_started = None        # the night is over, but the chat stays busy until done() has read the new files
+            try:
+                self.done(chat, err, time.time() - t)
+            except Exception as e:           # noqa: BLE001  (this thread must live: it runs all the nights)
+                print(f"after the night: {e!r}", file=sys.stderr, flush=True)
+            finally:
+                with self.cv:
+                    self.current = None

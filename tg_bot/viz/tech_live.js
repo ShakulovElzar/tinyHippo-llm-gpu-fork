@@ -15,6 +15,7 @@ const post = (name, body = {}) => fetch("/api/" + name, { method: "POST", header
 const say = texts => post("say", { texts });
 const clock = t => new Date(t * 1000).toLocaleTimeString("ru"), secs = t => Math.max(0, Math.round(Date.now() / 1000 - t));
 const dur = s => s < 90 ? `${Math.round(s)} с` : `${Math.floor(s / 60)} мин ${Math.round(s % 60)} с`;
+const was = (e, i) => e?.who ? e.who[i] || `место ${i}, пусто` : label(i);      // факт, который стоял на месте в тот момент
 const label = i => { const p = L.st?.places?.[i]; return p?.text || p?.trace || `место ${i}, пусто`; };
 
 /* ---------- схема ---------- */
@@ -36,7 +37,7 @@ function now() {
   if (L.node) { const n = NAME[L.node]; $("lnow").innerHTML = `<p><b>${esc(n[0])}.</b> ${esc(n[2])}</p>`; return; }
   const c = L.cur, on = Object.values(L.on).at(-1);
   $("lnow").innerHTML = c ? `<p><b>${esc(NAME[c.a][0])} → ${esc(NAME[c.b][0])}.</b> ${esc(c.text)}</p>${c.data ? `<code>${esc(c.data)}</code>` : ""}`
-    : on ? `<p><b>${esc(on.text)}</b><span class="wait"></span></p>${on.node === "night" && L.night?.on ? `<p>${esc(L.night.stage)}${L.night.stage === "Ночь началась" && L.night.d < L.night.e ? `. Сейчас проигрывается: ${esc(label(L.night.order[L.night.d]))}` : ""}</p>` : ""}` : `<p class="s">Сейчас ничего не работает. Напишите боту, и здесь появится каждый шаг. Нажмите на блок, чтобы прочитать, что он делает.</p>`;
+    : on ? `<p><b>${esc(on.text)}</b><span class="wait"></span></p>${on.node === "night" && L.night?.on ? `<p>${esc(L.night.stage)}${L.night.stage === "Ночь началась" && L.night.d < L.night.e ? `. Сейчас проигрывается: ${esc(was(L.night, L.night.order[L.night.d]))}` : ""}</p>` : ""}` : `<p class="s">Сейчас ничего не работает. Напишите боту, и здесь появится каждый шаг. Нажмите на блок, чтобы прочитать, что он делает.</p>`;
 }
 $("lmap").onclick = e => { const g = e.target.closest(".nd"); L.node = g && L.node !== g.dataset.k ? g.dataset.k : null; map(); now(); };
 $("lmap").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const k = e.target.dataset?.k; $("lmap").onclick(e); k && $("lmap").querySelector(`[data-k=${k}]`).focus({ preventScroll: true }); } };
@@ -101,20 +102,20 @@ function state(s) {
 $("lplaces").onclick = e => { const b = e.target.closest("button"); if (b) post("forget", { id: b.dataset.id }); };
 function stat() {
   const s = L.st, n = L.night;
-  $("lstat").innerHTML = !s ? "" : s.night != null ? `<b>Память спит.</b> ${esc(n?.on ? n.stage : "Ночь начинается")}${n?.on && n.d ? `, событие ${n.d} из ${n.e}` : ""}.` : s.ready ? `<b>Живая память.</b> Отвечает настоящий Claude, ночь идёт на GPU-сервере, вопрос к коре считается на этом Mac.` : "<b>Начните здесь:</b> загрузите демо-память и сразу спрашивайте или создайте пустую.";
+  $("lstat").innerHTML = !s ? "" : s.night != null ? `<b>Память спит.</b> ${esc(n?.on ? n.stage : "Ночь начинается")}${n?.on && n.d ? `, событие ${n.d} из ${n.e}` : ""}.` : s.ready ? `<b>Живая память.</b> Отвечает настоящий Claude, ночь идёт на GPU-сервере, вопрос к коре считает процессор этого сервера.` : "<b>Начните здесь:</b> загрузите демо-память и сразу спрашивайте или создайте пустую.";
 }
 
 /* ---------- ответ коры и код ---------- */
 function scores() {
   const e = L.scores; $("lans").hidden = !e; if (!e) return; $("lcue").textContent = `Подсказка Claude: ${e.cue}`;
   const Z = 25, max = Math.max(.1, ...e.s.map(v => Math.abs(v ?? 0))), sc = v => v / max * 72;
-  $("lbars").innerHTML = e.s.map((v, i) => v == null ? "" : `<div><span>${esc(label(i))}</span><span class="tr" data-tip="${e.open[i] ? v >= e.thr ? "Выше порога: факт вернулся к Claude" : "Ниже порога: память молчит" : "Место закрыто: факт забыт или ждёт сна"}">${v >= 0 ? `<i style="left:${Z}%;width:${sc(v)}%;background:var(${!e.open[i] ? "--mute" : v >= e.thr ? "--o" : "--v"})"></i>` : `<i class="neg" style="left:${Z - Math.min(Z, sc(-v))}%;width:${Math.min(Z, sc(-v))}%"></i>`}<u style="left:${Z + sc(e.thr)}%"></u></span><b>${v.toFixed(3)}</b></div>`).join("") + `<p class="s" style="margin-top:10px">Черта показывает порог ${e.thr}. <span style="color:var(--o)">■</span> вернулось к Claude, <span style="color:var(--v)">■</span> ниже порога, <span style="color:var(--mute)">■</span> место закрыто: факт забыт или ждёт сна.</p>`;
+  $("lbars").innerHTML = e.s.map((v, i) => v == null ? "" : `<div><span>${esc(was(e, i))}</span><span class="tr" data-tip="${e.open[i] ? v >= e.thr ? "Выше порога: факт вернулся к Claude" : "Ниже порога: память молчит" : "Место закрыто: факт забыт или ждёт сна"}">${v >= 0 ? `<i style="left:${Z}%;width:${sc(v)}%;background:var(${!e.open[i] ? "--mute" : v >= e.thr ? "--o" : "--v"})"></i>` : `<i class="neg" style="left:${Z - Math.min(Z, sc(-v))}%;width:${Math.min(Z, sc(-v))}%"></i>`}<u style="left:${Z + sc(e.thr)}%"></u></span><b>${v.toFixed(3)}</b></div>`).join("") + `<p class="s" style="margin-top:10px">Черта показывает порог ${e.thr}. <span style="color:var(--o)">■</span> вернулось к Claude, <span style="color:var(--v)">■</span> ниже порога, <span style="color:var(--mute)">■</span> место закрыто: факт забыт или ждёт сна.</p>`;
 }
 const cells = b => { const s = atob(b), o = new Uint8Array(12005); for (let i = 0; i < 12005; i++) o[i] = s.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; return o; };
 function code(fresh) {
   const e = L.code, cv = $("lcode"), g = cv.getContext("2d"), sel = $("lcf"); g.clearRect(0, 0, 155, 78);
   if (!e) return;
-  if (fresh) { sel.innerHTML = e.overlap.map((v, i) => v == null ? "" : `<option value="${i}">${v} общих клеток: ${esc(label(i))}</option>`).join(""); sel.value = e.overlap.indexOf(Math.max(...e.overlap)); }
+  if (fresh) { sel.innerHTML = e.overlap.map((v, i) => v == null ? "" : `<option value="${i}">${v} общих клеток: ${esc(was(e, i))}</option>`).join(""); sel.value = e.overlap.indexOf(Math.max(...e.overlap)); }
   const A = cells(e.cells), F = e.facts[+sel.value] ? cells(e.facts[+sel.value]) : new Uint8Array(12005), col = ["--v", "--t", "--o", "--soft"].map(v => css(cv.parentNode, v)); let n = 0;
   for (let i = 0; i < 12005; i++) { const s = F[i] + 2 * A[i]; if (s === 3) n++; g.fillStyle = col[s ? s - 1 : 3]; g.fillRect(i % 155, i / 155 | 0, 1, 1); }
   $("lcodecap").innerHTML = `<span style="color:var(--v)">■</span> только факт&ensp;<span style="color:var(--t)">■</span> только вопрос&ensp;<span style="color:var(--o)">■</span> обе: ${n} из 3601, это ${pct(n / 3601)}. Случайно совпало бы около 30%.`;
@@ -133,14 +134,14 @@ function night() {
   $("lnp").innerHTML = live ? `${esc(n.stage)}${n.stage === "Ночь началась" ? `, прошло событий: <b>${n.d} из ${n.e}</b>` : ""}. Идёт уже <b id="lel" data-since="${n.started || ""}">${dur(el)}</b>.` : L.heat ? `Веса EC LII → EC LV ушли от начальных в среднем на <b>${L.heat.dev}</b>.` : esc(n?.stage || "");
   $("lbrain").querySelectorAll("path[class]").forEach(p => p.setAttribute("class", run ? "flow" : "still"));
   $("lhfig").hidden = !L.heat;
-  $("lcap").textContent = i == null ? `${G} групп CA3. Во сне здесь загораются группы проигрываемого факта.` : `Проигрывается место ${i}: «${label(i).replace(/\.$/, "")}». Его группы CA3 загораются слева направо.`;
+  $("lcap").textContent = i == null ? `${G} групп CA3. Во сне здесь загораются группы проигрываемого факта.` : `Проигрывается место ${i}: «${was(n, i).replace(/\.$/, "")}». Его группы CA3 загораются слева направо.`;
   $("lca3").innerHTML = Array.from({ length: G }, (_, g) => { const own = i != null && g % s.cfg.size === i; return `<i class="${own ? "hit" : ""}" style="animation-delay:${Math.floor(g / s.cfg.size) * .3}s" data-tip="Группа CA3 ${g}, место ${g % s.cfg.size}"></i>`; }).join("");
-  $("lsh").hidden = !o.length; $("lsched").innerHTML = o.length ? [...new Set(o)].sort((a, b) => a - b).map(p => `<div><span>${esc(label(p))}</span><span class="ev">${o.map((x, t) => x === p ? `<i class="${!live || t < n.d ? "" : run && t === n.d ? "cur" : "fut"}" style="left:${t / o.length * 100}%;width:max(2px,${85 / o.length}%)"></i>` : "").join("")}</span><b>${o.filter(x => x === p).length}</b></div>`).join("") : "";
+  $("lsh").hidden = !o.length; $("lsched").innerHTML = o.length ? [...new Set(o)].sort((a, b) => a - b).map(p => `<div><span>${esc(was(n, p))}</span><span class="ev">${o.map((x, t) => x === p ? `<i class="${!live || t < n.d ? "" : run && t === n.d ? "cur" : "fut"}" style="left:${t / o.length * 100}%;width:max(2px,${85 / o.length}%)"></i>` : "").join("")}</span><b>${o.filter(x => x === p).length}</b></div>`).join("") : "";
 }
 function heat(fresh) {
   const e = L.heat, c = $("lheat"), g = c.getContext("2d"), sel = $("lhf"); c.width = 640; c.height = 700; g.fillStyle = "#26104a"; g.fillRect(0, 0, 640, 700);
   if (!e) { sel.innerHTML = ""; return; }
-  if (fresh) { sel.innerHTML = e.events.map((n, i) => n ? `<option value="${i}">${esc(label(i))}</option>` : "").join(""); hf = e.events[hf] ? hf : e.events.findIndex(n => n); sel.value = hf; e.raw = atob(e.heat); }
+  if (fresh) { sel.innerHTML = e.events.map((n, i) => n ? `<option value="${i}">${esc(was(e, i))}</option>` : "").join(""); hf = e.events[hf] ? hf : e.events.findIndex(n => n); sel.value = hf; e.raw = atob(e.heat); }
   const h = 700 / e.groups;
   for (let r = 0; r < e.groups; r++) for (let b = 0; b < 32; b++) { const v = Math.sqrt(hv(hf, r, b)); g.fillStyle = `rgb(${38 + 217 * v},${16 + 224 * v},${74 + 176 * v})`; g.fillRect(b * 20, r * h, 20, h - 1); }
   g.strokeStyle = "#ff8a55"; g.lineWidth = 5; g.strokeRect(120, 3, 80, 694);

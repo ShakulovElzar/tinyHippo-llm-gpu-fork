@@ -13,6 +13,7 @@ import shutil
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from html import escape
@@ -41,6 +42,7 @@ PUBLIC = ARGS.pop(ARGS.index("--public") + 1) if "--public" in ARGS else ""
 PORT = int(next((a for a in ARGS if a.isdigit()), 8377))
 LIMIT = dict(talk=300, night=20)     # for all visitors of a public server together, in 24 hours; talk = messages and pairs of phrases to compare
 DEMO = ROOT / "out/llm_live/demo10.db"
+os.environ["TINYHIPPO_NIGHT_ERASE"] = "1"      # gpu_night.py: the texts of the visitors do not stay on the GPU box
 memory.DATA = ROOT / "out/web"
 
 # ---------- events ----------
@@ -50,7 +52,8 @@ MSGS: list[dict] = []
 LOG: list[dict] = []
 STEPS: list[dict] = []           # what happened since the last message of the user: the story of the simple page
 LOOK: dict = {}                  # English text of a fact or cue -> {ru, q, hint, cells}: only for the eyes, the memory never reads it
-
+LOOKING = threading.Lock()
+ERASED = 0                       # how many times the memory was erased: what was asked for an older one is dropped
 
 USED: dict = {"talk": [], "night": []}
 
@@ -117,29 +120,37 @@ def names(texts: list) -> list[dict]:
 
 def encode(texts: list) -> list:
     """The cells of any text, by the same program as for facts and questions, away from the files of the memory."""
-    d = memory.DATA / f"look{threading.get_ident()}"; d.mkdir(parents=True, exist_ok=True)
-    (d / "t.json").write_text(json.dumps({"memories": [{"text": t, "slot": i} for i, t in enumerate(texts)]}), encoding="utf-8")
-    subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "analysis/make_ec_codes.py", "text", str(d / "t.json"), "3601", str(memory.SEED), str(d / "c.json")],
-                   cwd=ROOT, check=True, capture_output=True, env={**os.environ, "N_EC": "12005"})
-    return json.loads((d / "c.json").read_text())
+    with tempfile.TemporaryDirectory() as d:
+        t, c = Path(d, "t.json"), Path(d, "c.json")
+        t.write_text(json.dumps({"memories": [{"text": x, "slot": i} for i, x in enumerate(texts)]}), encoding="utf-8")
+        subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "analysis/make_ec_codes.py", "text", str(t), "3601", str(memory.SEED), str(c)],
+                       cwd=ROOT, check=True, capture_output=True, env={**os.environ, "N_EC": "12005"})
+        return json.loads(c.read_text())
 
 
 def pack(cells: list) -> str:
     return b64(np.packbits(np.isin(np.arange(12005), cells)))
 
 
-def look(text: str, **kw) -> None:
-    LOOK.setdefault(text, {}).update(kw); emit("look", text=text, **kw)
-    (memory.DATA / "look.json").write_text(json.dumps(LOOK, ensure_ascii=False))
+def save_look() -> None:
+    f = memory.DATA / "look.json"; new = f.with_suffix(".new")
+    new.write_text(json.dumps(LOOK, ensure_ascii=False)); new.replace(f)      # never half a file
+
+
+def look(text: str, era: int, **kw) -> None:
+    with LOOKING:
+        if era == ERASED:
+            LOOK.setdefault(text, {}).update(kw); emit("look", text=text, **kw); save_look()
 
 
 def want(texts: list, cells: bool = True) -> None:
     """Ask for what is still missing for these texts; it arrives as "look" events."""
+    era = ERASED
     n = [t for t in texts if "q" not in LOOK.get(t, {})]; c = [t for t in texts if cells and "cells" not in LOOK.get(t, {})]
     if n:
-        AUX.put(lambda: [look(t, **{k: x[k] for k in ("ru", "q", "hint")}) for t, x in zip(n, names(n))])
+        AUX.put(lambda: [look(t, era, **{k: x[k] for k in ("ru", "q", "hint")}) for t, x in zip(n, names(n))])
     if c:
-        AUX.put(lambda: [look(t, cells=pack(x)) for t, x in zip(c, encode(c))])
+        AUX.put(lambda: [look(t, era, cells=pack(x)) for t, x in zip(c, encode(c))])
 
 
 def compare(a: str, b: str) -> None:
@@ -153,11 +164,12 @@ def compare(a: str, b: str) -> None:
 
 def signal(a: str, b: str) -> None:
     """How two phrases become codes, with the numbers in between, for /inside."""
-    d = memory.DATA / f"look{threading.get_ident()}"; d.mkdir(parents=True, exist_ok=True)
     try:
-        (d / "s.json").write_text(json.dumps([x["en"] for x in names([a, b])]), encoding="utf-8")
-        subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(d / "s.json"), str(d / "o.json")], cwd=ROOT, check=True, capture_output=True)
-        emit("signal", ru=[a, b], **json.loads((d / "o.json").read_text()))
+        with tempfile.TemporaryDirectory() as d:
+            s, o = Path(d, "s.json"), Path(d, "o.json")
+            s.write_text(json.dumps([x["en"] for x in names([a, b])]), encoding="utf-8")
+            subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(s), str(o)], cwd=ROOT, check=True, capture_output=True)
+            emit("signal", ru=[a, b], **json.loads(o.read_text()))
     except Exception as e:               # noqa: BLE001  (shown on the page)
         emit("signal", error=said(e))
 
@@ -177,7 +189,7 @@ def inside() -> dict:
             BRAIN[1] = Brain(b.workdir, k); BRAIN[0] = key
         try:
             q = BRAIN[1].question()
-        except OSError:                  # the cortex is writing the next answer right now
+        except (OSError, KeyError):      # the cortex is writing the next answer right now
             q = None
     ru = lambda t: LOOK.get(t, {}).get("ru", t)
     return dict(BRAIN[1].out, q=q, ru=[ru(t) for t in BRAIN[1].out["facts"]], qru=q and ru(q["text"]))
@@ -227,9 +239,10 @@ class WebBackend(TinyHippoLiveBackend):
         try:
             super()._do(cmd, log)
         except subprocess.CalledProcessError:       # say why, not which command
-            text = (self.workdir / log).read_text(errors="ignore").strip()
-            said = text.split("Traceback (most recent")[0].strip() if "CalledProcessError" in text[-600:] else text      # what the inner program printed itself
-            raise RuntimeError((said or text or node).split("\n")[-1]) from None
+            full = (self.workdir / log).read_text(errors="ignore").strip()
+            own = full.split("Traceback (most recent")[0].strip() if "CalledProcessError" in full[-600:] else full      # what the inner program printed itself
+            why = (own or full or node).split("\n")[-1]; print(f"{node}: {why}", file=sys.stderr, flush=True)
+            raise RuntimeError(said(why)) from None
         finally:
             emit("proc", node=node, on=False, text=text, secs=round(time.time() - t, 1))
         if node == "night":
@@ -243,19 +256,27 @@ class WebBackend(TinyHippoLiveBackend):
         super()._save()
         edge("back", "state", "Места и ночи записаны в state.json")
 
+    def taught(self) -> list:
+        """The text that the last night taught in each place; the place may hold another fact since."""
+        k = len(self.brain["nights"]); f = self.workdir / f"night{k}_facts.json"
+        t = {m["slot"]: m["text"] for m in json.loads(f.read_text())["memories"]} if k and f.exists() else {}
+        return [t.get(p) for p in range(self.n_slots)]
+
     def _codes(self, texts: list, tag: str) -> list:
+        if tag == "question":            # /inside must not show the answer to the question before under the new one
+            (self.workdir / "question_answer.h5").unlink(missing_ok=True)
         codes = super()._codes(texts, tag)
         if tag == "question":
             m = np.zeros(self.n_ec, bool); m[codes[0]] = True
             old = [json.loads(p.read_text()) for p in [self.workdir / f"night{len(self.brain['nights'])}_codes_by_place.json"] if p.exists()]
-            emit("code", text=texts[0], cells=b64(np.packbits(m)), overlap=[int(m[c].sum()) if c else None for c in (old[0] if old else [])],
+            emit("code", text=texts[0], who=self.taught(), cells=b64(np.packbits(m)), overlap=[int(m[c].sum()) if c else None for c in (old[0] if old else [])],
                  facts=[b64(np.packbits(np.isin(np.arange(self.n_ec), c))) if c else None for c in (old[0] if old else [])])
         return codes
 
     def scores(self, answer: Path, reference: Path, arm: str = "M") -> dict:
         s = super().scores(answer, reference, arm)
         cue = json.loads((self.workdir / "question_texts.json").read_text())["memories"][0]["text"]
-        emit("scores", cue=cue, s=[s.get(p) for p in range(self.n_slots)], thr=self.min_score,
+        emit("scores", cue=cue, who=self.taught(), s=[s.get(p) for p in range(self.n_slots)], thr=self.min_score,
              open=[bool(m and m[0] == self.brain["slept"][p]) for p, m in enumerate(self.places)])
         return s
 
@@ -314,18 +335,19 @@ class WebChat(memory.Chat):
 
 
 def state() -> None:
-    emit("state", **snapshot())
+    try:
+        emit("state", **snapshot())
+    except Exception as e:               # noqa: BLE001  (the threads that call this must live)
+        print(f"state failed: {e!r}", file=sys.stderr, flush=True)
 
 
 def snapshot() -> dict:
     c, pos, service = CHAT, NIGHTS.position(CHAT), CHAT.service      # another thread may be opening the memory right now
     r = dict(public=bool(PUBLIC), cfg=c.cfg, ready=bool(c.ready and service), night=pos, queue=JOBS.qsize(), busy=BUSY.is_set(), demo=DEMO.exists())
     if r["ready"]:
-        b = service.backend; k = len(b.brain["nights"])
-        f = b.workdir / f"night{k}_facts.json"      # what the last night taught, also of facts forgotten since
-        trace = {m["slot"]: m["text"] for m in json.loads(f.read_text())["memories"]} if k and f.exists() else {}
+        b = service.backend; k = len(b.brain["nights"]); trace = b.taught()
         r.update(groups=memory.SETTINGS[c.cfg["size"]]["groups"], model=memory.MODEL, seed=memory.SEED, nights=k, thr=b.min_score, rounds=c.rounds, minutes=memory.night_minutes(c.cfg["size"], max(2, sum(m is not None for m in b.places))),
-                 places=[dict(id=m and m[0], text=m and m[1], imp=m and (m + [.5])[2], slept=bool(m and m[0] == b.brain["slept"][p]), trace=trace.get(p)) for p, m in enumerate(b.places)])
+                 places=[dict(id=m and m[0], text=m and m[1], imp=m and (m + [.5])[2], slept=bool(m and m[0] == b.brain["slept"][p]), trace=trace[p]) for p, m in enumerate(b.places)])
     return r
 
 
@@ -370,36 +392,39 @@ def sleep() -> None:
     if not take("night"):
         return
     c.agent.new_session(); LAST.pop("night", None)
-    c.service.backend.order = []
+    c.service.backend.order = []; who = [m and m[1] for m in c.service.backend.places]
     edge("loop", "nights", "Ночь встаёт в очередь")
     NIGHTS.add(c)
     bot("sleep_start", k=k, r=c.rounds, e=k * c.rounds, m=memory.night_minutes(c.cfg["size"], k)); state()
-    threading.Thread(target=watch, daemon=True).start()
+    threading.Thread(target=watch, args=(who,), daemon=True).start()
 
 
 STAGES = (("Simulating", "Ночь началась"), ("EC Layer V module", "Строится кора EC LV"), ("dentate gyrus module", "Строится зубчатая извилина, 144 тысячи клеток"),
           ("EC LII/III module", "Строится вход коры EC LII"), ("Wiring Schaffer", "Строятся связи CA3 → CA1"), ("Building hippocampal", "Строится гиппокамп"))
 
 
-def watch() -> None:
-    """While the night runs: the events done and the fact that is replayed now, from the log that comes back over ssh."""
+def watch(who: list) -> None:
+    """While the night runs: the events done and the fact that is replayed now, from the log that comes back over ssh. who: the fact in each place."""
     c, last = CHAT, None
     while NIGHTS.position(c) is not None:
+        time.sleep(1)
+        if c.night_started is None:      # not started yet, or over and night_done() is at work
+            continue
         b = c.service.backend; d, e = c.progress(); order = getattr(b, "order", [])
         f = b.workdir / f"night{len(b.brain['nights']) + 1}.log"
         log = f.read_text(errors="ignore") if order and f.exists() else ""
         stage = ("Кора учится и проверяет себя на 12 посторонних вопросах" if f.with_suffix(".h5").exists() else "Спайки сохраняются и копируются с GPU") if e and d >= e else next((v for k, v in STAGES if k in log), "Ждём GPU" if order else "Факты превращаются в коды")
         now = (d, e, stage)
         if now != last:
-            emit("night", d=d, e=e or len(order), stage=stage, order=order, started=c.night_started, on=True); last = now
-        time.sleep(1)
+            emit("night", d=d, e=e or len(order), stage=stage, order=order, who=who, started=c.night_started, on=True); last = now
+    state()                              # the chat is free again
 
 
 def night_done(c, err, secs: float) -> None:      # called from the night thread
     if err is not None:
         emit("night", d=0, e=0, stage="Ночь не удалась", order=[], on=False); bot("sleep_error", err=said(err)); return state()
     heat(); c.agent.new_session()
-    emit("night", d=1, e=1, stage="Память проснулась", order=c.service.backend.order, on=False)
+    emit("night", d=1, e=1, stage="Память проснулась", order=c.service.backend.order, who=c.service.backend.taught(), on=False)
     edge("loop", "tg", "Бот проснулся"); bot("awake", m=round(secs / 60)); state()
 
 
@@ -424,7 +449,7 @@ def heat() -> None:
         if code[p]:
             m = np.zeros(b.n_ec, bool); m[code[p]] = True; link[p] = round(float(w[m[pre] & (post % G == H[p, :, 6:10].sum(1).argmax())].mean()), 4)
     emit("heat", heat=b64(np.round(H / H.max() * 255)), max=round(float(H.max()), 3), groups=G, events=np.bincount(y, minlength=b.n_slots).tolist(),
-         dev=round(float(np.abs(w - 1).mean()), 4), night=k, link=link)
+         dev=round(float(np.abs(w - 1).mean()), 4), night=k, link=link, who=b.taught())
 
 
 def setup(size: int, mode: str) -> None:
@@ -443,31 +468,36 @@ def open_look() -> None:
 
 
 def wipe() -> bool:
+    global ERASED
     if NIGHTS.position(CHAT) is not None:
         bot("sleep_already"); return False
     with CHAT.lock:
         CHAT.reset()                 # deletes only out/web/live
     LAST.clear(); MSGS.clear(); LOG.clear(); STEPS.clear()
     demo_facts = {m[1] for m in json.loads(Path(f"{DEMO}.model/state.json").read_text())["places"]} if DEMO.exists() else set()
-    for t in [t for t in LOOK if t not in demo_facts]:          # the texts go too, only the names of the demo facts stay
-        del LOOK[t]
-    (memory.DATA / "look.json").write_text(json.dumps(LOOK, ensure_ascii=False)); emit("clear"); edge("chat", "set", "Папка чата удалена целиком"); state()
+    with LOOKING:
+        ERASED += 1
+        for t in [t for t in LOOK if t not in demo_facts]:      # the texts go too, only the names of the demo facts stay
+            del LOOK[t]
+        save_look()
+    emit("clear"); edge("chat", "set", "Папка чата удалена целиком"); state()
     return True
 
 
 def demo() -> None:
     """A copy of the 10-fact demo memory of WORKLOG §139, already slept one night."""
-    if not wipe():
-        return
-    src, dst = Path(f"{DEMO}.model"), CHAT.dir / "memory.db.model"
-    dst.mkdir()
+    src, dst, new = Path(f"{DEMO}.model"), CHAT.dir / "memory.db.model", memory.DATA / "demo_new"
+    shutil.rmtree(new, ignore_errors=True); new.mkdir(parents=True)      # the copy first: if it fails, the present memory stays
     for p in src.iterdir():
         if p.name.startswith(("night1", "learned1", "reference1")):
-            shutil.copy(p, dst / p.name)
-    shutil.copy(DEMO, CHAT.dir / "memory.db")
+            shutil.copy(p, new / p.name)
+    shutil.copy(DEMO, new / "memory.db")
     s = json.loads((src / "state.json").read_text()); s["brain"]["nights"] = [str(dst / "night1.h5")]
     s["brain"]["flags"] = [str(dst / Path(x).name) if ".db.model/" in x else x for x in s["brain"]["flags"]]
-    (dst / "state.json").write_text(json.dumps(s, ensure_ascii=False))
+    (new / "state.json").write_text(json.dumps(s, ensure_ascii=False))
+    if not wipe():
+        return
+    (new / "memory.db").rename(CHAT.dir / "memory.db"); new.rename(dst)
     CHAT.cfg.update(lang="ru", size=10, mode="equal"); CHAT.save(); CHAT.open(); state(); heat(); open_look()
     emit("msg", who="bot", key="demo", text="Загружена демо-память: 10 фактов, одна ночь уже прошла. Можно сразу спрашивать, забывать и отправлять на сон.")
 
@@ -497,7 +527,7 @@ BUSY = threading.Event()
 def work() -> None:
     while True:
         name, p = JOBS.get()
-        BUSY.set(); state()
+        BUSY.set(); state()              # neither state() nor bot() may end this thread: it does all that visitors ask for
         try:
             DO[name](p)
         except Exception as e:           # noqa: BLE001  (shown on the page)
@@ -506,6 +536,13 @@ def work() -> None:
 
 
 # ---------- HTTP ----------
+def fine(name: str, p) -> bool:
+    """Is this body complete? A broken one must not end as an error in the chat of all."""
+    s = lambda *keys: all(isinstance(p.get(k), str) for k in keys)
+    return isinstance(p, dict) and {"say": lambda: isinstance(p.get("texts"), list), "compare": lambda: s("a", "b"), "signal": lambda: s("a", "b"), "forget": lambda: s("id"),
+                                    "setup": lambda: p.get("size") in memory.SIZES and s("mode")}.get(name, lambda: True)()
+
+
 class Web(BaseHTTPRequestHandler):
     FILES = {"/": ("index.html", "text/html"), "/index.html": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
              "/inside": ("inside.html", "text/html"), "/inside.js": ("inside.js", "text/javascript"), "/brain.js": ("brain.js", "text/javascript"),
@@ -536,6 +573,7 @@ class Web(BaseHTTPRequestHandler):
 
     def events(self) -> None:
         self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Cache-Control", "no-store"); self.end_headers()
+        self.connection.settimeout(60)   # a browser that stopped reading is dropped, so its queue cannot grow for ever
         q: queue.Queue = queue.Queue(); CLIENTS.append(q)
         try:
             self.push({"kind": "hello", "state": snapshot(), "msgs": MSGS[-100:], "log": LOG[-40:], "steps": list(STEPS), "look": LOOK, "last": list(LAST.values())})
@@ -556,10 +594,16 @@ class Web(BaseHTTPRequestHandler):
         name = self.path.removeprefix("/api/")
         if not self.ours() or self.headers.get("Content-Type") != "application/json" or name not in DO:
             return self.reply(403)
-        size = int(self.headers.get("Content-Length", 0))
-        if not 0 <= size <= 50000 or JOBS.qsize() > 50:
+        size = self.headers.get("Content-Length", "0")
+        if not size.isdigit() or int(size) > 50000 or JOBS.qsize() > 50:
             return self.reply(503)
-        JOBS.put((name, json.loads(self.rfile.read(size) or b"{}")))
+        try:
+            p = json.loads(self.rfile.read(int(size)) or b"{}")
+        except ValueError:
+            p = None
+        if not fine(name, p):
+            return self.reply(400)
+        JOBS.put((name, p))
         self.reply(202, b"{}")
 
     def log_message(self, *a) -> None:
@@ -570,8 +614,12 @@ NIGHTS = memory.Nights(night_done)
 CHAT = WebChat("live")
 
 if __name__ == "__main__":
-    f = memory.DATA / "look.json"
-    LOOK.update(json.loads(f.read_text()) if f.exists() else {})
+    try:
+        LOOK.update(json.loads((memory.DATA / "look.json").read_text()))
+    except (OSError, ValueError):        # no file yet or a damaged one: the names are asked again
+        pass
+    for d in memory.DATA.glob("look[0-9]*"):      # an older version kept texts here
+        shutil.rmtree(d)
     if CHAT.ready:
         heat(); open_look()
     for run in (work, aux, aux):          # two helpers: names and cells of a text come at the same time

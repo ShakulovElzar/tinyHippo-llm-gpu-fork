@@ -84,7 +84,7 @@ T = {
         "sleep_already": "Сон уже идёт или стоит в очереди: /status.",
         "sleep_start": (
             "😴 <b>Принял, засыпаю.</b>\n"
-            "Фактов: {k}, повторов на факт: {r}, всего <b>{e} событий сна</b>. На GPU это около <b>{m} минут</b>.\n\n"
+            "Фактов: {k}, повторов на факт в среднем: {r}, всего <b>{e} событий сна</b>. На GPU это около <b>{m} минут</b>.\n\n"
             "<b>Что происходит:</b>\n"
             "1. Гиппокамп (DG → CA3 → CA1) проигрывает каждый факт короткой вспышкой (sharp-wave ripple).\n"
             "2. CA1 будит клетки факта во входе коры (EC LII).\n"
@@ -208,7 +208,7 @@ T = {
         "sleep_already": "A night is already running or queued: /status.",
         "sleep_start": (
             "😴 <b>Got it, going to sleep.</b>\n"
-            "{k} facts × {r} replays = <b>{e} sleep events</b>. On the GPU that takes about <b>{m} minutes</b>.\n\n"
+            "{k} facts × {r} replays on average = <b>{e} sleep events</b>. On the GPU that takes about <b>{m} minutes</b>.\n\n"
             "<b>What happens:</b>\n"
             "1. The hippocampus (DG → CA3 → CA1) replays each fact in a short burst (sharp-wave ripple).\n"
             "2. CA1 wakes the fact's cells in the cortex input (EC LII).\n"

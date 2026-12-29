@@ -38,7 +38,9 @@ survives a restart, the chat history does not. Russian names of the facts and th
 
 Public mode: `server.py --public HOST`. HOST is the name in the address; a tunnel with https must pass it to 127.0.0.1:8377 (for example `sudo tailscale funnel --bg 8377`).
 All visitors share one memory and one chat and see every step at the same time; anybody can erase it. `LIMIT` in `server.py` caps messages and nights per 24 hours for all visitors together
-(the counters start again with the server). Nights need an ssh name `tinyhippo-gpu` (or `TINYHIPPO_GPU_HOST`) on the machine of the server.
+(the counters start again with the server). Compared phrases go to all visitors too.
+Erase everything removes the texts from the server; a night leaves nothing on the GPU box (`TINYHIPPO_NIGHT_ERASE`, set by `server.py`; if the box cannot be reached at the end, the next night removes it).
+What was sent to Claude stays with Anthropic under its rules. A night fails after an hour of waiting for the GPU or an hour of simulation, and the chat goes on. Nights need an ssh name `tinyhippo-gpu` (or `TINYHIPPO_GPU_HOST`) on the machine of the server.
 Start on a server, so that it stays after logout (from the repository folder), and stop it by its PID only:
 ```
 perl -MPOSIX -e 'POSIX::setsid() or die; exec @ARGV' .venv/bin/python tg_bot/viz/server.py --public HOST > out/site.log 2>&1 < /dev/null & echo $! > out/site.pid

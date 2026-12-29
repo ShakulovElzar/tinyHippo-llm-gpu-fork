@@ -80,9 +80,16 @@ class MemoryService:
         mid = memory_id or uuid.uuid4().hex[:12]
         t0 = time.perf_counter()
         extra = {"importance": min(max(float(importance), 0.0), 1.0)} if importance is not None and getattr(self.backend, "takes_importance", False) else {}
-        self.backend.remember(mid, text, **extra)
+        # the text first: after a crash in between, the next start gives it a place again (a place without a text could never be freed)
         self.db.execute("INSERT INTO memories VALUES (?, ?, ?, ?, ?)",
                         (mid, text, session, time.time(), self.sleep_blocks))
+        self.db.commit()
+        try:
+            self.backend.remember(mid, text, **extra)
+        except Exception:
+            self.db.execute("DELETE FROM memories WHERE id=?", (mid,))
+            self.db.commit()
+            raise
         self._log("remember", t0)
         self.db.commit()
         return mid
