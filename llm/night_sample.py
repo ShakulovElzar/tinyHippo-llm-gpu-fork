@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A small sample of the spikes of all regions in the sleep events of one night, for the page tg_bot/viz (only for the eyes). usage: night_sample.py NIGHT.h5 OUT.h5
-700 cells per region, 20 from each of the 35 or more home groups where a region has groups. Window: WIN ms of every event (the replay starts at 300 ms).
+About 700 cells per region: the same number from each home group where a region has groups (20 of 35 groups, 16 of 42 = 672 cells). Window: WIN ms of every event (the replay starts at 300 ms).
 Runs on the GPU box right after the night (llm/gpu_night.py), because the full file stays there. Needs only h5py and numpy."""
 import sys
 
@@ -15,7 +15,7 @@ def sample(src: str, dst: str, codes: list | None = None) -> None:
     """codes: cells of the fact in every place, for a file without them (the short night file on the Mac; it has only the cortex, the rest is skipped)."""
     with h5py.File(src) as f, h5py.File(dst, "w") as h:
         U, G, T = int(f["lii_lv"].attrs["learn_until"]), int(f.attrs["n_groups"]), float(f.attrs["epoch_ms"])
-        y = np.asarray(f.attrs["epoch_pattern"][:U]); h.attrs.update(pattern=y, n_groups=G, win=WIN, step=STEP)
+        P = int(f.attrs["n_patterns"]); y = np.asarray(f.attrs["epoch_pattern"][:U]); h.attrs.update(pattern=y, n_groups=G, win=WIN, step=STEP)
         first, size = {}, {}
         for name, key in (("dg", "dg_gc"), ("ca3", "ca3_sup"), ("ca1", "ca1_pyr"), ("lii", "ec_lii"), ("lv", "ec_lv")):
             if key not in f:
@@ -42,7 +42,7 @@ def sample(src: str, dst: str, codes: list | None = None) -> None:
             own = np.zeros((int(y.max()) + 1, size[name]), bool)
             for p in np.unique(y):
                 if name in ("ca3", "ca1"):
-                    own[p] = home == p
+                    own[p] = home % P == p           # a fact replays every P-th group: p, p + P, p + 2P ... (replay_scaled.py, `patterns`)
                 elif name == "lii":
                     own[p, codes[p] if codes else f[f"ec_codes/{p}"][:]] = True
                 elif name == "lv":                   # the group that answers this fact in the learning window

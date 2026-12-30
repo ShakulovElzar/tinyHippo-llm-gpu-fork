@@ -92,7 +92,7 @@ def ask(learned, out, a, gains, labels):
             spikes[key].append((np.asarray(ev["times"]) + (U + k * len(gains)) * T,
                                 np.asarray(ev["senders"], dtype=np.int64) - int(m.population.tolist()[0])))
     N = U + len(arms) * len(gains)
-    with h5py.File(learned) as f, h5py.File(out, "w") as h:
+    with h5py.File(learned) as f, h5py.File(out, "w", libver="latest") as h:      # latest: epoch_pattern of many nights is an attribute of more than 64 KB
         h.attrs.update(dict(f.attrs))
         h.attrs.update(n_epochs=N, epoch_pattern=np.concatenate([pattern, np.resize(np.arange(P), N - U)]), cortex_probe=True)
         for key in n:

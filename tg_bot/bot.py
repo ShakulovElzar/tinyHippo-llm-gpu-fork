@@ -62,7 +62,9 @@ def esc(s: str) -> str:
     return html.escape(s, quote=False)
 
 
-def nights_done(c: Chat, err, secs: float) -> None:   # called from the night thread
+def nights_done(c: Chat, err, secs: float) -> None:   # called from the night thread; the chat still counts as asleep here
+    if err is None:
+        c.agent.new_session()
     asyncio.run_coroutine_threadsafe(after_night(c, err, secs), LOOP)
 
 
@@ -106,15 +108,21 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
                                              [Btn(tr(c, "mode_importance"), callback_data="mode:importance")]]))
     elif kind == "mode" and c.cfg["size"] and not c.ready:
         c.cfg["mode"] = val; c.save()
-        await asyncio.to_thread(c.open)
+        await asyncio.to_thread(locked, c, c.open)
         s = SETTINGS[c.cfg["size"]]
-        await send(c, tr(c, "ready", n=c.cfg["size"], mode=tr(c, f"mode_name_{val}"), help=tr(c, "help"), src=s["src"], g=s["groups"], r=s["rounds"], thr=f"{s['thr']:.3f}"))
+        await send(c, tr(c, "ready", n=c.cfg["size"], mode=tr(c, f"mode_name_{val}"), help=tr(c, "help"), src=s["src"], g=s["groups"], r=f"{s['rounds']}{tr(c, 'mean') if val == 'importance' else ''}", thr=f"{s['thr']:.3f}"))
     elif kind == "reset":
         if val == "yes":
-            if NIGHTS.position(c) is not None:
+            if not c.lock.acquire(blocking=False):      # never wait here: this thread serves all chats
+                await send(c, tr(c, "busy")); return
+            try:
+                asleep = NIGHTS.position(c) is not None
+                if not asleep:
+                    await asyncio.to_thread(c.reset)
+            finally:
+                c.lock.release()
+            if asleep:
                 await send(c, tr(c, "sleep_already")); return
-            with c.lock:
-                c.reset()
             await send(c, tr(c, "reset_done"))
             await send(c, tr(c, "pick_size"), size_kb(c))
         else:
@@ -122,9 +130,16 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 # ---------- talk ----------
+def locked(c: Chat, f) -> None:
+    with c.lock:
+        f()
+
+
 def talk(c: Chat, text: str) -> tuple[str, list[str], float]:
     """Runs in a worker thread: one turn of Claude; returns the answer, footer lines (HTML) and seconds."""
     with c.lock:
+        if NIGHTS.position(c) is not None:       # /sleep came while this message waited for the one before
+            return "", [tr(c, "asleep", p=percent(c))], 0.0
         t, b = time.time(), c.service.backend
         before = {m[0] for m in b.places if m}
         n_msg = len(c.agent.messages)
@@ -201,16 +216,23 @@ def percent(c: Chat) -> int:
 
 async def cmd_sleep(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     c = chat_of(update)
-    if not c.ready:
+    if not c.service:
         await send(c, tr(c, "need_setup")); return
-    if NIGHTS.position(c) is not None:
+    if not c.lock.acquire(blocking=False):       # Claude still answers and may store a fact right now
+        await send(c, tr(c, "busy")); return
+    try:
+        k, pos = sum(m is not None for m in c.service.backend.places), None
+        asleep = NIGHTS.position(c) is not None
+        if not asleep and k >= 2:
+            c.agent.new_session()
+            pos = NIGHTS.add(c)
+    finally:
+        c.lock.release()
+    if asleep:
         await send(c, tr(c, "sleep_already")); return
-    k = sum(m is not None for m in c.service.backend.places)
     if k < 2:
         await send(c, tr(c, "sleep_few", k=k)); return
-    c.agent.new_session()
     again = c.slept()
-    pos = NIGHTS.add(c)
     if again:
         await send(c, tr(c, "sleep_again", n=len(c.service.backend.brain["nights"]) + 1, new=c.service.backend.not_slept()))
     await send(c, tr(c, "sleep_start", k=k, r=c.rounds, e=k * c.rounds, m=night_minutes(c.cfg["size"], k)))
@@ -245,7 +267,6 @@ async def after_night(c: Chat, err, secs: float) -> None:
         log.error("night failed in chat %s: %r", c.id, err)
         await send(c, tr(c, "sleep_error", err=esc(str(err))[:300]))
         return
-    c.agent.new_session()
     await send(c, tr(c, "awake", m=round(secs / 60)))
     await send(c, tr(c, "tip_more_sleep"))
 
@@ -253,7 +274,7 @@ async def after_night(c: Chat, err, secs: float) -> None:
 # ---------- other commands ----------
 async def cmd_facts(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     c = chat_of(update)
-    if not c.ready:
+    if not c.service:
         await send(c, tr(c, "need_setup")); return
     f = c.facts()
     if not f:
@@ -273,7 +294,7 @@ async def cmd_status(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     elif pos:
         await send(c, tr(c, "status_queue", pos=pos, m=NIGHTS.wait_minutes(pos)))
     else:
-        f = c.facts() if c.ready else []
+        f = c.facts() if c.service else []
         q = len(NIGHTS.queue) + (NIGHTS.current is not None)
         await send(c, tr(c, "status_free", k=len(f), n=c.cfg["size"] or "–", s=sum(x[2] for x in f),
                          gpu=tr(c, "gpu_taken", q=q) if q else tr(c, "gpu_free")))
@@ -281,8 +302,13 @@ async def cmd_status(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def cmd_new(update: Update, ctx: ContextTypes.DEFAULT_TYPE) -> None:
     c = chat_of(update)
-    if c.agent:
-        c.agent.new_session()
+    if not c.lock.acquire(blocking=False):
+        await send(c, tr(c, "busy")); return
+    try:
+        if c.agent:
+            c.agent.new_session()
+    finally:
+        c.lock.release()
     await send(c, tr(c, "new"))
 
 

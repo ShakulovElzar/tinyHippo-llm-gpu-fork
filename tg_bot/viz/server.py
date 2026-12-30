@@ -9,8 +9,9 @@ import base64
 import json
 import os
 import queue
-import shutil
 import re
+import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -55,7 +56,7 @@ LOOK: dict = {}                  # English text of a fact or cue -> {ru, q, hint
 LOOKING = threading.Lock()
 ERASED = 0                       # how many times the memory was erased: what was asked for an older one is dropped
 
-USED: dict = {"talk": [], "night": []}
+USED: dict = {"talk": [], "night": []}     # times of the uses in the last 24 hours; used.json keeps them over a restart
 
 
 def take(kind: str) -> bool:
@@ -65,7 +66,24 @@ def take(kind: str) -> bool:
         emit("msg", who="bot", key="limit", text="Сообщения на сегодня закончились, приходи завтра." if kind == "talk" else "Снов на сегодня больше нет, видеокарта одна. Приходи завтра.")
         return False
     USED[kind].append(time.time())
+    try:
+        keep("used.json", USED)
+    except OSError as e:                 # a full disk: the count goes on in RAM
+        print(f"used.json not saved: {e!r}", file=sys.stderr, flush=True)
     return True
+
+
+def open_used() -> None:
+    try:
+        d = json.loads((memory.DATA / "used.json").read_text())
+        USED.update({k: [float(t) for t in d[k]] for k in USED})
+    except (OSError, ValueError, TypeError, KeyError):      # no file yet or a damaged one
+        pass
+
+
+def keep(name: str, what: dict) -> None:
+    f = memory.DATA / name; new = f.with_suffix(".new")
+    new.write_text(json.dumps(what, ensure_ascii=False)); new.replace(f)      # never half a file
 
 
 def said(e) -> str:
@@ -86,7 +104,10 @@ def emit(kind: str, **kw) -> None:
     elif kind in ("edge", "proc"):
         LOG.append(e); del LOG[:-80]
     for q in list(CLIENTS):
-        q.put(e)
+        try:
+            q.put_nowait(e)
+        except queue.Full:               # a browser that does not read; events() ends its connection, and it loads everything anew when it comes back
+            q.lost = True
 
 
 def edge(a: str, b: str, text: str, data: str = "") -> None:
@@ -107,7 +128,7 @@ AUX: queue.Queue = queue.Queue()
 
 def names(texts: list) -> list[dict]:
     """Russian name, English fact-style sentence, a question and a hint for each text (a small Claude model)."""
-    r = anthropic.Anthropic().messages.create(model="claude-haiku-5-5", max_tokens=8000, messages=[{"role": "user", "content":
+    r = anthropic.Anthropic(timeout=90, max_retries=1).messages.create(model="claude-haiku-5-5", max_tokens=8000, messages=[{"role": "user", "content":
         "For every text in this JSON list give: ru = the same content in simple natural Russian, addressed to the user as «ты», at most 10 words, no final dot, no words like «помни», no past tense that needs the user's gender (keep it general if the text is general); "
         "en = the same content as one English sentence about 'The user' (keep the text if it is English already); "
         "q = a short natural Russian question the user could ask later in the first person to get exactly this fact back, without giving the answer away; "
@@ -124,7 +145,7 @@ def encode(texts: list) -> list:
         t, c = Path(d, "t.json"), Path(d, "c.json")
         t.write_text(json.dumps({"memories": [{"text": x, "slot": i} for i, x in enumerate(texts)]}), encoding="utf-8")
         subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "analysis/make_ec_codes.py", "text", str(t), "3601", str(memory.SEED), str(c)],
-                       cwd=ROOT, check=True, capture_output=True, env={**os.environ, "N_EC": "12005"})
+                       cwd=ROOT, check=True, capture_output=True, timeout=600, env={**os.environ, "N_EC": "12005"})
         return json.loads(c.read_text())
 
 
@@ -132,15 +153,10 @@ def pack(cells: list) -> str:
     return b64(np.packbits(np.isin(np.arange(12005), cells)))
 
 
-def save_look() -> None:
-    f = memory.DATA / "look.json"; new = f.with_suffix(".new")
-    new.write_text(json.dumps(LOOK, ensure_ascii=False)); new.replace(f)      # never half a file
-
-
 def look(text: str, era: int, **kw) -> None:
     with LOOKING:
         if era == ERASED:
-            LOOK.setdefault(text, {}).update(kw); emit("look", text=text, **kw); save_look()
+            LOOK.setdefault(text, {}).update(kw); emit("look", text=text, **kw); keep("look.json", LOOK)
 
 
 def want(texts: list, cells: bool = True) -> None:
@@ -153,25 +169,33 @@ def want(texts: list, cells: bool = True) -> None:
         AUX.put(lambda: [look(t, era, cells=pack(x)) for t, x in zip(c, encode(c))])
 
 
-def compare(a: str, b: str) -> None:
+def answer(era: int, kind: str, **kw) -> None:
+    """The result of a comparison goes to all visitors, but not after somebody erased everything."""
+    with LOOKING:
+        if era == ERASED:
+            emit(kind, **kw)
+
+
+def compare(era: int, a: str, b: str) -> None:
     """Two texts of the user side by side: how many cells they share."""
     try:
         x = names([a, b]); ca, cb = encode([i["en"] for i in x])
     except Exception as e:               # noqa: BLE001  (shown on the page)
-        return emit("compare", error=said(e))
-    emit("compare", a=a, b=b, en=[i["en"] for i in x], cells=[pack(ca), pack(cb)], same=len(set(ca) & set(cb)))
+        return answer(era, "compare", error=said(e))
+    answer(era, "compare", a=a, b=b, en=[i["en"] for i in x], cells=[pack(ca), pack(cb)], same=len(set(ca) & set(cb)))
 
 
-def signal(a: str, b: str) -> None:
+def signal(era: int, a: str, b: str) -> None:
     """How two phrases become codes, with the numbers in between, for /inside."""
     try:
         with tempfile.TemporaryDirectory() as d:
             s, o = Path(d, "s.json"), Path(d, "o.json")
             s.write_text(json.dumps([x["en"] for x in names([a, b])]), encoding="utf-8")
-            subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(s), str(o)], cwd=ROOT, check=True, capture_output=True)
-            emit("signal", ru=[a, b], **json.loads(o.read_text()))
+            subprocess.run([str(ROOT / "out/emb_venv/bin/python"), "tg_bot/viz/signals.py", str(s), str(o)], cwd=ROOT, check=True, capture_output=True, timeout=600)
+            r = json.loads(o.read_text())
     except Exception as e:               # noqa: BLE001  (shown on the page)
-        emit("signal", error=said(e))
+        return answer(era, "signal", error=said(e))
+    answer(era, "signal", ru=[a, b], **r)
 
 
 BRAIN: list = [None, None]               # which night the page /inside was built for, and its data
@@ -187,12 +211,13 @@ def inside() -> dict:
         key = (k, (b.workdir / f"learned{k}.h5").stat().st_mtime)
         if BRAIN[0] != key:
             BRAIN[1] = Brain(b.workdir, k); BRAIN[0] = key
+        night = BRAIN[1]                 # a night that ends now must not mix with this one
         try:
-            q = BRAIN[1].question()
+            q = night.question()
         except (OSError, KeyError):      # the cortex is writing the next answer right now
             q = None
     ru = lambda t: LOOK.get(t, {}).get("ru", t)
-    return dict(BRAIN[1].out, q=q, ru=[ru(t) for t in BRAIN[1].out["facts"]], qru=q and ru(q["text"]))
+    return dict(night.out, q=q, ru=[ru(t) for t in night.out["facts"]], qru=q and ru(q["text"]))
 
 
 def aux() -> None:
@@ -219,7 +244,7 @@ class WebBackend(TinyHippoLiveBackend):
         kw["night_cmd"] = (sys.executable, "llm/gpu_night.py")      # the bot's own command works only on the GPU box
         super().__init__(**kw)
 
-    def _do(self, cmd: list, log: str) -> None:
+    def _do(self, cmd: list, log: str, timeout: int = 1800) -> None:
         node, text = next(v for c in cmd[:3] for k, v in PROC.items() if str(c).endswith(k))
         if node == "join":
             edge("nfile", "join", "Спайки ночей читаются с диска")
@@ -237,7 +262,10 @@ class WebBackend(TinyHippoLiveBackend):
         t = time.time()
         emit("proc", node=node, on=True, text=text)
         try:
-            super()._do(cmd, log)
+            super()._do(cmd, log, timeout)
+        except subprocess.TimeoutExpired:
+            why = f"{node}: программа не закончила за {timeout // 60} мин"; print(why, file=sys.stderr, flush=True)
+            raise RuntimeError(said(why)) from None
         except subprocess.CalledProcessError:       # say why, not which command
             full = (self.workdir / log).read_text(errors="ignore").strip()
             own = full.split("Traceback (most recent")[0].strip() if "CalledProcessError" in full[-600:] else full      # what the inner program printed itself
@@ -252,8 +280,8 @@ class WebBackend(TinyHippoLiveBackend):
         else:
             edge(node, "back", {"codes": "Код готов", "probe": "Кора ответила"}[node])
 
-    def _save(self) -> None:
-        super()._save()
+    def _save(self, **new) -> None:
+        super()._save(**new)
         edge("back", "state", "Места и ночи записаны в state.json")
 
     def taught(self) -> list:
@@ -274,11 +302,17 @@ class WebBackend(TinyHippoLiveBackend):
         return codes
 
     def scores(self, answer: Path, reference: Path, arm: str = "M") -> dict:
-        s = super().scores(answer, reference, arm)
+        s = super().scores(answer, reference, arm); is_open = [bool(m and m[0] == self.brain["slept"][p]) for p, m in enumerate(self.places)]
         cue = json.loads((self.workdir / "question_texts.json").read_text())["memories"][0]["text"]
-        emit("scores", cue=cue, who=self.taught(), s=[s.get(p) for p in range(self.n_slots)], thr=self.min_score,
-             open=[bool(m and m[0] == self.brain["slept"][p]) for p, m in enumerate(self.places)])
+        emit("scores", cue=cue, who=self.taught(), s=[s.get(p) for p in range(self.n_slots)], thr=self.min_score, open=is_open, k=self.k,
+             back=sorted((p for p, v in s.items() if is_open[p] and v >= self.min_score), key=lambda p: -s[p])[:self.k])      # the places whose facts Claude gets: MemoryService.recall
         return s
+
+    k = 3
+
+    def recall(self, cue: str, k: int) -> list:
+        self.k = k
+        return super().recall(cue, k)
 
 
 memory.BoxBackend = WebBackend
@@ -299,9 +333,9 @@ class WebChat(memory.Chat):
 
         def w_remember(text, importance=None, **kw):
             tool(f'remember("{text}", importance={importance})')
-            edge("serv", "back", "Факт занимает первое свободное место")
+            edge("serv", "db", "Текст записывается в SQLite"); edge("serv", "back", "Факт занимает первое свободное место")
             mid = remember(text, importance=importance, **kw)
-            edge("serv", "db", "Текст записан в SQLite", f"id = {mid}"); emit("step", step="stored", text=text); want([text]); state(); back(f"stored as {mid}")
+            emit("step", step="stored", text=text); want([text]); state(); back(f"stored as {mid}")
             return mid
 
         def w_recall(cue, k=3):
@@ -309,7 +343,7 @@ class WebChat(memory.Chat):
             emit("step", step="cue", text=cue); want([cue], cells=False)
             hits = recall(cue, k)
             emit("step", step="hits", texts=[h.text for h in hits], nights=len(s.backend.brain["nights"]))
-            edge("back", "serv", f"Выше порога фактов: {len(hits)}")
+            edge("back", "serv", f"Выше порога, не больше {k}: {len(hits)}")
             if hits:
                 edge("db", "serv", "По номерам находятся тексты")
             back("\n".join(f"({h.score:.3f}) {h.text}" for h in hits) or "no matching memories")
@@ -317,21 +351,32 @@ class WebChat(memory.Chat):
 
         def w_forget(mid, claude=True):
             tool(f'forget("{mid}")') if claude else edge("loop", "serv", "Кнопка «Забыть» удаляет факт без Claude", mid)
-            edge("serv", "back", "Место освобождается, веса не меняются")
             text = next((m[1] for m in s.backend.places if m and m[0] == mid), None)
+            if text:
+                edge("serv", "db", "Строка удаляется из SQLite"); edge("serv", "back", "Место освобождается, веса не меняются")
             ok = forget(mid)
             if ok:
                 emit("step", step="forgot", text=text)
-            edge("serv", "db", "Строка удалена из SQLite" if ok else "Такого номера нет"); state()
+            else:
+                edge("serv", "db", "Такого номера нет")
+            state()
             if claude:
                 back(f"forgot {mid}" if ok else f"no memory with id {mid}")
             return ok
 
         def w_sleep(n=1):
-            edge("nights", "serv", "Очередь дошла до этой памяти"); edge("serv", "back", f"Ночь: {n} повторов на факт")
+            edge("nights", "serv", "Очередь дошла до этой памяти"); edge("serv", "back", f"Ночь: {n} повторов на факт" + (" в среднем, важным больше" if CHAT.cfg["mode"] == "importance" else ""))
             sleep(n)
 
-        s.remember, s.recall, s.forget, s.sleep = w_remember, w_recall, w_forget, w_sleep
+        def told(f, what):
+            def g(*a, **kw):
+                try:
+                    return f(*a, **kw)
+                except Exception:        # Claude gets the error itself; the page must not call it an empty answer
+                    emit("step", step="failed", what=what); edge("back", "serv", "Не сработало: ошибка программы"); raise
+            return g
+
+        s.remember, s.recall, s.forget, s.sleep = told(w_remember, "save"), told(w_recall, "search"), told(w_forget, "save"), w_sleep
 
 
 def state() -> None:
@@ -343,7 +388,7 @@ def state() -> None:
 
 def snapshot() -> dict:
     c, pos, service = CHAT, NIGHTS.position(CHAT), CHAT.service      # another thread may be opening the memory right now
-    r = dict(public=bool(PUBLIC), cfg=c.cfg, ready=bool(c.ready and service), night=pos, queue=JOBS.qsize(), busy=BUSY.is_set(), demo=DEMO.exists())
+    r = dict(public=bool(PUBLIC), cfg=c.cfg, ready=bool(c.ready and service), night=pos, queue=JOBS.qsize(), busy=BUSY.is_set(), demo=bool(DEMO_FACTS), left=pos is None and gpu_night.LEFT.exists())
     if r["ready"]:
         b = service.backend; k = len(b.brain["nights"]); trace = b.taught()
         r.update(groups=memory.SETTINGS[c.cfg["size"]]["groups"], model=memory.MODEL, seed=memory.SEED, nights=k, thr=b.min_score, rounds=c.rounds, minutes=memory.night_minutes(c.cfg["size"], max(2, sum(m is not None for m in b.places))),
@@ -380,6 +425,7 @@ def say(text: str) -> None:
 
 
 def sleep() -> None:
+    global WATCHER
     c = CHAT
     emit("msg", who="me", text="/sleep"); edge("tg", "loop", "Команда /sleep")
     if not c.ready:
@@ -396,35 +442,51 @@ def sleep() -> None:
     edge("loop", "nights", "Ночь встаёт в очередь")
     NIGHTS.add(c)
     bot("sleep_start", k=k, r=c.rounds, e=k * c.rounds, m=memory.night_minutes(c.cfg["size"], k)); state()
-    threading.Thread(target=watch, args=(who,), daemon=True).start()
+    WATCHER += 1; threading.Thread(target=watch, args=(who, WATCHER), daemon=True).start()
 
 
 STAGES = (("Simulating", "Ночь началась"), ("EC Layer V module", "Строится кора EC LV"), ("dentate gyrus module", "Строится зубчатая извилина, 144 тысячи клеток"),
           ("EC LII/III module", "Строится вход коры EC LII"), ("Wiring Schaffer", "Строятся связи CA3 → CA1"), ("Building hippocampal", "Строится гиппокамп"))
 
 
-def watch(who: list) -> None:
+WATCHER = 0                       # which night's watch() is the present one
+WATCH = threading.Lock()          # so that the last word about a night comes from night_done()
+
+
+def watch(who: list, me: int) -> None:
     """While the night runs: the events done and the fact that is replayed now, from the log that comes back over ssh. who: the fact in each place."""
     c, last = CHAT, None
-    while NIGHTS.position(c) is not None:
+    while NIGHTS.position(c) is not None and me == WATCHER:
         time.sleep(1)
         if c.night_started is None:      # not started yet, or over and night_done() is at work
             continue
-        b = c.service.backend; d, e = c.progress(); order = getattr(b, "order", [])
+        b = c.service.backend; order = getattr(b, "order", [])
         f = b.workdir / f"night{len(b.brain['nights']) + 1}.log"
-        log = f.read_text(errors="ignore") if order and f.exists() else ""
+        try:
+            d, e = c.progress(); log = f.read_text(errors="ignore") if order and f.exists() else ""
+        except OSError as err:           # one failed read: try again in a second
+            print(f"night log: {err!r}", file=sys.stderr, flush=True)
+            continue
         stage = ("Кора учится и проверяет себя на 12 посторонних вопросах" if f.with_suffix(".h5").exists() else "Спайки сохраняются и копируются с GPU") if e and d >= e else next((v for k, v in STAGES if k in log), "Ждём GPU" if order else "Факты превращаются в коды")
         now = (d, e, stage)
-        if now != last:
-            emit("night", d=d, e=e or len(order), stage=stage, order=order, who=who, started=c.night_started, on=True); last = now
+        with WATCH:
+            if now != last and c.night_started is not None and me == WATCHER:
+                emit("night", d=d, e=e or len(order), stage=stage, order=order, who=who, started=c.night_started, on=True); last = now
     state()                              # the chat is free again
 
 
 def night_done(c, err, secs: float) -> None:      # called from the night thread
     if err is not None:
-        emit("night", d=0, e=0, stage="Ночь не удалась", order=[], on=False); bot("sleep_error", err=said(err)); return state()
-    heat(); c.agent.new_session()
-    emit("night", d=1, e=1, stage="Память проснулась", order=c.service.backend.order, who=c.service.backend.taught(), on=False)
+        with WATCH:
+            emit("night", d=0, e=0, stage="Ночь не удалась", order=[], on=False)
+        bot("sleep_error", err=said(err)); return state()
+    c.agent.new_session(); who = []
+    try:                                 # only pictures: the night is over and learned, also when they fail
+        who = c.service.backend.taught(); heat()
+    except Exception as e:               # noqa: BLE001
+        print(f"pictures of the night failed: {e!r}", file=sys.stderr, flush=True)
+    with WATCH:
+        emit("night", d=1, e=1, stage="Память проснулась", order=getattr(c.service.backend, "order", []), who=who, on=False)
     edge("loop", "tg", "Бот проснулся"); bot("awake", m=round(secs / 60)); state()
 
 
@@ -467,36 +529,72 @@ def open_look() -> None:
         want([t for p in snapshot()["places"] for t in (p["text"], p["trace"]) if t])
 
 
+def tidy() -> None:
+    """If the box could not be reached at the end of a night, its texts are still there: try again."""
+    if gpu_night.LEFT.exists() and gpu_night.clean():
+        state()
+
+
+def tidy_loop() -> None:
+    while True:
+        try:
+            tidy()
+        except Exception as e:           # noqa: BLE001  (this thread must live)
+            print(f"cleaning the box failed: {e!r}", file=sys.stderr, flush=True)
+        time.sleep(600)
+
+
+def demo_state() -> dict | None:
+    """state.json of the demo memory if all its files are there and can be read, else None."""
+    d = Path(f"{DEMO}.model")
+    try:
+        for f in ("night1.h5", "learned1.h5", "reference1_answer.h5"):
+            h5py.File(d / f).close()
+        json.loads((d / "night1_codes_by_place.json").read_text()); json.loads((d / "night1_facts.json").read_text())
+        db = sqlite3.connect(f"file:{DEMO}?mode=ro", uri=True); ids = {r[0] for r in db.execute("SELECT id FROM memories")}; db.close()
+        s = json.loads((d / "state.json").read_text())
+        return s if ids == {m[0] for m in s["places"]} else None
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as e:
+        print(f"no demo memory: {e!r}", file=sys.stderr, flush=True)
+        return None
+
+
+DEMO_FACTS = {m[1] for m in (demo_state() or {"places": []})["places"]}
+
+
 def wipe() -> bool:
     global ERASED
     if NIGHTS.position(CHAT) is not None:
         bot("sleep_already"); return False
     with CHAT.lock:
         CHAT.reset()                 # deletes only out/web/live
-    LAST.clear(); MSGS.clear(); LOG.clear(); STEPS.clear()
-    demo_facts = {m[1] for m in json.loads(Path(f"{DEMO}.model/state.json").read_text())["places"]} if DEMO.exists() else set()
-    with LOOKING:
-        ERASED += 1
-        for t in [t for t in LOOK if t not in demo_facts]:      # the texts go too, only the names of the demo facts stay
+    with LOOKING:                    # a comparison that ends now belongs to the old memory
+        ERASED += 1; LAST.clear(); MSGS.clear(); LOG.clear(); STEPS.clear()
+        for t in [t for t in LOOK if t not in DEMO_FACTS]:      # the texts go too, only the names of the demo facts stay
             del LOOK[t]
-        save_look()
+        keep("look.json", LOOK)
+    threading.Thread(target=tidy, daemon=True).start()
     emit("clear"); edge("chat", "set", "Папка чата удалена целиком"); state()
     return True
 
 
 def demo() -> None:
     """A copy of the 10-fact demo memory of WORKLOG §139, already slept one night."""
-    src, dst, new = Path(f"{DEMO}.model"), CHAT.dir / "memory.db.model", memory.DATA / "demo_new"
+    src, dst, new, s = Path(f"{DEMO}.model"), CHAT.dir / "memory.db.model", memory.DATA / "demo_new", demo_state()
+    if s is None:
+        return emit("msg", who="bot", text="На этом сервере нет готовой памяти. Прежняя память на месте, можно начать с пустой.")
+    if NIGHTS.position(CHAT) is not None:
+        return bot("sleep_already")
     shutil.rmtree(new, ignore_errors=True); new.mkdir(parents=True)      # the copy first: if it fails, the present memory stays
     for p in src.iterdir():
         if p.name.startswith(("night1", "learned1", "reference1")):
             shutil.copy(p, new / p.name)
     shutil.copy(DEMO, new / "memory.db")
-    s = json.loads((src / "state.json").read_text()); s["brain"]["nights"] = [str(dst / "night1.h5")]
+    s["brain"]["nights"] = [str(dst / "night1.h5")]
     s["brain"]["flags"] = [str(dst / Path(x).name) if ".db.model/" in x else x for x in s["brain"]["flags"]]
     (new / "state.json").write_text(json.dumps(s, ensure_ascii=False))
     if not wipe():
-        return
+        return shutil.rmtree(new)
     (new / "memory.db").rename(CHAT.dir / "memory.db"); new.rename(dst)
     CHAT.cfg.update(lang="ru", size=10, mode="equal"); CHAT.save(); CHAT.open(); state(); heat(); open_look()
     emit("msg", who="bot", key="demo", text="Загружена демо-память: 10 фактов, одна ночь уже прошла. Можно сразу спрашивать, забывать и отправлять на сон.")
@@ -515,10 +613,17 @@ def drop(mid: str) -> None:
         if text:
             emit("msg", who="me", key="drop", args=dict(text=text), text=f"Забыть: {text}")
         if text and c.service.forget(mid, claude=False):
-            emit("msg", who="bot", key="dropped", args=dict(text=text), text=f"Забыто: «{text}». Память больше его не назовёт, след в весах коры остался.")
+            c.agent.new_session()            # the fact is in the conversation too, and Claude was not told that it is forgotten
+            emit("msg", who="bot", key="dropped", args=dict(text=text), text=f"Забыто: «{text.rstrip('.')}». Память больше его не назовёт, след в весах коры остался. Разговор начат заново, чтобы Claude не взял факт из переписки.")
 
 
-DO = {"say": lambda p: [say(str(t)[:500 if PUBLIC else 2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: take("talk") and AUX.put(lambda: compare(str(p["a"])[:200], str(p["b"])[:200])), "signal": lambda p: take("talk") and AUX.put(lambda: signal(str(p["a"])[:200], str(p["b"])[:200])),
+def pair(f, p: dict) -> None:
+    era = ERASED
+    if take("talk"):
+        AUX.put(lambda: f(era, str(p["a"])[:200], str(p["b"])[:200]))
+
+
+DO = {"say": lambda p: [say(str(t)[:500 if PUBLIC else 2000]) for t in p["texts"][:20]], "sleep": lambda p: sleep(), "new": lambda p: new(), "reset": lambda p: wipe(), "demo": lambda p: demo(), "compare": lambda p: pair(compare, p), "signal": lambda p: pair(signal, p),
       "forget": lambda p: drop(str(p["id"])), "setup": lambda p: setup(int(p["size"]), p["mode"]) if int(p["size"]) in memory.SIZES and p["mode"] in ("equal", "importance") else None}
 JOBS: queue.Queue = queue.Queue()
 BUSY = threading.Event()
@@ -573,11 +678,11 @@ class Web(BaseHTTPRequestHandler):
 
     def events(self) -> None:
         self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.send_header("Cache-Control", "no-store"); self.end_headers()
-        self.connection.settimeout(60)   # a browser that stopped reading is dropped, so its queue cannot grow for ever
-        q: queue.Queue = queue.Queue(); CLIENTS.append(q)
+        self.connection.settimeout(60)   # a browser that stopped reading is dropped
+        q: queue.Queue = queue.Queue(maxsize=3000); q.lost = False; CLIENTS.append(q)
         try:
             self.push({"kind": "hello", "state": snapshot(), "msgs": MSGS[-100:], "log": LOG[-40:], "steps": list(STEPS), "look": LOOK, "last": list(LAST.values())})
-            while True:
+            while not q.lost:
                 try:
                     self.push(q.get(timeout=15))
                 except queue.Empty:
@@ -614,15 +719,21 @@ NIGHTS = memory.Nights(night_done)
 CHAT = WebChat("live")
 
 if __name__ == "__main__":
+    open_used()
     try:
         LOOK.update(json.loads((memory.DATA / "look.json").read_text()))
     except (OSError, ValueError):        # no file yet or a damaged one: the names are asked again
         pass
     for d in memory.DATA.glob("look[0-9]*"):      # an older version kept texts here
         shutil.rmtree(d)
+    shutil.rmtree(memory.DATA / "demo_new", ignore_errors=True)
     if CHAT.ready:
-        heat(); open_look()
-    for run in (work, aux, aux):          # two helpers: names and cells of a text come at the same time
+        try:
+            heat()
+        except Exception as e:           # noqa: BLE001  (only a picture)
+            print(f"pictures of the night failed: {e!r}", file=sys.stderr, flush=True)
+        open_look()
+    for run in (work, aux, aux, tidy_loop):      # two helpers: names and cells of a text come at the same time
         threading.Thread(target=run, daemon=True).start()
     print(f"http://127.0.0.1:{PORT}" + (f" for https://{PUBLIC}" if PUBLIC else ""), flush=True)
     ThreadingHTTPServer(("127.0.0.1", PORT), Web).serve_forever()

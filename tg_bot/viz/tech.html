@@ -56,7 +56,7 @@ svg{display:block;width:100%;height:auto}svg text{font-family:"Golos Text",syste
 @media(prefers-reduced-motion:reduce){.flow{animation:none}html{scroll-behavior:auto}}
 /* живой бот */
 #live .stage{grid-template-columns:380px minmax(0,1fr)}#live .phone{min-height:640px}
-#lsay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;background:light-dark(#c8b0d9,#1c1028)}#lsay textarea{font:inherit;font-size:15px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;height:46px}
+#lsay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;background:light-dark(#c8b0d9,#1c1028)}#lsay textarea{font:inherit;font-size:15px;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;height:46px}@media(max-width:600px){#lsay textarea{font-size:16px}}
 #lacts{padding:0 10px 10px;background:light-dark(#c8b0d9,#1c1028)}#lacts button{flex:1 1 auto;padding:6px 10px;font-size:14px}
 button.go{background:var(--o);border-color:var(--o);color:light-dark(#fff,#170e20);font-weight:600}
 #lset{padding:14px;display:grid;gap:10px;background:var(--bg);margin:10px;border-radius:14px}
@@ -85,7 +85,7 @@ footer{color:var(--mute);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{text-align:left;font-size:15px}.ans{background:var(--pan);border-radius:4px 14px 14px 14px;padding:12px 14px;white-space:pre-line;font-size:15px;max-height:260px;overflow-y:auto;margin-bottom:14px}.qq{background:var(--v);color:light-dark(#fff,#170e20);border-radius:14px 14px 4px 14px;padding:10px 14px;margin:0 0 12px auto;width:fit-content}
 @media(max-width:1080px){.stage{grid-template-columns:minmax(0,1fr)}.mapbox{order:-1}.phone{height:480px;min-height:0}}
 @media(max-width:820px){.g2,.g3,#insp,.codes>div,#msgs{grid-template-columns:minmax(0,1fr)}#steps{max-height:260px}}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}#sim td:nth-child(2){max-width:none}
+@media(max-width:600px){table{font-size:14px}.stack{min-width:0!important}.stack thead,#lftab thead{display:none}#lftab tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}#lftab td{border:0;padding:2px 0}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}#sim td:nth-child(2){max-width:none}
 .bars>div{grid-template-columns:minmax(0,112px) minmax(0,1fr) 54px}.sched>div{grid-template-columns:minmax(0,96px) 66px minmax(0,1fr) 24px;gap:6px;font-size:13px}#play{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header>
@@ -112,8 +112,7 @@ footer{color:var(--mute);font-size:14px}
 <h3 style="margin-top:36px">Журнал</h3><ol id="llog" tabindex="0"></ol>
 </div>
 <div id="walk" hidden>
-<p style="margin-top:14px"><b>Эта схема описывает Telegram-бота.</b> На сайте та же память, но есть отличия: факт можно забыть кнопкой, без вопроса к памяти; вопросы к коре считает процессор, а не видеокарта; память одна на всех гостей.</p>
-<p>Выберите функцию и пройдите её по шагам: слева видно чат, справа видно, какие части системы работают.</p>
+<p style="margin-top:14px">Выберите функцию и пройдите её по шагам: в чате видно разговор, на схеме видно, какие части системы работают.</p>
 <div class="row" id="routes" role="group" aria-label="Функция бота"></div>
 <div class="stage">
 <div class="phone"><div>Память на гиппокампе<span id="src"></span></div><div id="chat" class="chat" tabindex="0" aria-label="Чат с ботом"></div></div>
@@ -123,11 +122,12 @@ footer{color:var(--mute);font-size:14px}
 <div id="insp"><ol id="steps"></ol><div id="det" aria-live="polite"></div></div>
 <p class="s" style="margin-top:12px">Нажмите на любой блок схемы, чтобы прочитать, что он делает и что хранит.</p>
 </div></header>
+<p class="s" style="padding:0 max(16px,calc(50vw - 630px));max-width:none"><b>Разделы ниже описывают Telegram-бота.</b> На сайте та же память, но есть отличия: факт можно забыть кнопкой, без вопроса к памяти; вопросы к коре считает процессор, а не видеокарта; память одна на всех гостей.</p>
 <nav aria-label="Разделы"><a href="#zabyt">Забывание</a><a href="#kod">Код факта</a><a href="#son">Сон</a><a href="#vopros">Вопрос</a><a href="#potoki">Потоки и замки</a><a href="#faily">Файлы</a><a href="#komandy">Команды</a><a href="#tochnost">Точность</a><a href="#teksty">Все сообщения</a><a href="#riski">Слабые места</a></nav>
 
 <section id="zabyt" class="pan">
 <h2>Забывание: факт исчезает из ответов сразу, а след в коре остаётся</h2>
-<p>В боте шесть разных способов «не помнить». Только один из них удаляет всё: команда <code>/reset</code>.</p>
+<p>В боте шесть разных способов «не помнить». Только один из них удаляет всё в папке чата: команда <code>/reset</code>.</p>
 <table class="stack"><thead><tr><th>Что происходит</th><th>Кто запускает</th><th>Что стирается</th><th>Что остаётся</th><th>Можно вернуть?</th></tr></thead><tbody id="kinds"></tbody></table>
 
 <div class="g2" style="grid-template-columns:minmax(0,1fr)"><div><h3>Попробуйте: десять мест памяти</h3>
@@ -136,7 +136,7 @@ footer{color:var(--mute);font-size:14px}
 <table class="stack" id="sim"><thead><tr><th>Место</th><th>Факт в блокноте</th><th>Память ответит?</th><th>След в коре</th><th>Действие</th></tr></thead><tbody></tbody></table></div></div>
 
 <div class="g2"><div><h3>Проверка на копии настоящей памяти</h3>
-<p>Я взял копию демо-памяти на 10 фактов, забыл факт об аллергии и задал тот же вопрос. Кора узнаёт вопрос так же хорошо, как раньше, но ответ отсеивается: место 2 пустое.</p>
+<p>Я взял копию демо-памяти на 10 фактов, забыл факт об аллергии и задал тот же вопрос. Оценка в коре осталась той же, но ответ отсеивается: место 2 пустое.</p>
 <table><thead><tr><th>Момент</th><th>Оценка места 2 в коре</th><th>Ответ памяти</th></tr></thead><tbody>
 <tr><td>До забывания</td><td>0.096</td><td class="yes">факт об аллергии</td></tr>
 <tr><td>После <code>forget</code></td><td>0.096</td><td class="no">ничего</td></tr>
@@ -145,7 +145,7 @@ footer{color:var(--mute);font-size:14px}
 <div><h3>Текст забытого факта остаётся на диске</h3>
 <p>В той же проверке слово penicillin после <code>forget</code> нашлось в четырёх местах:</p>
 <table><tbody><tr><td><code>night1_facts.json</code></td><td>список фактов ночи</td></tr><tr><td><code>night1_texts.json</code></td><td>тексты для кодировщика</td></tr><tr><td><code>night1.log</code></td><td>лог симуляции печатает каждый факт</td></tr><tr><td><code>memory.db</code></td><td>строка удалена, но байты остались в файле SQLite</td></tr></tbody></table>
-<p>Бот эти файлы не показывает и Claude их не видит. Но если человек просит забыть личное, данные физически удаляет только <code>/reset</code>.</p></div></div>
+<p>Бот эти файлы не показывает и Claude их не видит. Но если человек просит забыть личное, файлы удаляет только <code>/reset</code>. Сами слова при этом уже прочитал Claude API, и они прошли через Telegram.</p></div></div>
 
 <div class="g2"><div><h3>Путь команды «забудь» в коде</h3><p>Четыре коротких куска. Первые три удаляют запись, четвёртый решает, может ли место ответить.</p></div><div><p>Отдельной команды <code>/forget</code> нет. Человек просит словами, а Claude сначала ищет факт через <code>recall</code>, потому что для удаления нужен его номер.</p></div></div>
 <div class="codes" id="fcode"></div>
@@ -154,9 +154,9 @@ footer{color:var(--mute);font-size:14px}
 <div><h3>Что это значит для бота</h3>
 <p><b>Записанный факт сам не выветривается.</b> У весов нет затухания со временем. Факт вспоминается хуже только тогда, когда кора учит другие факты, а его не повторяет.</p>
 <p><b>Бот повторяет весь блокнот каждую ночь.</b> Поэтому старые факты защищены: в тесте повторяемые факты выросли с 80% до 98%.</p>
-<p><b>Не повторяется только забытый факт.</b> После ещё одной ночи верных ответов в тесте стало 67% вместо 83%. Его связи при этом не изменились (1.118 → 1.118): громче стали другие факты.</p>
+<p><b>Не повторяется только забытый факт.</b> После ещё одной ночи верных ответов в тесте стало 67% вместо 83%. Его связи при этом в среднем не изменились (1.118 → 1.118), но другие факты стали чаще побеждать (§149).</p>
 <p><b>Веса всегда считаются заново по всем ночам.</b> <code>join_nights.py</code> складывает спайки всех ночей чата, поэтому старые уроки забытого факта каждый раз входят в расчёт.</p>
-<p><b>Это свойство правила обучения, а не спайков.</b> Обучаемый двойник без спайков показал тот же эффект (§126).</p></div></div>
+<p><b>Похожий эффект есть и без спайков.</b> Двойник без спайков, который учится по тому же правилу, тоже забывает (§126). Поэтому спайки для этого, видимо, не обязательны (§140).</p></div></div>
 
 <h3 style="margin-top:36px">Где забывание работает не так, как ждёт человек</h3>
 <table class="stack"><thead><tr><th>Ситуация</th><th>Что будет</th><th>Почему</th></tr></thead><tbody id="holes"></tbody></table>
@@ -164,7 +164,7 @@ footer{color:var(--mute);font-size:14px}
 
 <section id="kod">
 <h2>Код факта: из текста получается набор из 3601 клетки</h2>
-<p>Модель не видит слов. Предложение проходит через <code>all-MiniLM-L6-v2</code> и даёт 384 числа. Случайная, но постоянная матрица переводит их в 12 005 входов EC LII, и 30% самых сильных клеток становятся кодом. Для вопроса работает тот же путь, поэтому похожий смысл включает похожие клетки.</p>
+<p>Спайковая модель не видит слов, только клетки. Предложение проходит через <code>all-MiniLM-L6-v2</code> и даёт 384 числа. Случайная, но постоянная матрица переводит их в 12 005 входов EC LII, и 30% самых сильных клеток становятся кодом. Для вопроса работает тот же путь, поэтому похожий смысл включает похожие клетки.</p>
 <div class="g2"><div><label for="ka">Факт</label><select id="ka"></select><label for="kb" style="display:block;margin-top:12px">Сравнить с</label><select id="kb"></select><p id="ktext" style="margin-top:16px"></p><div class="bars" id="kbars"></div></div>
 <figure><canvas id="kc" width="155" height="78" role="img" aria-label="Клетки EC LII: код факта и код сравнения"></canvas><figcaption><span style="color:var(--v)">■</span> только факт&ensp;<span style="color:var(--t)">■</span> только сравнение&ensp;<span style="color:var(--o)">■</span> обе. Каждая точка соответствует одной из 12 005 клеток. Порядок клеток на картинке не имеет смысла: это их номера.</figcaption></figure></div>
 </section>
@@ -180,9 +180,9 @@ footer{color:var(--mute);font-size:14px}
 <div><span class="big" id="lim"></span>связей дошли до предела 0.1 или 1.9 после 80 событий. Все веса начинаются с 1.</div></div>
 <div class="g2"><div><h3>Правило обучения</h3><pre>x = спайки клетки EC LII за 0–120 мс
 y = спайки клетки EC LV за 30–50 мс
-Δx = x − бегущее среднее x, минус среднее по клеткам
-Δy = y − бегущее среднее y, минус среднее по клеткам
-w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8px"><code>analysis/relearn.py</code>. Обе клетки активнее обычного: связь растёт. Одна активнее, другая тише: связь слабеет. Связи к группе старого факта новый урок почти не трогает.</p></div>
+dx = x − бегущее среднее x;  Δx = dx − среднее dx по всем клеткам
+dy = y − бегущее среднее y;  Δy = dy − среднее dy по всем клеткам
+w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8px"><code>analysis/relearn.py</code>. Обе клетки активнее обычного или обе тише: связь растёт. Одна активнее, другая тише: связь слабеет. Связи к группе старого факта новый урок в среднем не меняет (§149).</p></div>
 <figure><h3>Насколько веса ушли от начальных за ночь</h3><svg id="wd" role="img" aria-label="Среднее отклонение весов по событиям сна"></svg><figcaption>Среднее |w − 1| после каждого из 80 событий. Пересчитано из спайков ночи и совпадает с сохранёнными весами.</figcaption></figure></div>
 
 <h3 style="margin-top:36px">Расписание ночи</h3>
@@ -203,10 +203,10 @@ w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8p
 <div class="g2"><div id="ptext" aria-live="polite"></div>
 <figure><label for="pc">Что показали коре</label><select id="pc"></select><div class="bars" id="cbars" style="margin-top:16px"></div><figcaption id="pcap"></figcaption></figure></div>
 <h3 style="margin-top:36px">Кто находит косвенную связь: Claude или кора</h3>
-<p id="psum"></p><div class="scroll"><table id="ptab" style="min-width:760px"><thead><tr><th>Вопрос</th><th>Нужный факт</th><th>Через фразу Claude</th><th>Сам вопрос, без Claude</th></tr></thead><tbody></tbody></table></div>
+<p id="psum"></p><div class="scroll"><table class="stack" id="ptab" style="min-width:760px"><thead><tr><th>Вопрос</th><th>Нужный факт</th><th>Через фразу Claude</th><th>Сам вопрос, без Claude</th></tr></thead><tbody></tbody></table></div>
 <p class="s">«Да» значит, что нужный факт набрал не меньше порога 0.044. Одна память, один сид, один прогон: это демонстрация, а не тест. Без Claude коре показали английский перевод вопроса.</p>
 <div class="g2" style="margin-top:44px"><div><h3>Порог «не помню»</h3><p>Ниже порога память молчит. Низкий порог ловит больше своих фактов, но пускает посторонние вопросы. Двигайте его сами.</p><div class="row" id="tsz" role="group" aria-label="Размер памяти для порога"></div><label for="th" style="display:block;margin-top:14px">Порог: <b id="thv"></b></label><input type="range" id="th" min="0" max="0.12" step="0.0005"><div class="bars" id="tb" style="margin-top:10px"></div><p class="s" id="tnote" style="margin-top:12px"></p></div>
-<figure><svg id="ts" role="img" aria-label="Оценки своих и посторонних вопросов относительно порога"></svg><figcaption>Каждая точка показывает лучшую оценку одного вопроса при калибровке §139. На каждый размер приходится одна демо-память, на других сидах пороги не проверены.</figcaption></figure></div>
+<figure><svg id="ts" role="img" aria-label="Оценки своих и посторонних вопросов относительно порога"></svg><figcaption>Каждая точка показывает лучшую оценку одного вопроса при подборе порога (§139). Порог подобран на фактах самих демо, поэтому доли здесь завышены. При подборе на 10 фактах порог проходило 90% своих вопросов. В демо фразы пишет Claude, и порог прошли 9 из 17. На других фактах и сидах пороги не проверены.</figcaption></figure></div>
 </section>
 
 <section id="potoki" class="pan">
@@ -227,18 +227,18 @@ w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8p
 
 <section id="komandy" class="pan">
 <h2>Что ответит бот в каждом состоянии</h2>
-<div class="scroll"><table style="min-width:900px"><thead><tr><th>Действие</th><th>Не настроен</th><th>Не спит</th><th>Ждёт в очереди</th><th>Спит</th></tr></thead><tbody id="cm"></tbody></table></div>
+<div class="scroll"><table class="stack" style="min-width:900px"><thead><tr><th>Действие</th><th>Не настроен</th><th>Не спит</th><th>Ждёт в очереди</th><th>Спит</th></tr></thead><tbody id="cm"></tbody></table></div>
 </section>
 
 <section id="tochnost">
-<h2>Больше сна даёт больше памяти, но место кончается на 12 фактах</h2>
-<div class="g2"><figure><svg id="ds" role="img" aria-label="Доля верных ответов от числа повторов сна"></svg><figcaption>Верный факт стоит первым, среднее по 4 сидам, 12% модели (§122, §138). Фиолетовым выделены настройки бота. Без обучения верных ответов 6–10%.</figcaption></figure>
-<div><table class="stack"><thead><tr><th>Настройка бота</th><th>Тест</th><th>Живое демо</th><th>Ночь, измерено</th><th>Порог</th></tr></thead><tbody>
-<tr><td><b>6 фактов</b>, 8 повторов, 35 групп CA3</td><td>90% при малом DG (§104)</td><td>4 из 5 (§117)</td><td>7 мин</td><td>0.0227</td></tr>
-<tr><td><b>10 фактов</b>, 8 повторов, 35 групп</td><td>90% (§122)</td><td>8 из 10</td><td>11 мин</td><td>0.044</td></tr>
-<tr><td><b>12 фактов</b>, 16 повторов, 42 группы</td><td>84% (§138)</td><td>8 из 12</td><td>26 мин</td><td>0.0385</td></tr></tbody></table>
-<p style="margin-top:16px">Живые ответы хуже тестов. Вероятная причина: личные факты начинаются одинаково, «The user…», и их коды ближе друг к другу, чем у энциклопедических фактов из тестов.</p>
-<p>Во всех демо Claude не выдал ни одного неверного факта о человеке. На 3 из 3 вопросов о том, чего не говорили, память промолчала.</p></div></div>
+<h2>Больше сна даёт больше памяти, проверенный предел: 12 фактов</h2>
+<div class="g2"><figure><svg id="ds" role="img" aria-label="Доля верных ответов от числа повторов сна"></svg><figcaption>Верный факт стоит первым, среднее по 4 сидам, 12% модели (§122, §138). Порога «не помню» здесь нет, и все вопросы теста читались вместе. Фиолетовым выделены настройки бота. Без обучения верных ответов 6–10%.</figcaption></figure>
+<div><table class="stack"><thead><tr><th>Настройка бота</th><th>Тест: факт первый, без порога</th><th>Тест: выше порога теста</th><th>Живое демо</th><th>Ночь, измерено</th><th>Порог</th></tr></thead><tbody>
+<tr><td><b>6 фактов</b>, 8 повторов, 35 групп CA3</td><td>90% при малом DG (§104)</td><td>52% (§104)</td><td>с этими настройками не было. Похожее: 4 из 5, порог 0.057, 10 мест (§117)</td><td>7 мин</td><td>0.0227</td></tr>
+<tr><td><b>10 фактов</b>, 8 повторов, 35 групп</td><td>90% (§122)</td><td>69% вместе (§104, малый DG), 79% и 94% по одному (§113, §116)</td><td>8 из 10</td><td>11 мин</td><td>0.044</td></tr>
+<tr><td><b>12 фактов</b>, 16 повторов, 42 группы</td><td>84% (§138)</td><td>не считали</td><td>8 из 12</td><td>26 мин</td><td>0.0385</td></tr></tbody></table>
+<p style="margin-top:16px">Живые ответы хуже тестов. Причину не проверяли. Предположение: личные факты начинаются одинаково, «The user…», и их коды ближе друг к другу, чем у энциклопедических фактов из тестов.</p>
+<p>Во всех демо этих настроек Claude не выдал ни одного неверного факта о человеке. Сама память в каждом демо один раз вернула не тот факт, и Claude его отбросил или взял верный из списка. На 3 из 3 вопросов о том, чего не говорили, память промолчала.</p></div></div>
 </section>
 
 <section id="teksty" class="pan">
@@ -251,7 +251,7 @@ w = clip(w + 0.1 · Δx · Δy, 0.1, 1.9)</pre><p class="s" style="margin-top:8p
 <h2>Слабые места, найденные в коде</h2>
 <table class="stack"><thead><tr><th>Что</th><th>К чему ведёт</th><th>Где</th></tr></thead><tbody id="rs"></tbody></table>
 </section>
-<footer>Собрано 28 декабря 2026 из кода <code>tg_bot/</code> и <code>llm/</code>, лога самотеста бота 16 декабря и демо-памяти §139. Файлы кода на сервере и в репозитории совпадают. Переписки пользователей здесь нет.</footer>
+<footer>Собрано из кода <code>tg_bot/</code> и <code>llm/</code>, лога самотеста бота 16 декабря и демо-памяти §139, тексты сверены с кодом 29 декабря 2026. Telegram-бот сейчас выключен, на его сервере лежит более старая копия кода. Переписки пользователей здесь нет.</footer>
 <div id="tip" role="tooltip"></div>
 <script src="data.js"></script><script src="tech.js"></script><script src="tech_live.js"></script>
 </body></html>

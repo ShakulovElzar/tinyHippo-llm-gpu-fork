@@ -41,6 +41,13 @@ from .stub import TfidfBackend
 REPO = Path(__file__).resolve().parents[2]
 
 
+def write_whole(path: Path, text: str) -> None:
+    """The new file or the old one, never half of one: a crash or a full disk in the middle leaves the old file."""
+    new = path.with_name(path.name + ".new")
+    new.write_text(text, encoding="utf-8")
+    new.replace(path)
+
+
 def decode_table(h5_path: str, stage: str = "mpfc") -> np.ndarray:
     """P[q, p]: fraction of pattern-q blocks that the LOO decoder labels p."""
     import h5py
@@ -125,9 +132,9 @@ class TinyHippoBackend:
         """n_blocks replay rounds; one round = one SWR block per slot."""
         if not self.memories:
             return
-        self.rounds += n_blocks
+        rounds = self.rounds + n_blocks
         self.workdir.mkdir(parents=True, exist_ok=True)
-        tag = f"s{self.seed}_r{self.rounds}"
+        tag = f"s{self.seed}_r{rounds}"
         mem_path = self.workdir / f"memories_{tag}.json"
         h5_path = self.workdir / f"model_{tag}.h5"
         mem = [{"id": mid, "text": text, "slot": self.bank.slot_of(mid)}
@@ -135,12 +142,15 @@ class TinyHippoBackend:
         mem_path.write_text(json.dumps({"source": "llm memory service", "agent": "llm",
                                         "n_slots": self.n_slots, "memories": mem},
                                        ensure_ascii=False, indent=1), encoding="utf-8")
-        cmd = self.command(self.rounds * self.n_slots, mem_path, h5_path)
+        cmd = self.command(rounds * self.n_slots, mem_path, h5_path)
         with open(self.workdir / f"model_{tag}.log", "w") as log:
             self._run(cmd, cwd=REPO, check=True, stdout=log, stderr=subprocess.STDOUT)
-        self.last_h5 = h5_path
+        table = self.read_table(str(h5_path), rounds)
+        self.rounds, self.last_h5, self.table = rounds, h5_path, table      # all of it only now: a night that failed or cannot be read changes nothing
         self.pending.clear()
-        self.table = decode_table(str(h5_path), self.stage) if self.rounds >= 2 and self.stage else None
+
+    def read_table(self, h5_path: str, rounds: int) -> np.ndarray | None:
+        return decode_table(h5_path, self.stage) if rounds >= 2 else None
 
     def recall(self, cue: str, k: int) -> list[Hit]:
         if self.table is None:
@@ -215,14 +225,8 @@ class TinyHippoCortexBackend(TinyHippoBackend):
                 "--sleep-ca1-ec-gain", "1.3", "--post-lesion-arms", "M:4",
                 "--lesion-at", str(cut), "--cue-from", str(cut), "--cortex-seed", str(self.seed)]
 
-    def sleep(self, n_blocks: int) -> None:
-        stage, self.stage = self.stage, None
-        try:
-            super().sleep(n_blocks)
-        finally:
-            self.stage = stage
-        if self.last_h5 is not None:
-            self.table = cortex_table(str(self.last_h5))
+    def read_table(self, h5_path: str, rounds: int) -> np.ndarray:
+        return cortex_table(h5_path)
 
 
 def replay_order(importance: list[float], rounds: int) -> list[int]:
@@ -233,6 +237,27 @@ def replay_order(importance: list[float], rounds: int) -> list[int]:
         i = max(range(len(n)), key=lambda i: 36 ** importance[i] / n[i])
         n[i] += 1
     return [i for _, i in sorted(((e + 0.5) / n[i], i) for i in range(len(n)) for e in range(n[i]))]
+
+
+def place_scores(answer: str | os.PathLike, reference: str | os.PathLike, arm: str = "M") -> dict[int, float]:
+    """The score of every place that has a sleep pattern: correlation of the question's mean EC LV response (0-120 ms, minus the baseline) with the pattern
+    of the place (30-50 ms, all nights, minus the mean of the patterns). answer, reference: files of cortex_probe.py."""
+    import h5py
+    sys.path.insert(0, str(REPO / "analysis"))
+    import score_reinstate as R
+
+    def response(path):
+        with h5py.File(path, "r") as f:
+            k = [w.split(":")[0] for w in f["lii_lv"].attrs["arms"].split(",")].index(arm)
+            return R.counts(f, "ec_lv", (0, 120))[f["lii_lv/arm_of_epoch"][:] == k].mean(0)
+
+    with h5py.File(answer, "r") as f:
+        U = int(f["lii_lv"].attrs["learn_until"])
+        A, y = R.counts(f, "ec_lv", (30, 50))[:U], np.asarray(f.attrs["epoch_pattern"])[:U]
+    p = np.unique(y)
+    T = np.stack([A[y == q].mean(0) for q in p])
+    s = R.unit(T - T.mean(0)) @ R.unit((response(answer) - response(reference))[None])[0]
+    return {int(q): float(v) for q, v in zip(p, s)}
 
 
 class TinyHippoLiveBackend:
@@ -254,6 +279,7 @@ class TinyHippoLiveBackend:
     name = "tinyhippo-live"
     takes_importance = True
     REPEATS = 8
+    NIGHT = 6 * 3600     # seconds; more than llm/gpu_night.py and tg_bot/night_box.py can take with their own limits (they stop the GPU job, this one only the program here)
     # EC LII cells (30% per code), flags, min_score: no useful threshold at 1% (§108), at 12% from seed 202 (§113)
     SCALES = {1: (1000, "--n-groups 40 --schaffer-k 94", 0.0), 12: (12005, "--scale 12 --dg-scale 12", 0.057)}
     REFERENCE = ("How do magnets work?", "What is the best way to learn to swim?", "Why is the sky blue?", "How often should I water a cactus?",
@@ -270,32 +296,38 @@ class TinyHippoLiveBackend:
         self._lock = Lock()
         self.forget_all() if not resume else self.__dict__.update(json.loads((self.workdir / "state.json").read_text()))
 
-    def _save(self) -> None:
+    def _save(self, **new) -> None:
+        """places and / or brain: first into state.json, then into this object, so both always tell the same."""
         with self._lock:
-            (self.workdir / "state.json").write_text(json.dumps({"places": self.places, "brain": self.brain}, ensure_ascii=False))
+            state = {k: new[k] if k in new else getattr(self, k) for k in ("places", "brain")}
+            write_whole(self.workdir / "state.json", json.dumps(state, ensure_ascii=False))
+            self.__dict__.update(state)
+
+    def ids(self) -> list[str]:
+        """The memories that hold a place (MemoryService compares them with its texts at the start)."""
+        return [m[0] for m in self.places if m]
 
     def remember(self, memory_id: str, text: str, importance: float = 0.5) -> None:
-        if memory_id in [m and m[0] for m in self.places]:
+        if memory_id in self.ids():
             return
         if None not in self.places:
             raise CapacityError(f"all {self.n_slots} places are taken")
-        self.places[self.places.index(None)] = [memory_id, text, importance]
-        self._save()
+        places = list(self.places)
+        places[places.index(None)] = [memory_id, text, importance]
+        self._save(places=places)
 
     def forget(self, memory_id: str) -> None:
-        """Not recalled and not replayed from now on. The trace in the cortex stays until a new fact in this place overwrites it."""
-        self.places = [None if m and m[0] == memory_id else m for m in self.places]
-        self._save()
+        """Not recalled and not replayed from now on. The learned weights stay; later nights teach other facts, and then their answers win (§149)."""
+        self._save(places=[None if m and m[0] == memory_id else m for m in self.places])
 
     def forget_all(self) -> None:
-        self.places: list = [None] * self.n_slots   # [id, text, importance 0-1] per place
-        # after the last finished night, replaced as a whole: the id it replayed in each place, the HDF5 of all nights, its flags
-        self.brain: dict = {"slept": [None] * self.n_slots, "nights": [], "flags": []}
-        self._save()
+        # places: [id, text, importance 0-1] per place. brain: after the last finished night, replaced as a whole: the id it replayed in each place, the HDF5 of all nights, its flags
+        self._save(places=[None] * self.n_slots, brain={"slept": [None] * self.n_slots, "nights": [], "flags": []})
 
-    def _do(self, cmd: list, log: str) -> None:
+    def _do(self, cmd: list, log: str, timeout: int = 1800) -> None:
+        """One program, with a limit in seconds: a program that hangs must end as an error, never as an endless wait."""
         with open(self.workdir / log, "w") as f:
-            self._run([str(c) for c in cmd], cwd=REPO, check=True, stdout=f, stderr=subprocess.STDOUT, env={**os.environ, "N_EC": str(self.n_ec)})
+            self._run([str(c) for c in cmd], cwd=REPO, check=True, stdout=f, stderr=subprocess.STDOUT, timeout=timeout, env={**os.environ, "N_EC": str(self.n_ec)})
 
     def _codes(self, texts: list[str], tag: str) -> list[list[int]]:
         """Text -> EC LII cells, the same projection for facts and questions. Runs in its own venv (sentence-transformers)."""
@@ -307,6 +339,15 @@ class TinyHippoLiveBackend:
     @property
     def sleeping(self) -> bool:
         return self._night is not None and not self._night.done()
+
+    @property
+    def night_failed(self) -> bool:
+        return self._night is not None and self._night.done() and self._night.exception() is not None
+
+    def wait(self) -> None:
+        """Until the night in the background is over, however it ends."""
+        if self._night is not None:
+            self._night.exception()
 
     def not_slept(self) -> int:
         """Stored facts that cannot be recalled yet: no finished night has replayed them."""
@@ -340,7 +381,7 @@ class TinyHippoLiveBackend:
         flags = self.night_flags(len(order), mem, codes) + ["--sleep-schedule", ",".join(map(str, order))]
         if k > 1:
             flags += ["--noise-seed", str(self.seed + 100000 * (k - 1))]
-        self._do([*self.night_cmd, *flags, "--out-hdf5", h5], f"night{k}.log")
+        self._do([*self.night_cmd, *flags, "--out-hdf5", h5], f"night{k}.log", timeout=self.NIGHT)
         self.load([*self.brain["nights"], str(h5)], flags, places)
 
     def night_flags(self, n_events: int, mem: Path, codes: Path) -> list[str]:
@@ -355,8 +396,10 @@ class TinyHippoLiveBackend:
         k = len(nights)
         self._do([sys.executable, "analysis/join_nights.py", "--final", self.workdir / f"learned{k}.h5", *nights], "join.log")
         self._ask(list(self.REFERENCE), 1, f"reference{k}", k, flags)
-        self.brain = {"slept": [m and m[0] for m in places or self.places], "nights": nights, "flags": flags}
-        self._save()
+        self._save(brain={"slept": [m and m[0] for m in places or self.places], "nights": nights, "flags": flags})
+        for j in range(1, k - 3):         # each holds the spikes of all nights before it, so together they would grow with the square of the nights; the last ones are for the page /inside
+            for old in (f"learned{j}.h5", f"reference{j}_answer.h5"):
+                (self.workdir / old).unlink(missing_ok=True)
 
     def _ask(self, texts: list[str], repeats: int, tag: str, k: int, flags: list[str]) -> Path:
         """Show the texts to the cortex as it is after night k."""
@@ -367,23 +410,7 @@ class TinyHippoLiveBackend:
         return out
 
     def scores(self, answer: Path, reference: Path, arm: str = "M") -> dict[int, float]:
-        """Per place with a sleep pattern: correlation of the question's mean EC LV response (0-120 ms, minus the baseline) with the pattern (30-50 ms)."""
-        import h5py
-        sys.path.insert(0, str(REPO / "analysis"))
-        import score_reinstate as R
-
-        def response(path):
-            with h5py.File(path, "r") as f:
-                k = [w.split(":")[0] for w in f["lii_lv"].attrs["arms"].split(",")].index(arm)
-                return R.counts(f, "ec_lv", (0, 120))[f["lii_lv/arm_of_epoch"][:] == k].mean(0)
-
-        with h5py.File(answer, "r") as f:
-            U = int(f["lii_lv"].attrs["learn_until"])
-            A, y = R.counts(f, "ec_lv", (30, 50))[:U], np.asarray(f.attrs["epoch_pattern"])[:U]
-        p = np.unique(y)
-        T = np.stack([A[y == q].mean(0) for q in p])
-        s = R.unit(T - T.mean(0)) @ R.unit((response(answer) - response(reference))[None])[0]
-        return {int(q): float(v) for q, v in zip(p, s)}
+        return place_scores(answer, reference, arm)
 
     def recall(self, cue: str, k: int) -> list[Hit]:
         brain = self.brain                    # a night that ends now counts from the next question on

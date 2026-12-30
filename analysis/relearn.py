@@ -16,7 +16,7 @@ def learn(f, win_post, eta=None, every=True, X=None):
     Y = counts(f, "ec_lv", tuple(win_post))
     i = g["pre_gid"][:].astype(np.int64) - int(f["ec_lii"].attrs["gid_first"]); j = g["post_gid"][:].astype(np.int64) - int(f["ec_lv"].attrs["gid_first"])
     w, mx, my, out = np.ones(len(i)), X[0].astype(float), Y[0].astype(float), []
-    for x, y in zip(X[:U].astype(float), Y[:U].astype(float)):
+    for x, y in zip(X[:U], Y[:U]):
         ex, ey = x - mx, y - my
         w = np.clip(w + eta * (ex - ex.mean())[i] * (ey - ey.mean())[j], 0.1, 1.9)
         mx += 0.1 * (x - mx); my += 0.1 * (y - my); out = [*out, w] if every else [w]
